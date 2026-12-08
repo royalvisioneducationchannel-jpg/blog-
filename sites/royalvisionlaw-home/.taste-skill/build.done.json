@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "service",
+ "category": "Law firm in Lahore and Faisalabad",
+ "primary": "Book a consultation",
+ "rounds": 3,
+ "start": "2026-12-08T13:20:25.306Z",
+ "by": "gate.mjs --start"
+}

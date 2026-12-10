@@ -35,6 +35,9 @@ function sm_user_portal( $user_id = 0 ) {
 
 function sm_portal_home( $user_id = 0 ) {
 	$map = array( 'admin' => 'admin_home', 'supervisor' => 'sup_home', 'student' => 'student_home' );
+	if ( function_exists( 'sm_ai_enabled' ) && sm_ai_enabled() ) { // AI switched on: users land on the assistant
+		$map = array( 'admin' => 'admin_ai', 'supervisor' => 'sup_ai', 'student' => 'student_ai' );
+	}
 	$p   = sm_user_portal( $user_id );
 	return isset( $map[ $p ] ) ? sm_page_url( $map[ $p ] ) : home_url( '/' );
 }

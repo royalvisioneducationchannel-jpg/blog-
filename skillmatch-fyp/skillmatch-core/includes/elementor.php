@@ -13,6 +13,7 @@
  *   student_home + student_profile/team/projects/tasks/workspace/progress,
  *   sup_home + sup_teams/approvals/reviews/meetings,
  *   admin_home + admin_teams/users/reports
+ *   student_ai, sup_ai, admin_ai (AI Assistant chat, first item in every sidebar)
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -200,6 +201,7 @@ function sm_portal_nav( $portal ) {
 	};
 	$navs = array(
 		'student'    => array(
+			array( __( 'AI Assistant', 'skillmatch' ), 'fas fa-robot', $p( 'student_ai' ) ),
 			array( __( 'Dashboard', 'skillmatch' ), 'fas fa-th-large', $p( 'student_home' ) ),
 			array( __( 'My Profile', 'skillmatch' ), 'fas fa-user-circle', $p( 'student_profile' ) ),
 			array( __( 'My Team', 'skillmatch' ), 'fas fa-users', $p( 'student_team' ) ),
@@ -209,6 +211,7 @@ function sm_portal_nav( $portal ) {
 			array( __( 'Progress', 'skillmatch' ), 'fas fa-chart-line', $p( 'student_progress' ) ),
 		),
 		'supervisor' => array(
+			array( __( 'AI Assistant', 'skillmatch' ), 'fas fa-robot', $p( 'sup_ai' ) ),
 			array( __( 'Dashboard', 'skillmatch' ), 'fas fa-th-large', $p( 'sup_home' ) ),
 			array( __( 'My Teams', 'skillmatch' ), 'fas fa-users', $p( 'sup_teams' ) ),
 			array( __( 'Project Approvals', 'skillmatch' ), 'fas fa-check-circle', $p( 'sup_approvals' ) ),
@@ -216,6 +219,7 @@ function sm_portal_nav( $portal ) {
 			array( __( 'Meetings', 'skillmatch' ), 'fas fa-calendar-alt', $p( 'sup_meetings' ) ),
 		),
 		'admin'      => array(
+			array( __( 'AI Assistant', 'skillmatch' ), 'fas fa-robot', $p( 'admin_ai' ) ),
 			array( __( 'Dashboard', 'skillmatch' ), 'fas fa-th-large', $p( 'admin_home' ) ),
 			array( __( 'Teams', 'skillmatch' ), 'fas fa-users-cog', $p( 'admin_teams' ) ),
 			array( __( 'Users', 'skillmatch' ), 'fas fa-user-shield', $p( 'admin_users' ) ),
@@ -439,6 +443,9 @@ function sm_page_definitions() {
 		'admin_teams'       => array( 'Manage Teams', 'teams', 'admin_home', 'admin', $portal( 'admin', 'Teams', 'Assign supervisors and manage team status.', array( '[sm_admin_teams]' ) ) ),
 		'admin_users'       => array( 'Manage Users', 'users', 'admin_home', 'admin', $portal( 'admin', 'Users', 'Students and supervisors.', array( '[sm_admin_users]' ) ) ),
 		'admin_reports'     => array( 'Reports', 'reports', 'admin_home', 'admin', $portal( 'admin', 'Reports', 'System-wide project and skill reports.', array( '[sm_admin_reports]' ) ) ),
+		'student_ai'        => array( 'AI Assistant', 'assistant', 'student_home', 'student', $portal( 'student', 'AI Assistant', 'Tell me your skills, ask about your team, projects and tasks — I update the portal for you.', array( '[sm_ai_chat]' ) ) ),
+		'sup_ai'            => array( 'AI Assistant', 'assistant', 'sup_home', 'supervisor', $portal( 'supervisor', 'AI Assistant', 'Monitor teams, approve projects, assign tasks and schedule meetings by chatting.', array( '[sm_ai_chat]' ) ) ),
+		'admin_ai'          => array( 'AI Assistant', 'assistant', 'admin_home', 'admin', $portal( 'admin', 'AI Assistant', 'Manage teams, supervisors and the catalogue by chatting.', array( '[sm_ai_chat]' ) ) ),
 	);
 }
 

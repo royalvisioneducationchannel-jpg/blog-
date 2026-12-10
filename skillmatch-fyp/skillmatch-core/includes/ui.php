@@ -44,6 +44,10 @@ function sm_button_form( $action, array $fields, $label, $class = 'sm-btn sm-btn
 
 /** Redirect back to the previous page with a flash message (stored for 60 seconds). */
 function sm_back( $message = '', $type = 'ok', $url = '' ) {
+	// While the AI assistant runs an action there is no page to go back to: hand the message to it.
+	if ( ! empty( $GLOBALS['sm_ai_running'] ) ) {
+		throw new SM_AI_Result( $message, $type );
+	}
 	if ( $message ) {
 		set_transient( 'sm_flash_' . get_current_user_id() . '_' . sm_client_key(), array( $message, $type ), 60 );
 	}

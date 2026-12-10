@@ -62,6 +62,7 @@ function sm_settings_page() {
 					<p class="description"><?php esc_html_e( 'Defaults: 50 / 20 / 15 / 10 / 5. The score is normalised, so the total does not have to be exactly 100.', 'skillmatch' ); ?></p></td></tr>
 				<tr><th><?php esc_html_e( 'Maximum file size (MB)', 'skillmatch' ); ?></th><td><input type="number" min="1" max="50" name="sm_max_upload_mb" value="<?php echo esc_attr( get_option( 'sm_max_upload_mb', 10 ) ); ?>"></td></tr>
 				<tr><th><?php esc_html_e( 'Deadline alert emails', 'skillmatch' ); ?></th><td><label><input type="checkbox" name="sm_alert_emails" value="1" <?php checked( (int) get_option( 'sm_alert_emails', 1 ), 1 ); ?>> <?php esc_html_e( 'Email students (and supervisors) daily about tasks due tomorrow and overdue tasks', 'skillmatch' ); ?></label></td></tr>
+				<?php sm_ai_settings_rows(); ?>
 			</table>
 			<?php submit_button(); ?>
 		</form>

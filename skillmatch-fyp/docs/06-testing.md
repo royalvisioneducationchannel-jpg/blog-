@@ -75,6 +75,12 @@ The full acceptance workflow was run end-to-end in a real browser. ✅ = observe
 | U03 | Recommended projects at 390 px | ✅ cards stack, sidebar menu becomes horizontal scroll |
 | U04 | Counters animate on scroll | ✅ 3 / 5 / 5 / 100 % |
 
+## 6.5b AI Assistant tests
+
+The 14 AI tests (A01–A14) are listed in `08-ai-assistant.md` → *Testing done*. All passed against a mock Claude server. Real Claude answers are not tested yet, because they need the API key.
+
+Bug found and fixed: on mobile, the chat suggestion buttons made the page wider than the screen. The grid column now uses `minmax(0, 1fr)` and the buttons wrap their text.
+
 ## 6.6 Bugs found during testing and fixed
 
 | Bug | Cause | Fix |

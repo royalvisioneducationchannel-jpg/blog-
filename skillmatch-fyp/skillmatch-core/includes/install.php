@@ -37,6 +37,18 @@ add_action( 'plugins_loaded', function () {
 	}
 } );
 
+/**
+ * Version 1.1 added the "AI Assistant" pages. When they are missing, create them and rebuild the
+ * portal layouts once so every sidebar shows the new menu item. (Runs on init: page links need
+ * WordPress's rewrite rules, which are not ready yet on plugins_loaded.)
+ */
+add_action( 'init', function () {
+	$pages = get_option( 'sm_pages', array() );
+	if ( $pages && empty( $pages['student_ai'] ) ) {
+		sm_build_pages( true );
+	}
+}, 20 );
+
 function sm_create_tables() {
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -179,6 +191,16 @@ function sm_create_tables() {
 			PRIMARY KEY  (id),
 			UNIQUE KEY team_user_week (team_id,user_id,week_start)
 		) $c;",
+		"CREATE TABLE {$p}ai_messages (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			role VARCHAR(10) NOT NULL,
+			content TEXT NOT NULL,
+			actions TEXT NULL,
+			created_at DATETIME NOT NULL,
+			PRIMARY KEY  (id),
+			KEY user_id (user_id)
+		) $c;",
 		"CREATE TABLE {$p}activity (
 			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 			team_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -196,6 +218,7 @@ function sm_create_tables() {
 }
 
 function sm_default_settings() {
+	add_option( 'sm_ai_key', '', '', false ); // not autoloaded: only read when someone chats
 	$defaults = array(
 		'sm_departments'   => "Computer Science\nSoftware Engineering\nInformation Technology\nData Science\nElectrical Engineering",
 		'sm_semesters'     => "6th\n7th\n8th",

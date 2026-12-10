@@ -28,6 +28,8 @@ The plugin is in `skillmatch-core/`. Each file covers one feature, and every fun
 | `includes/admin.php` | wp-admin menu & settings, demo data, front-end admin portal | `sm_settings_page`, `sm_create_demo_accounts` |
 | `includes/dashboards.php` | Student & supervisor overview pages, alerts, daily alert e-mails (cron) | `sm_student_alerts`, `sm_daily_alerts` |
 | `includes/elementor.php` | Builds the **Elementor page layouts** (containers + widgets) as JSON on activation | `sm_portal_layout`, `sm_layout_home`, `sm_build_pages` |
+| `includes/ai.php` | **AI Assistant**: the tools the AI may use per role, system prompt, chat history, AJAX endpoint, `[sm_ai_chat]` | `sm_ai_tools`, `sm_ai_act`, `sm_ai_run_tool`, `sm_ai_reply` |
+| `includes/ai-client.php` | The only file that calls the Claude API (tool loop, errors, fallbacks) | `sm_ai_call_claude` |
 | `includes/install.php` | Creates tables, default settings, seeds skills & sample projects | `sm_create_tables`, `sm_seed_catalog` |
 | `assets/skillmatch.css` | Design system for all plugin components + layout helpers for Elementor containers | – |
 | `assets/skillmatch.js` | Confirm dialogs, chat send/poll every 15 s, highlight current menu item | – |

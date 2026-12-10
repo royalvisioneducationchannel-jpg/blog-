@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       SkillMatch Core
  * Description:       Skill-based FYP recommendation, team management and progress tracking. Student, Supervisor and Administrator portals built with Elementor + shortcodes.
- * Version:           1.0.0
+ * Version:           1.1.1
  * Author:            SkillMatch FYP Team
  * Text Domain:       skillmatch
  * Requires at least: 6.0
@@ -25,16 +25,18 @@
  * includes/admin.php       Administrator portal and wp-admin settings.
  * includes/dashboards.php  Overview widgets for each portal + deadline alerts.
  * includes/elementor.php   Builds the Elementor pages (containers + standard widgets).
+ * includes/ai.php          AI Assistant chat: the tools Claude may use in each portal.
+ * includes/ai-client.php   The only file that calls the Claude API (needs PHP 8.1+, vendor/).
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SM_VERSION', '1.0.3' );
+define( 'SM_VERSION', '1.1.1' );
 define( 'SM_FILE', __FILE__ );
 define( 'SM_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SM_URL', plugin_dir_url( __FILE__ ) );
 
-foreach ( array( 'db', 'ui', 'roles', 'catalog', 'profile', 'teams', 'recommend', 'tasks', 'progress', 'workspace', 'supervisor', 'admin', 'dashboards', 'elementor', 'install' ) as $sm_file ) {
+foreach ( array( 'db', 'ui', 'roles', 'catalog', 'profile', 'teams', 'recommend', 'tasks', 'progress', 'workspace', 'supervisor', 'admin', 'dashboards', 'ai', 'elementor', 'install' ) as $sm_file ) {
 	require_once SM_PATH . 'includes/' . $sm_file . '.php';
 }
 

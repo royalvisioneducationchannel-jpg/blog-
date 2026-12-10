@@ -1,93 +1,60 @@
-# SkillMatch FYP — WordPress + Elementor (Low-code)
+# SkillMatch – Smart FYP Recommendation, Team Management & Progress Tracking System
 
-FYP idea: **Student skill analysis · Unique project recommendations · Group & task management · GitHub contribution tracking**
+**Stack:** WordPress + Elementor (free) + MySQL + one custom plugin, **SkillMatch Core** (PHP, ~1 small CSS and 1 small JS file).
+No other plugins, no frameworks, no Elementor HTML widget.
 
-## 1. Approach — kya use hoga
+**Live demo site:** https://teeming-darkturquoise-dotterel-31.hostingersite.com
 
-| Layer | Tool | Kaam |
-|---|---|---|
-| Hosting | Hostinger (Premium/Business plan) | WordPress install, free SSL, temporary domain |
-| CMS | WordPress | Users, login/registration, database (MySQL) |
-| Design | Elementor (free kaafi hai) + Hello Elementor theme | Saare pages drag-and-drop |
-| Logic | **SkillMatch FYP plugin** (is repo mein, ~1,000 lines PHP + CSS) | Skills, matching, groups, tasks, GitHub |
-| Data | GitHub REST API | Commits per member, recent activity |
+## Yeh system kya karta hai? (Roman Urdu)
 
-Elementor sirf design karta hai. Logic (score calculation, groups, tasks, GitHub API) ek chhote custom plugin mein hai, jo Elementor ke **Shortcode widget** se page par lagta hai.
+1. Student account banata hai aur apni skills (Beginner / Intermediate / Advanced), interests aur experience daalta hai.
+2. 3–4 students team banate hain (invite → accept/reject). Ek student sirf ek active team mein ho sakta hai.
+3. System team ki skills combine karke **Team Skill Analysis** dikhata hai: strongest skills, missing skills, aur learning resources.
+4. **Weighted algorithm** (AI nahi) har project ka compatibility score nikalta hai aur top 3–5 projects reasons ke sath dikhata hai.
+5. Team leader project select karke supervisor ko request bhejta hai.
+6. Supervisor approve kare to system **har task ke liye best student** suggest karta hai (skill + workload + interest). Supervisor change kar sakta hai.
+7. Students task start/submit karte hain, files upload karte hain, chat karte hain aur weekly update dete hain.
+8. Supervisor submissions review karta hai (Approve / Needs revision), feedback deta hai, meetings aur milestones set karta hai, weekly report print karta hai.
+9. Progress sirf **completed task weights** se calculate hoti hai (koi manual % nahi).
+10. Admin users, supervisors, skills, project catalogue, departments, semesters aur settings manage karta hai.
 
-## 2. Code base vs WordPress
-
-| | Full code (React/Laravel/Node) | WordPress + Elementor + 1 plugin (yeh) |
-|---|---|---|
-| Code | 5,000–10,000+ lines | ~1,000 lines PHP + CSS |
-| Login/users/DB | Khud banana | WordPress se ready |
-| Design | Khud CSS/React | Elementor drag-and-drop |
-| Hosting | VPS/Node setup | Hostinger 1-click |
-| Time | 3–5 mahine | 3–6 hafte |
-| Difficulty | Hard | Easy–Medium |
-
-**Advantages**
-- Kam code; login, roles, admin panel, database sab WordPress mein ready hain.
-- Design Elementor mein, bina code ke badla ja sakta hai.
-- Hostinger par sasta aur jaldi deploy hota hai.
-- Viva mein samjhana asaan hai: "WordPress platform + hamara custom plugin".
-
-**Disadvantages**
-- Kuch examiners "WordPress = kam coding" samajhte hain. Is liye viva mein plugin ka algorithm (matching score, uniqueness, GitHub API) zaroor dikhayein.
-- Real-time features (live chat, drag-drop kanban) ke liye extra JS chahiye; yahan simple form buttons use hue hain.
-- AI/ML based recommendation nahi hai; yeh rule-based weighted scoring hai. Chahein to baad mein Python API add ho sakti hai.
-- GitHub API limit bina token ke 60 requests/hour hai. Is liye 30 minute cache rakha gaya hai, aur Settings mein optional token diya ja sakta hai.
-
-**Complexity: Medium.** WordPress + Elementor ka hissa easy hai, aur plugin ready hai.
-
-## 3. Modules (shortcodes)
-
-| Shortcode | Module |
-|---|---|
-| `[skillmatch_profile]` | Student 12 skills ko 1–5 rate karta hai, GitHub username deta hai |
-| `[skillmatch_analysis]` | Profile score, strengths, "learn next" (zyada projects mein maangi jaane wali skills) |
-| `[skillmatch_recommendations limit="6"]` | Project ranking: **75% skill match + 25% uniqueness**. Ek idea sirf ek group le sakta hai (Settings se on/off) |
-| `[skillmatch_group]` | Group banao (max 4), leader, members, progress % |
-| `[skillmatch_tasks]` | Kanban: To do → In progress → Done, assignee + due date |
-| `[skillmatch_github]` | Har member ke commits aur share %, 0 commits wale members red, recent commits |
-
-Admin (wp-admin → **SkillMatch FYP**): project ideas, skills, groups, tasks, settings (GitHub token, unique-projects rule).
-Activation par 12 skills aur 8 sample project ideas khud ban jaate hain.
-
-## 4. Files
+## Folder structure
 
 ```
 skillmatch-fyp/
-├─ skillmatch-fyp.zip             → ready plugin zip (WordPress → Plugins → Upload)
-├─ plugin/skillmatch-fyp/         → plugin source code
-├─ elementor/skillmatch-home.json       → Home page template
-├─ elementor/skillmatch-dashboard.json  → Dashboard page template
-├─ elementor/hero-dashboard.png         → Home hero image (placeholder ki jagah)
-└─ preview/index.html                   → Design preview (browser mein kholein)
+├── README.md                ← yeh file
+├── skillmatch-core/         ← the custom plugin (complete source code)
+│   ├── skillmatch-core.php  ← plugin header, loads every module
+│   ├── includes/            ← one file per module (explained in docs/05)
+│   └── assets/              ← skillmatch.css, skillmatch.js, hero.png
+├── skillmatch-core.zip      ← same plugin, ready for Plugins → Add New → Upload
+└── docs/
+    ├── 01-installation-deployment.md
+    ├── 02-database-erd.md
+    ├── 03-algorithms.md
+    ├── 04-diagrams.md        ← use case, architecture, DFD, activity diagrams
+    ├── 05-code-walkthrough.md
+    ├── 06-testing.md
+    └── 07-user-manual.md
 ```
 
-## 5. Hostinger setup (step by step)
+All diagrams are written in **Mermaid**. GitHub draws them automatically; for your report you can paste them into https://mermaid.live and export PNG.
 
-1. **hPanel → Websites → Add website → WordPress**. Domain wale step par **"Use a temporary domain"** chunein (free `*.hostingersite.com` milta hai). Baad mein asli domain connect kar sakte hain.
-2. WordPress admin → **Appearance → Themes**: *Hello Elementor* install aur activate karein.
-3. **Plugins → Add New**: *Elementor* install aur activate karein.
-4. **Plugins → Add New → Upload Plugin** → `skillmatch-fyp.zip` upload karke activate karein.
-5. **Settings → General**: "Anyone can register" ✔ (students khud register kar saken).
-6. **Templates → Saved Templates → Import Templates**: dono JSON files import karein.
-7. **Pages → Add New** se "Home" banayein → *Edit with Elementor* → folder icon → **My Templates** → *SkillMatch – Home* → Insert. Hero image ki jagah `hero-dashboard.png` upload karein.
-8. Isi tarah "Dashboard" page banayein aur *SkillMatch – Dashboard* insert karein.
-9. **Settings → Reading**: Homepage = Home. Menu mein Dashboard, Login aur Register add karein.
-10. **Elementor → Site Settings → Global Fonts**: *Inter* set karein. Colors: Primary `#4F46E5`, Accent `#06B6D4`, Text `#0F172A`.
-11. (Optional) **SkillMatch FYP → Settings** mein read-only GitHub token daalein.
+## Pages (all built with Elementor containers + built-in widgets)
 
-## 6. Viva ke liye algorithm
+| Portal | Pages |
+|---|---|
+| Public | Home, Log in, Register |
+| Student | Dashboard, My Profile, My Team, Project Ideas, My Tasks, Workspace, Progress |
+| Supervisor | Dashboard, My Teams (team detail + weekly report), Project Approvals, Submissions, Meetings |
+| Administrator | Dashboard, Manage Teams, Manage Users, Reports (+ wp-admin → SkillMatch for catalogue & settings) |
 
-```
-match(project)  = average over required skills of  min(level, 4) / 4   × 100
-unique(project) = max(0, 100 − 50 × groups_already_using_it)
-score           = 0.75 × match + 0.25 × unique
-```
-Contribution share = member ke commits ÷ repo ke total commits (GitHub `/contributors` API, 30 min cache).
+Every dynamic block is a **Shortcode widget** (for example `[sm_recommendations]`). Headings, buttons, sidebar menu, icons and layout are normal Elementor widgets, so everything stays editable in Elementor.
 
-## 7. Baad mein add ho sakta hai
+## Demo accounts
 
-Supervisor role aur report page, email reminders (WP-Cron), drag-and-drop kanban (SortableJS), ML-based recommendations (Python API).
+wp-admin → **SkillMatch → Settings → Create demo accounts** creates one supervisor (`demo_supervisor`) and a team of 4 students (`demo_ali`, `demo_sara`, `demo_ahmed`, `demo_hina`) with the password you type there.
+
+## Is it complex?
+
+The plugin is ~4,000 lines of commented PHP split into 15 small files, each covering one feature. A student who knows basic PHP + SQL can follow it with `docs/05-code-walkthrough.md`. Nothing is a black box: every score shown on screen can be recalculated by hand with `docs/03-algorithms.md`.

@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkillMatch FYP – Design Preview</title>
+<style>
+/* SkillMatch FYP – front-end components. Colors match the Elementor templates. */
+.sm {
+	--sm-primary: #4f46e5;
+	--sm-primary-dark: #4338ca;
+	--sm-accent: #06b6d4;
+	--sm-ink: #0f172a;
+	--sm-muted: #64748b;
+	--sm-line: #e2e8f0;
+	--sm-bg: #f8fafc;
+	--sm-ok: #10b981;
+	--sm-warn: #f59e0b;
+	--sm-err: #ef4444;
+	--sm-radius: 16px;
+	font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+	color: var(--sm-ink);
+	line-height: 1.5;
+}
+.sm *, .sm *::before, .sm *::after { box-sizing: border-box; }
+.sm-card {
+	background: #fff;
+	border: 1px solid var(--sm-line);
+	border-radius: var(--sm-radius);
+	padding: 24px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .05);
+	margin-bottom: 20px;
+}
+.sm-center { text-align: center; }
+.sm-title { margin: 0 0 4px; font-size: 1.25rem; font-weight: 700; }
+.sm-subtitle { margin: 20px 0 8px; font-size: 1rem; }
+.sm-muted { color: var(--sm-muted); margin: 0 0 16px; font-size: .95rem; }
+
+/* Buttons & forms */
+.sm-btn {
+	display: inline-flex; align-items: center; gap: 6px;
+	background: var(--sm-primary); color: #fff !important; border: 0; border-radius: 10px;
+	padding: 11px 20px; font-weight: 600; font-size: .95rem; cursor: pointer; text-decoration: none;
+	transition: background .2s, transform .2s;
+}
+.sm-btn:hover { background: var(--sm-primary-dark); transform: translateY(-1px); }
+.sm-btn:focus-visible, .sm-link:focus-visible, .sm input:focus-visible, .sm select:focus-visible {
+	outline: 3px solid rgba(79, 70, 229, .35); outline-offset: 2px;
+}
+.sm-btn-ghost { background: transparent; color: var(--sm-primary) !important; border: 1px solid var(--sm-primary); }
+.sm-btn-ghost:hover { background: rgba(79, 70, 229, .06); }
+.sm-btn-sm { padding: 7px 14px; font-size: .85rem; }
+.sm-link { background: none; border: 0; padding: 2px 4px; color: var(--sm-primary); font-size: .8rem; cursor: pointer; }
+.sm input[type="text"], .sm input[type="date"], .sm select {
+	width: 100%; padding: 10px 12px; border: 1px solid var(--sm-line); border-radius: 10px;
+	background: #fff; font: inherit; color: var(--sm-ink); margin-top: 6px;
+}
+.sm label { font-size: .9rem; font-weight: 500; }
+.sm-block { display: block; margin-bottom: 16px; }
+.sm-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 16px 0; }
+
+/* Alerts, chips, badges */
+.sm-alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 500; }
+.sm-alert-ok { background: #ecfdf5; color: #065f46; }
+.sm-alert-err { background: #fef2f2; color: #991b1b; }
+.sm-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600; background: #eef2ff; color: var(--sm-primary); }
+.sm-chip-easy { background: #ecfdf5; color: #047857; }
+.sm-chip-medium { background: #fffbeb; color: #b45309; }
+.sm-chip-hard { background: #fef2f2; color: #b91c1c; }
+.sm-badge { font-size: .8rem; font-weight: 600; }
+.sm-badge-ok { color: #047857; }
+.sm-badge-warn { color: #b45309; }
+
+/* Skill profile */
+.sm-skill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px 24px; }
+.sm-skill-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--sm-line); }
+.sm-skill-row select { width: 175px; margin-top: 0; }
+
+/* Analysis */
+.sm-analysis-head, .sm-group-head { display: flex; align-items: center; gap: 20px; justify-content: space-between; margin-bottom: 16px; }
+.sm-analysis-head { justify-content: flex-start; }
+.sm-ring {
+	--p: 0; width: 96px; height: 96px; flex: none; border-radius: 50%;
+	background: conic-gradient(var(--sm-primary) calc(var(--p) * 1%), #e0e7ff 0);
+	display: grid; place-items: center;
+}
+.sm-ring span { width: 74px; height: 74px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; }
+.sm-ring-sm { width: 72px; height: 72px; }
+.sm-ring-sm span { width: 54px; height: 54px; font-size: .95rem; }
+.sm-bars { display: grid; gap: 12px; }
+.sm-bar { display: grid; grid-template-columns: minmax(110px, 180px) 1fr auto; gap: 12px; align-items: center; font-size: .9rem; }
+.sm-bar-label small { display: block; color: var(--sm-muted); font-size: .75rem; }
+.sm-bar-track { display: block; height: 10px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
+.sm-bar-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--sm-primary), var(--sm-accent)); }
+.sm-bar-fill.is-zero { background: var(--sm-err); width: 3% !important; }
+.sm-bar-val { color: var(--sm-muted); font-size: .8rem; white-space: nowrap; }
+.sm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+.sm-box { border-radius: 12px; padding: 14px 16px; }
+.sm-box p { margin: 4px 0 0; font-size: .9rem; }
+.sm-box-ok { background: #ecfdf5; }
+.sm-box-warn { background: #fffbeb; }
+
+/* Recommendations */
+.sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+.sm-project { display: flex; flex-direction: column; margin: 0; transition: transform .2s, box-shadow .2s; }
+.sm-project:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(15, 23, 42, .09); }
+.sm-project.is-selected { border: 2px solid var(--sm-ok); }
+.sm-project h4 { margin: 12px 0 6px; font-size: 1.05rem; }
+.sm-project-top { display: flex; gap: 6px; }
+.sm-match { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; font-size: .85rem; margin-bottom: 12px; }
+.sm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.sm-tag { font-size: .75rem; padding: 3px 9px; border-radius: 6px; border: 1px solid; }
+.sm-tag.is-have { color: #047857; border-color: #a7f3d0; background: #f0fdf4; }
+.sm-tag.is-gap { color: #b45309; border-color: #fde68a; background: #fffbeb; }
+.sm-project-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sm-project-foot form { margin: 0; }
+
+/* Group */
+.sm-members { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.sm-members li { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: var(--sm-bg); }
+.sm-members img { border-radius: 50%; }
+.sm-members small { display: block; color: var(--sm-muted); font-size: .78rem; }
+
+/* Tasks */
+.sm-task-form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; }
+.sm-task-form input, .sm-task-form select { margin-top: 0; }
+.sm-kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.sm-col { background: var(--sm-bg); border-radius: var(--sm-radius); padding: 14px; min-height: 160px; border-top: 4px solid var(--sm-muted); }
+.sm-col-doing { border-top-color: var(--sm-warn); }
+.sm-col-done { border-top-color: var(--sm-ok); }
+.sm-col h4 { margin: 0 0 12px; font-size: .95rem; display: flex; justify-content: space-between; }
+.sm-col h4 span { background: #fff; border-radius: 999px; padding: 0 9px; font-size: .8rem; }
+.sm-task { background: #fff; border: 1px solid var(--sm-line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.sm-task strong { display: block; font-size: .9rem; }
+.sm-task small { color: var(--sm-muted); font-size: .78rem; }
+.sm-task-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.sm-task-actions form { margin: 0; }
+
+/* Commits */
+.sm-commits { list-style: none; margin: 0; padding: 0; }
+.sm-commits li { padding: 10px 0; border-bottom: 1px solid var(--sm-line); }
+.sm-commits a { color: var(--sm-ink); font-weight: 500; text-decoration: none; }
+.sm-commits a:hover { color: var(--sm-primary); }
+.sm-commits small { display: block; color: var(--sm-muted); font-size: .78rem; }
+
+@media (max-width: 767px) {
+	.sm-card { padding: 18px; }
+	.sm-two, .sm-kanban, .sm-task-form { grid-template-columns: 1fr; }
+	.sm-bar { grid-template-columns: 1fr auto; }
+	.sm-bar-track { grid-column: 1 / -1; grid-row: 2; }
+	.sm-skill-row select { width: 130px; }
+	.sm-group-head { align-items: flex-start; }
+}
+
+:root{--p:#4F46E5;--a:#06B6D4;--ink:#0F172A;--mut:#64748B;--bg:#F8FAFC}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+a{color:inherit} .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.tabs{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid #E2E8F0}
+.tabs .wrap{display:flex;align-items:center;gap:8px;height:64px}
+.logo{font-weight:800;font-size:20px;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--p),var(--a));display:inline-block}
+.tab{border:0;background:none;font:600 15px Inter,system-ui,sans-serif;padding:10px 16px;border-radius:10px;cursor:pointer;color:var(--mut)}
+.tab[aria-selected=true]{background:#EEF2FF;color:var(--p)}
+.tab:focus-visible{outline:3px solid rgba(79,70,229,.35)}
+.hero{background:linear-gradient(135deg,#312E81,#0E7490);color:#fff;padding:110px 0 100px}
+.hero .wrap{display:grid;grid-template-columns:55fr 45fr;gap:48px;align-items:center}
+.eyebrow{color:#C7D2FE;font-weight:600;font-size:15px;margin:0 0 14px}
+.hero h1{font-size:58px;line-height:1.08;margin:0 0 20px;font-weight:800;letter-spacing:-.02em}
+.hero p.lead{font-size:19px;line-height:1.6;color:#E0E7FF;margin:0 0 32px}
+.b{display:inline-block;padding:17px 30px;border-radius:12px;font-weight:700;text-decoration:none;margin:0 12px 12px 0}
+.b-w{background:#fff;color:var(--p)} .b-o{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff}
+.mock{background:#fff;border-radius:20px;padding:22px;box-shadow:0 30px 60px rgba(2,6,23,.35);color:var(--ink)}
+.mock .sm-card{box-shadow:none;margin:0;padding:0;border:0}
+.stats{background:var(--ink);color:#fff;padding:44px 0} .stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.stats b{display:block;font-size:44px;font-weight:800} .stats span{color:#C7D2FE;font-size:15px}
+.sec{padding:96px 0} .sec.alt{background:var(--bg)}
+.kicker{text-align:center;color:var(--p);font-weight:600;font-size:14px;letter-spacing:.08em;margin:0 0 10px}
+.sec h2{text-align:center;font-size:40px;font-weight:800;margin:0 0 12px;letter-spacing:-.01em}
+.sec p.sub{text-align:center;color:var(--mut);font-size:18px;margin:0 auto 48px;max-width:640px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.c{background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:30px 26px;box-shadow:0 12px 32px rgba(15,23,42,.06)}
+.ic{width:52px;height:52px;border-radius:14px;background:#EEF2FF;display:grid;place-items:center;font-size:24px;margin-bottom:18px}
+.c h3{margin:0 0 8px;font-size:20px} .c p{margin:0;color:var(--mut);font-size:15px;line-height:1.6}
+.num{font-size:44px;font-weight:800;color:var(--a);margin-bottom:6px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.split h2,.split .kicker{text-align:left} .split p{color:var(--mut);font-size:17px;line-height:1.7}
+.list{list-style:none;margin:0;padding:0} .list li{padding:9px 0;font-weight:500;font-size:17px} .list li::before{content:"✓";color:#10B981;font-weight:800;margin-right:12px}
+.cta{background:linear-gradient(120deg,var(--p),var(--a));color:#fff;text-align:center;padding:90px 0}
+.cta h2{font-size:40px;margin:0 0 12px} .cta p{color:#E0E7FF;font-size:18px;margin:0 0 30px}
+footer{text-align:center;padding:28px;color:var(--mut);font-size:14px;border-top:1px solid #E2E8F0}
+.dhead{background:linear-gradient(135deg,#312E81,#0E7490);color:#fff;padding:52px 0}
+.dhead .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.dhead h1{margin:0 0 6px;font-size:36px} .dhead p{margin:0;color:#E0E7FF}
+.dbody{background:var(--bg);padding:40px 0 80px} .drow{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.dbody h2{font-size:26px;margin:28px 0 16px}
+.sm-ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+[hidden]{display:none!important}
+@media(max-width:1024px){.cards{grid-template-columns:1fr 1fr} .hero h1{font-size:46px}}
+@media(max-width:767px){.hero{padding:70px 0} .hero .wrap,.split,.drow{grid-template-columns:1fr} .hero h1{font-size:36px}
+ .cards{grid-template-columns:1fr} .stats .wrap{grid-template-columns:1fr 1fr;row-gap:24px} .sec{padding:60px 0} .sec h2,.cta h2{font-size:28px} .tab{padding:8px 10px;font-size:14px} .logo span{display:none}}
+</style></head><body>
+<nav class="tabs"><div class="wrap"><div class="logo"><i></i><span>SkillMatch</span></div>
+<button class="tab" role="tab" aria-selected="true" data-t="home">Home page</button>
+<button class="tab" role="tab" aria-selected="false" data-t="dash">Student dashboard</button></div></nav>
+
+<main id="home">
+<section class="hero"><div class="wrap"><div>
+<p class="eyebrow">🎓 Built for Final Year Projects</p>
+<h1>Find the right FYP.<br>Build it as a team.</h1>
+<p class="lead">SkillMatch analyses every student’s skills, recommends <strong>unique</strong> project ideas no other group has taken, and keeps your group on track with tasks and live GitHub contribution tracking.</p>
+<a class="b b-w" href="#">Get started free</a><a class="b b-o" href="#how">See how it works</a></div>
+<div class="mock sm"><div>	<div class="sm-card">
+		<div class="sm-analysis-head">
+			<div class="sm-ring" style="--p:38"><span>38%</span></div>
+			<div>
+				<h3 class="sm-title">Skill Analysis</h3>
+				<p class="sm-muted">Overall profile strength across all tracked skills.</p>
+			</div>
+		</div>
+		<div class="sm-bars">
+							<div class="sm-bar">
+					<span class="sm-bar-label">Machine Learning</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:60%"></span></span>
+					<span class="sm-bar-val">Intermediate</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">Flutter</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:100%"></span></span>
+					<span class="sm-bar-val">Expert</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">JavaScript</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:40%"></span></span>
+					<span class="sm-bar-val">Basic</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">Python</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:80%"></span></span>
+					<span class="sm-bar-val">Advanced</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">SQL / Databases</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:80%"></span></span>
+					<span class="sm-bar-val">Advanced</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">UI/UX Design</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:60%"></span></span>
+					<span class="sm-bar-val">Intermediate</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">Data Analysis</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:40%"></span></span>
+					<span class="sm-bar-val">Basic</span>
+				</div>
+					</div>
+		<div class="sm-two">
+			<div class="sm-box sm-box-ok"><strong>Strengths</strong>
+				<p>Flutter, Python, SQL / Databases</p></div>
+			<div class="sm-box sm-box-warn"><strong>Learn next (in demand)</strong>
+				<p>JavaScript (3 projects), Cloud &amp; DevOps (2 projects), PHP (1 project), Cybersecurity (1 project)</p></div>
+		</div>
+	</div>
+	</div></div></div></section>
+<section class="stats"><div class="wrap"><div><b>120+</b><span>Unique project ideas</span></div><div><b>12</b><span>Tracked skill areas</span></div><div><b>4</b><span>Members per group</span></div><div><b>100%</b><span>Transparent contribution</span></div></div></section>
+<section class="sec alt"><div class="wrap"><p class="kicker">FEATURES</p><h2>Everything an FYP group needs</h2><p class="sub">Four modules, one dashboard — for students, team leads and supervisors.</p>
+<div class="cards"><div class="c"><div class="ic">📊</div><h3>Student skill analysis</h3><p>Students rate 12 skill areas. SkillMatch scores the profile, shows strengths and the in-demand skills to learn next.</p></div><div class="c"><div class="ic">💡</div><h3>Unique project recommendations</h3><p>Each idea is scored 75% on skill match and 25% on uniqueness. One idea, one group — no duplicate FYPs.</p></div><div class="c"><div class="ic">👥</div><h3>Group & task management</h3><p>Create a group of up to 4, pick a project, and move tasks across a To do → In progress → Done board.</p></div><div class="c"><div class="ic">🐙</div><h3>GitHub contribution tracking</h3><p>Link the repo and see commits per member, contribution share and recent activity — perfect for viva.</p></div></div></div></section>
+<section class="sec" id="how"><div class="wrap"><p class="kicker">HOW IT WORKS</p><h2>From idea to viva in 4 steps</h2><p class="sub">Simple enough for first-time teams, transparent enough for supervisors.</p>
+<div class="cards"><div class="c"><div class="num">01</div><h3>Create account</h3><p>Register with university email.</p></div><div class="c"><div class="num">02</div><h3>Rate your skills</h3><p>Fill your skill profile in 2 minutes.</p></div><div class="c"><div class="num">03</div><h3>Pick a unique idea</h3><p>Leader chooses from ranked matches.</p></div><div class="c"><div class="num">04</div><h3>Build & track</h3><p>Tasks + GitHub progress in one place.</p></div></div></div></section>
+<section class="sec alt"><div class="wrap split"><div><p class="kicker">TECH STACK</p><h2>Low-code by design</h2>
+<p>Built on <strong>WordPress + Elementor</strong> with one lightweight custom plugin. No separate backend server, no framework build step — easy to host on Hostinger and easy to explain in your viva.</p></div>
+<div class="c"><ul class="list"><li>WordPress — users, login, database</li><li>Elementor — all page design, no code</li><li>SkillMatch plugin — skills, matching, groups, tasks</li><li>GitHub REST API — contribution data</li><li>Hostinger — hosting + free SSL</li></ul></div></div></section>
+<section class="cta"><div class="wrap"><h2>Ready to start your FYP the smart way?</h2><p>Create your group, match your skills and pick an idea nobody else has.</p><a class="b b-w" href="#">Create free account</a></div></section>
+</main>
+
+<main id="dash" hidden>
+<section class="dhead"><div class="wrap"><div><h1>Student Dashboard</h1><p>Your skills, project matches, group tasks and GitHub progress — all in one place.</p></div>
+<a class="b b-o" href="#profile" style="margin:0">Edit profile</a></div></section>
+<section class="dbody"><div class="wrap">
+<div class="drow"><div><div class="sm">	<div class="sm-card">
+		<div class="sm-analysis-head">
+			<div class="sm-ring" style="--p:38"><span>38%</span></div>
+			<div>
+				<h3 class="sm-title">Skill Analysis</h3>
+				<p class="sm-muted">Overall profile strength across all tracked skills.</p>
+			</div>
+		</div>
+		<div class="sm-bars">
+							<div class="sm-bar">
+					<span class="sm-bar-label">Machine Learning</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:60%"></span></span>
+					<span class="sm-bar-val">Intermediate</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">Flutter</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:100%"></span></span>
+					<span class="sm-bar-val">Expert</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">JavaScript</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:40%"></span></span>
+					<span class="sm-bar-val">Basic</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">Python</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:80%"></span></span>
+					<span class="sm-bar-val">Advanced</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">SQL / Databases</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:80%"></span></span>
+					<span class="sm-bar-val">Advanced</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">UI/UX Design</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:60%"></span></span>
+					<span class="sm-bar-val">Intermediate</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">Data Analysis</span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:40%"></span></span>
+					<span class="sm-bar-val">Basic</span>
+				</div>
+					</div>
+		<div class="sm-two">
+			<div class="sm-box sm-box-ok"><strong>Strengths</strong>
+				<p>Flutter, Python, SQL / Databases</p></div>
+			<div class="sm-box sm-box-warn"><strong>Learn next (in demand)</strong>
+				<p>JavaScript (3 projects), Cloud &amp; DevOps (2 projects), PHP (1 project), Cybersecurity (1 project)</p></div>
+		</div>
+	</div>
+	</div></div><div><div class="sm">	<div class="sm-card">
+		<div class="sm-group-head">
+			<div>
+				<h3 class="sm-title">Team Nova</h3>
+				<p class="sm-muted">
+					Project:					<strong>Crop Disease Detection from Leaf Photos</strong>
+					 · <a href="https://github.com/team-nova/crop-doctor" target="_blank" rel="noopener">team-nova/crop-doctor</a>				</p>
+			</div>
+			<div class="sm-ring sm-ring-sm" style="--p:33"><span>33%</span></div>
+		</div>
+		<ul class="sm-members">
+							<li>
+					<span class="sm-ava" style="background:#06b6d4">A</span>					<span><strong>Ayesha Khan</strong>
+						<small>Leader · 1 open task</small>
+					</span>
+				</li>
+							<li>
+					<span class="sm-ava" style="background:#10b981">B</span>					<span><strong>Bilal Ahmed</strong>
+						<small>Member · 1 open task</small>
+					</span>
+				</li>
+							<li>
+					<span class="sm-ava" style="background:#f59e0b">S</span>					<span><strong>Sara Malik</strong>
+						<small>Member · 1 open task</small>
+					</span>
+				</li>
+							<li>
+					<span class="sm-ava" style="background:#4f46e5">H</span>					<span><strong>Hamza Raza</strong>
+						<small>Member · 1 open task</small>
+					</span>
+				</li>
+					</ul>
+	</div>
+	</div><div class="sm">	<div class="sm-card">
+		<h3 class="sm-title">GitHub Contributions</h3>
+		<p class="sm-muted"><a href="https://github.com/team-nova/crop-doctor" target="_blank" rel="noopener">team-nova/crop-doctor</a> · 98 commits total</p>
+		<div class="sm-bars">
+							<div class="sm-bar">
+					<span class="sm-bar-label">Ayesha Khan<small>@ayesha-dev</small></span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:49%"></span></span>
+					<span class="sm-bar-val">48 · 49%</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">Sara Malik<small>@saramalik</small></span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:32%"></span></span>
+					<span class="sm-bar-val">31 · 32%</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">Bilal Ahmed<small>@bilal-codes</small></span>
+					<span class="sm-bar-track"><span class="sm-bar-fill" style="width:19%"></span></span>
+					<span class="sm-bar-val">19 · 19%</span>
+				</div>
+							<div class="sm-bar">
+					<span class="sm-bar-label">Hamza Raza<small>no GitHub username</small></span>
+					<span class="sm-bar-track"><span class="sm-bar-fill is-zero" style="width:0%"></span></span>
+					<span class="sm-bar-val">0 · 0%</span>
+				</div>
+					</div>
+					<h4 class="sm-subtitle">Recent commits</h4>
+			<ul class="sm-commits">
+									<li>
+						<a href="#" target="_blank" rel="noopener">Add Urdu treatment strings</a>
+						<small>ayesha-dev · 3 hours ago</small>
+					</li>
+									<li>
+						<a href="#" target="_blank" rel="noopener">Fix camera permission on Android 14</a>
+						<small>bilal-codes · 9 hours ago</small>
+					</li>
+									<li>
+						<a href="#" target="_blank" rel="noopener">Augment dataset with rotations</a>
+						<small>saramalik · 20 hours ago</small>
+					</li>
+									<li>
+						<a href="#" target="_blank" rel="noopener">Train baseline CNN (val acc 91%)</a>
+						<small>ayesha-dev · 1 days ago</small>
+					</li>
+									<li>
+						<a href="#" target="_blank" rel="noopener">Initial Flutter scaffold</a>
+						<small>ayesha-dev · 3 days ago</small>
+					</li>
+							</ul>
+			</div>
+	</div></div></div>
+<h2>Recommended unique projects</h2><div class="sm"><div class="sm-grid">		<article class="sm-card sm-project">
+			<div class="sm-project-top">
+				<span class="sm-chip">Healthcare</span>
+				<span class="sm-chip sm-chip-easy">Easy</span>
+			</div>
+			<h4>Blood Donor Finder App</h4>
+			<p class="sm-muted">Location-based donor matching with emergency push alerts.</p>
+			<div class="sm-match">
+				<span class="sm-bar-track"><span class="sm-bar-fill" style="width:92%"></span></span>
+				<strong>92% match</strong>
+			</div>
+			<div class="sm-tags">
+									<span class="sm-tag is-have">UI/UX Design</span>
+									<span class="sm-tag is-have">Flutter</span>
+									<span class="sm-tag is-have">SQL / Databases</span>
+							</div>
+			<div class="sm-project-foot">
+									<span class="sm-badge sm-badge-ok">Unique · Available</span>
+													<form method="post">
+						<input type="hidden" name="sm_action" value="choose_project">
+						<input type="hidden" name="sm_project" value="103">
+						<input type="hidden" name="sm_nonce" value="x">						<button class="sm-btn sm-btn-sm" type="submit">Choose</button>
+					</form>
+							</div>
+		</article>
+				<article class="sm-card sm-project">
+			<div class="sm-project-top">
+				<span class="sm-chip">Computer Vision</span>
+				<span class="sm-chip sm-chip-hard">Hard</span>
+			</div>
+			<h4>AI Attendance via Face Recognition</h4>
+			<p class="sm-muted">Camera-based attendance with anti-spoofing and a teacher dashboard.</p>
+			<div class="sm-match">
+				<span class="sm-bar-track"><span class="sm-bar-fill" style="width:92%"></span></span>
+				<strong>92% match</strong>
+			</div>
+			<div class="sm-tags">
+									<span class="sm-tag is-have">Python</span>
+									<span class="sm-tag is-have">Machine Learning</span>
+									<span class="sm-tag is-have">SQL / Databases</span>
+							</div>
+			<div class="sm-project-foot">
+									<span class="sm-badge sm-badge-warn">Taken by 1 group</span>
+											</div>
+		</article>
+				<article class="sm-card sm-project">
+			<div class="sm-project-top">
+				<span class="sm-chip">NLP</span>
+				<span class="sm-chip sm-chip-hard">Hard</span>
+			</div>
+			<h4>Urdu Fake-News Detector</h4>
+			<p class="sm-muted">Classifies Urdu news headlines and explains why a story looks fake.</p>
+			<div class="sm-match">
+				<span class="sm-bar-track"><span class="sm-bar-fill" style="width:75%"></span></span>
+				<strong>75% match</strong>
+			</div>
+			<div class="sm-tags">
+									<span class="sm-tag is-have">Python</span>
+									<span class="sm-tag is-have">Machine Learning</span>
+									<span class="sm-tag is-gap">Data Analysis</span>
+							</div>
+			<div class="sm-project-foot">
+									<span class="sm-badge sm-badge-ok">Unique · Available</span>
+													<form method="post">
+						<input type="hidden" name="sm_action" value="choose_project">
+						<input type="hidden" name="sm_project" value="102">
+						<input type="hidden" name="sm_nonce" value="x">						<button class="sm-btn sm-btn-sm" type="submit">Choose</button>
+					</form>
+							</div>
+		</article>
+				<article class="sm-card sm-project is-selected">
+			<div class="sm-project-top">
+				<span class="sm-chip">AgriTech</span>
+				<span class="sm-chip sm-chip-hard">Hard</span>
+			</div>
+			<h4>Crop Disease Detection from Leaf Photos</h4>
+			<p class="sm-muted">Farmers snap a leaf photo and get disease name plus treatment in Urdu.</p>
+			<div class="sm-match">
+				<span class="sm-bar-track"><span class="sm-bar-fill" style="width:92%"></span></span>
+				<strong>92% match</strong>
+			</div>
+			<div class="sm-tags">
+									<span class="sm-tag is-have">Python</span>
+									<span class="sm-tag is-have">Machine Learning</span>
+									<span class="sm-tag is-have">Flutter</span>
+							</div>
+			<div class="sm-project-foot">
+									<span class="sm-badge sm-badge-ok">Your group’s project</span>
+											</div>
+		</article>
+				<article class="sm-card sm-project">
+			<div class="sm-project-top">
+				<span class="sm-chip">Mobility</span>
+				<span class="sm-chip sm-chip-easy">Easy</span>
+			</div>
+			<h4>University Bus Live Tracker</h4>
+			<p class="sm-muted">GPS bus tracking with ETA per stop and route announcements.</p>
+			<div class="sm-match">
+				<span class="sm-bar-track"><span class="sm-bar-fill" style="width:50%"></span></span>
+				<strong>50% match</strong>
+			</div>
+			<div class="sm-tags">
+									<span class="sm-tag is-gap">JavaScript</span>
+									<span class="sm-tag is-have">Flutter</span>
+									<span class="sm-tag is-gap">Cloud &amp; DevOps</span>
+							</div>
+			<div class="sm-project-foot">
+									<span class="sm-badge sm-badge-ok">Unique · Available</span>
+													<form method="post">
+						<input type="hidden" name="sm_action" value="choose_project">
+						<input type="hidden" name="sm_project" value="107">
+						<input type="hidden" name="sm_nonce" value="x">						<button class="sm-btn sm-btn-sm" type="submit">Choose</button>
+					</form>
+							</div>
+		</article>
+				<article class="sm-card sm-project">
+			<div class="sm-project-top">
+				<span class="sm-chip">Web</span>
+				<span class="sm-chip sm-chip-medium">Medium</span>
+			</div>
+			<h4>Freelancer Skill Marketplace for Students</h4>
+			<p class="sm-muted">Students sell micro-services; escrow-style milestones and reviews.</p>
+			<div class="sm-match">
+				<span class="sm-bar-track"><span class="sm-bar-fill" style="width:44%"></span></span>
+				<strong>44% match</strong>
+			</div>
+			<div class="sm-tags">
+									<span class="sm-tag is-gap">PHP</span>
+									<span class="sm-tag is-have">UI/UX Design</span>
+									<span class="sm-tag is-have">SQL / Databases</span>
+									<span class="sm-tag is-gap">React</span>
+							</div>
+			<div class="sm-project-foot">
+									<span class="sm-badge sm-badge-ok">Unique · Available</span>
+													<form method="post">
+						<input type="hidden" name="sm_action" value="choose_project">
+						<input type="hidden" name="sm_project" value="105">
+						<input type="hidden" name="sm_nonce" value="x">						<button class="sm-btn sm-btn-sm" type="submit">Choose</button>
+					</form>
+							</div>
+		</article>
+		</div></div>
+<h2>Group task board</h2><div class="sm">	<form class="sm-card sm-task-form" method="post">
+		<input type="text" name="sm_title" placeholder="New task, e.g. Design login screen" required>
+		<select name="sm_assignee">
+							<option value="1">Ayesha Khan</option>
+							<option value="2">Bilal Ahmed</option>
+							<option value="3">Sara Malik</option>
+							<option value="4">Hamza Raza</option>
+					</select>
+		<input type="date" name="sm_due">
+		<input type="hidden" name="sm_action" value="add_task">
+		<input type="hidden" name="sm_nonce" value="x">		<button class="sm-btn" type="submit">Add task</button>
+	</form>
+	<div class="sm-kanban">
+					<div class="sm-col sm-col-todo">
+				<h4>To do <span>2</span></h4>
+									<div class="sm-task">
+						<strong>Write SRS chapter 3</strong>
+						<small>Hamza Raza · Dec 17</small>
+						<div class="sm-task-actions">
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="304">
+									<input type="hidden" name="sm_status" value="doing">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ In progress</button>
+								</form>
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="304">
+									<input type="hidden" name="sm_status" value="done">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ Done</button>
+								</form>
+													</div>
+					</div>
+									<div class="sm-task">
+						<strong>Urdu treatment content</strong>
+						<small>Sara Malik · Dec 20</small>
+						<div class="sm-task-actions">
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="305">
+									<input type="hidden" name="sm_status" value="doing">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ In progress</button>
+								</form>
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="305">
+									<input type="hidden" name="sm_status" value="done">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ Done</button>
+								</form>
+													</div>
+					</div>
+							</div>
+					<div class="sm-col sm-col-doing">
+				<h4>In progress <span>2</span></h4>
+									<div class="sm-task">
+						<strong>Design app screens in Figma</strong>
+						<small>Bilal Ahmed · Dec 13</small>
+						<div class="sm-task-actions">
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="302">
+									<input type="hidden" name="sm_status" value="todo">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ To do</button>
+								</form>
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="302">
+									<input type="hidden" name="sm_status" value="done">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ Done</button>
+								</form>
+													</div>
+					</div>
+									<div class="sm-task">
+						<strong>Build Flutter camera module</strong>
+						<small>Ayesha Khan · Dec 15</small>
+						<div class="sm-task-actions">
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="303">
+									<input type="hidden" name="sm_status" value="todo">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ To do</button>
+								</form>
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="303">
+									<input type="hidden" name="sm_status" value="done">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ Done</button>
+								</form>
+													</div>
+					</div>
+							</div>
+					<div class="sm-col sm-col-done">
+				<h4>Done <span>2</span></h4>
+									<div class="sm-task">
+						<strong>Collect 2,000 leaf images</strong>
+						<small>Sara Malik · Dec 4</small>
+						<div class="sm-task-actions">
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="300">
+									<input type="hidden" name="sm_status" value="todo">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ To do</button>
+								</form>
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="300">
+									<input type="hidden" name="sm_status" value="doing">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ In progress</button>
+								</form>
+													</div>
+					</div>
+									<div class="sm-task">
+						<strong>Train baseline CNN model</strong>
+						<small>Ayesha Khan · Dec 8</small>
+						<div class="sm-task-actions">
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="301">
+									<input type="hidden" name="sm_status" value="todo">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ To do</button>
+								</form>
+															<form method="post">
+									<input type="hidden" name="sm_action" value="move_task">
+									<input type="hidden" name="sm_task" value="301">
+									<input type="hidden" name="sm_status" value="doing">
+									<input type="hidden" name="sm_nonce" value="x">									<button type="submit" class="sm-link">→ In progress</button>
+								</form>
+													</div>
+					</div>
+							</div>
+			</div>
+	</div>
+<div id="profile" style="margin-top:28px"><div class="sm">	<form class="sm-card" method="post">
+		<h3 class="sm-title">My Skill Profile</h3>
+		<p class="sm-muted">Rate yourself honestly — recommendations depend on it.</p>
+		<div class="sm-skill-grid">
+							<label class="sm-skill-row">
+					<span>PHP</span>
+					<select name="sm_skill[1]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2" >2 – Basic</option>
+													<option value="3" >3 – Intermediate</option>
+													<option value="4" >4 – Advanced</option>
+													<option value="5" >5 – Expert</option>
+											</select>
+				</label>
+							<label class="sm-skill-row">
+					<span>JavaScript</span>
+					<select name="sm_skill[2]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2"  selected>2 – Basic</option>
+													<option value="3" >3 – Intermediate</option>
+													<option value="4" >4 – Advanced</option>
+													<option value="5" >5 – Expert</option>
+											</select>
+				</label>
+							<label class="sm-skill-row">
+					<span>Python</span>
+					<select name="sm_skill[3]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2" >2 – Basic</option>
+													<option value="3" >3 – Intermediate</option>
+													<option value="4"  selected>4 – Advanced</option>
+													<option value="5" >5 – Expert</option>
+											</select>
+				</label>
+							<label class="sm-skill-row">
+					<span>Machine Learning</span>
+					<select name="sm_skill[4]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2" >2 – Basic</option>
+													<option value="3"  selected>3 – Intermediate</option>
+													<option value="4" >4 – Advanced</option>
+													<option value="5" >5 – Expert</option>
+											</select>
+				</label>
+							<label class="sm-skill-row">
+					<span>UI/UX Design</span>
+					<select name="sm_skill[5]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2" >2 – Basic</option>
+													<option value="3"  selected>3 – Intermediate</option>
+													<option value="4" >4 – Advanced</option>
+													<option value="5" >5 – Expert</option>
+											</select>
+				</label>
+							<label class="sm-skill-row">
+					<span>Flutter</span>
+					<select name="sm_skill[6]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2" >2 – Basic</option>
+													<option value="3" >3 – Intermediate</option>
+													<option value="4" >4 – Advanced</option>
+													<option value="5"  selected>5 – Expert</option>
+											</select>
+				</label>
+							<label class="sm-skill-row">
+					<span>SQL / Databases</span>
+					<select name="sm_skill[7]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2" >2 – Basic</option>
+													<option value="3" >3 – Intermediate</option>
+													<option value="4"  selected>4 – Advanced</option>
+													<option value="5" >5 – Expert</option>
+											</select>
+				</label>
+							<label class="sm-skill-row">
+					<span>Cloud &amp; DevOps</span>
+					<select name="sm_skill[8]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2" >2 – Basic</option>
+													<option value="3" >3 – Intermediate</option>
+													<option value="4" >4 – Advanced</option>
+													<option value="5" >5 – Expert</option>
+											</select>
+				</label>
+							<label class="sm-skill-row">
+					<span>Cybersecurity</span>
+					<select name="sm_skill[9]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2" >2 – Basic</option>
+													<option value="3" >3 – Intermediate</option>
+													<option value="4" >4 – Advanced</option>
+													<option value="5" >5 – Expert</option>
+											</select>
+				</label>
+							<label class="sm-skill-row">
+					<span>IoT / Arduino</span>
+					<select name="sm_skill[10]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2" >2 – Basic</option>
+													<option value="3" >3 – Intermediate</option>
+													<option value="4" >4 – Advanced</option>
+													<option value="5" >5 – Expert</option>
+											</select>
+				</label>
+							<label class="sm-skill-row">
+					<span>React</span>
+					<select name="sm_skill[11]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2" >2 – Basic</option>
+													<option value="3" >3 – Intermediate</option>
+													<option value="4" >4 – Advanced</option>
+													<option value="5" >5 – Expert</option>
+											</select>
+				</label>
+							<label class="sm-skill-row">
+					<span>Data Analysis</span>
+					<select name="sm_skill[12]">
+						<option value="0">None</option>
+													<option value="1" >1 – Beginner</option>
+													<option value="2"  selected>2 – Basic</option>
+													<option value="3" >3 – Intermediate</option>
+													<option value="4" >4 – Advanced</option>
+													<option value="5" >5 – Expert</option>
+											</select>
+				</label>
+					</div>
+		<div class="sm-form-row">
+			<label>GitHub username				<input type="text" name="sm_github_user" value="ayesha-dev" placeholder="e.g. ali-dev">
+			</label>
+			<label>Interests				<input type="text" name="sm_interests" value="" placeholder="AI, Healthcare, Mobile apps">
+			</label>
+		</div>
+		<input type="hidden" name="sm_action" value="save_profile">
+		<input type="hidden" name="sm_nonce" value="x">		<button class="sm-btn" type="submit">Save profile</button>
+	</form>
+	</div></div>
+</div></section>
+</main>
+<footer>SkillMatch FYP · Design preview — on the live site these pages are built in Elementor and the dashboard blocks come from the plugin’s shortcodes.</footer>
+<script>
+document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){
+document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',x===b)});
+document.getElementById('home').hidden=b.dataset.t!=='home';document.getElementById('dash').hidden=b.dataset.t!=='dash';window.scrollTo(0,0);})});
+document.querySelectorAll('form').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault()})});
+</script>
+</body></html>

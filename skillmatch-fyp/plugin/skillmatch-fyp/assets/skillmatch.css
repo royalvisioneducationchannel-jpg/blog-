@@ -1,0 +1,146 @@
+/* SkillMatch FYP – front-end components. Colors match the Elementor templates. */
+.sm {
+	--sm-primary: #4f46e5;
+	--sm-primary-dark: #4338ca;
+	--sm-accent: #06b6d4;
+	--sm-ink: #0f172a;
+	--sm-muted: #64748b;
+	--sm-line: #e2e8f0;
+	--sm-bg: #f8fafc;
+	--sm-ok: #10b981;
+	--sm-warn: #f59e0b;
+	--sm-err: #ef4444;
+	--sm-radius: 16px;
+	font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+	color: var(--sm-ink);
+	line-height: 1.5;
+}
+.sm *, .sm *::before, .sm *::after { box-sizing: border-box; }
+.sm-card {
+	background: #fff;
+	border: 1px solid var(--sm-line);
+	border-radius: var(--sm-radius);
+	padding: 24px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .05);
+	margin-bottom: 20px;
+}
+.sm-center { text-align: center; }
+.sm-title { margin: 0 0 4px; font-size: 1.25rem; font-weight: 700; }
+.sm-subtitle { margin: 20px 0 8px; font-size: 1rem; }
+.sm-muted { color: var(--sm-muted); margin: 0 0 16px; font-size: .95rem; }
+
+/* Buttons & forms */
+.sm-btn {
+	display: inline-flex; align-items: center; gap: 6px;
+	background: var(--sm-primary); color: #fff !important; border: 0; border-radius: 10px;
+	padding: 11px 20px; font-weight: 600; font-size: .95rem; cursor: pointer; text-decoration: none;
+	transition: background .2s, transform .2s;
+}
+.sm-btn:hover { background: var(--sm-primary-dark); transform: translateY(-1px); }
+.sm-btn:focus-visible, .sm-link:focus-visible, .sm input:focus-visible, .sm select:focus-visible {
+	outline: 3px solid rgba(79, 70, 229, .35); outline-offset: 2px;
+}
+.sm-btn-ghost { background: transparent; color: var(--sm-primary) !important; border: 1px solid var(--sm-primary); }
+.sm-btn-ghost:hover { background: rgba(79, 70, 229, .06); }
+.sm-btn-sm { padding: 7px 14px; font-size: .85rem; }
+.sm-link { background: none; border: 0; padding: 2px 4px; color: var(--sm-primary); font-size: .8rem; cursor: pointer; }
+.sm input[type="text"], .sm input[type="date"], .sm select {
+	width: 100%; padding: 10px 12px; border: 1px solid var(--sm-line); border-radius: 10px;
+	background: #fff; font: inherit; color: var(--sm-ink); margin-top: 6px;
+}
+.sm label { font-size: .9rem; font-weight: 500; }
+.sm-block { display: block; margin-bottom: 16px; }
+.sm-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 16px 0; }
+
+/* Alerts, chips, badges */
+.sm-alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 500; }
+.sm-alert-ok { background: #ecfdf5; color: #065f46; }
+.sm-alert-err { background: #fef2f2; color: #991b1b; }
+.sm-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600; background: #eef2ff; color: var(--sm-primary); }
+.sm-chip-easy { background: #ecfdf5; color: #047857; }
+.sm-chip-medium { background: #fffbeb; color: #b45309; }
+.sm-chip-hard { background: #fef2f2; color: #b91c1c; }
+.sm-badge { font-size: .8rem; font-weight: 600; }
+.sm-badge-ok { color: #047857; }
+.sm-badge-warn { color: #b45309; }
+
+/* Skill profile */
+.sm-skill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px 24px; }
+.sm-skill-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--sm-line); }
+.sm-skill-row select { width: 175px; margin-top: 0; }
+
+/* Analysis */
+.sm-analysis-head, .sm-group-head { display: flex; align-items: center; gap: 20px; justify-content: space-between; margin-bottom: 16px; }
+.sm-analysis-head { justify-content: flex-start; }
+.sm-ring {
+	--p: 0; width: 96px; height: 96px; flex: none; border-radius: 50%;
+	background: conic-gradient(var(--sm-primary) calc(var(--p) * 1%), #e0e7ff 0);
+	display: grid; place-items: center;
+}
+.sm-ring span { width: 74px; height: 74px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; }
+.sm-ring-sm { width: 72px; height: 72px; }
+.sm-ring-sm span { width: 54px; height: 54px; font-size: .95rem; }
+.sm-bars { display: grid; gap: 12px; }
+.sm-bar { display: grid; grid-template-columns: minmax(110px, 180px) 1fr auto; gap: 12px; align-items: center; font-size: .9rem; }
+.sm-bar-label small { display: block; color: var(--sm-muted); font-size: .75rem; }
+.sm-bar-track { display: block; height: 10px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
+.sm-bar-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--sm-primary), var(--sm-accent)); }
+.sm-bar-fill.is-zero { background: var(--sm-err); width: 3% !important; }
+.sm-bar-val { color: var(--sm-muted); font-size: .8rem; white-space: nowrap; }
+.sm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+.sm-box { border-radius: 12px; padding: 14px 16px; }
+.sm-box p { margin: 4px 0 0; font-size: .9rem; }
+.sm-box-ok { background: #ecfdf5; }
+.sm-box-warn { background: #fffbeb; }
+
+/* Recommendations */
+.sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+.sm-project { display: flex; flex-direction: column; margin: 0; transition: transform .2s, box-shadow .2s; }
+.sm-project:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(15, 23, 42, .09); }
+.sm-project.is-selected { border: 2px solid var(--sm-ok); }
+.sm-project h4 { margin: 12px 0 6px; font-size: 1.05rem; }
+.sm-project-top { display: flex; gap: 6px; }
+.sm-match { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; font-size: .85rem; margin-bottom: 12px; }
+.sm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.sm-tag { font-size: .75rem; padding: 3px 9px; border-radius: 6px; border: 1px solid; }
+.sm-tag.is-have { color: #047857; border-color: #a7f3d0; background: #f0fdf4; }
+.sm-tag.is-gap { color: #b45309; border-color: #fde68a; background: #fffbeb; }
+.sm-project-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sm-project-foot form { margin: 0; }
+
+/* Group */
+.sm-members { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.sm-members li { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: var(--sm-bg); }
+.sm-members img { border-radius: 50%; }
+.sm-members small { display: block; color: var(--sm-muted); font-size: .78rem; }
+
+/* Tasks */
+.sm-task-form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; }
+.sm-task-form input, .sm-task-form select { margin-top: 0; }
+.sm-kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.sm-col { background: var(--sm-bg); border-radius: var(--sm-radius); padding: 14px; min-height: 160px; border-top: 4px solid var(--sm-muted); }
+.sm-col-doing { border-top-color: var(--sm-warn); }
+.sm-col-done { border-top-color: var(--sm-ok); }
+.sm-col h4 { margin: 0 0 12px; font-size: .95rem; display: flex; justify-content: space-between; }
+.sm-col h4 span { background: #fff; border-radius: 999px; padding: 0 9px; font-size: .8rem; }
+.sm-task { background: #fff; border: 1px solid var(--sm-line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.sm-task strong { display: block; font-size: .9rem; }
+.sm-task small { color: var(--sm-muted); font-size: .78rem; }
+.sm-task-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.sm-task-actions form { margin: 0; }
+
+/* Commits */
+.sm-commits { list-style: none; margin: 0; padding: 0; }
+.sm-commits li { padding: 10px 0; border-bottom: 1px solid var(--sm-line); }
+.sm-commits a { color: var(--sm-ink); font-weight: 500; text-decoration: none; }
+.sm-commits a:hover { color: var(--sm-primary); }
+.sm-commits small { display: block; color: var(--sm-muted); font-size: .78rem; }
+
+@media (max-width: 767px) {
+	.sm-card { padding: 18px; }
+	.sm-two, .sm-kanban, .sm-task-form { grid-template-columns: 1fr; }
+	.sm-bar { grid-template-columns: 1fr auto; }
+	.sm-bar-track { grid-column: 1 / -1; grid-row: 2; }
+	.sm-skill-row select { width: 130px; }
+	.sm-group-head { align-items: flex-start; }
+}

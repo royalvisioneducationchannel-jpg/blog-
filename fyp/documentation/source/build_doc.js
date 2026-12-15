@@ -147,7 +147,7 @@ const doc = new Document({
   },
   numbering: { config: [
     { reference: 'bul', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 540, hanging: 360 } } } }] },
-    numCfg('num', LevelFormat.DECIMAL, 'O%1.'), numCfg('num2', LevelFormat.DECIMAL, 'RQ%1.'), numCfg('num3'), numCfg('refs', LevelFormat.DECIMAL, '[%1]'),
+    numCfg('num', LevelFormat.DECIMAL, 'O%1.'), numCfg('num2', LevelFormat.DECIMAL, 'RQ%1.'), numCfg('num3'), numCfg('num4'), numCfg('num5'), numCfg('refs', LevelFormat.DECIMAL, '[%1]'),
   ] },
   sections: [
     { properties: { page }, children: titlePage },

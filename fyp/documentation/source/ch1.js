@@ -20,7 +20,7 @@ module.exports = () => [
   N('Find suitable scholarships and suggest suitable consultants.'),
   N('Provide an AI voice-based IELTS speaking test and an AI writing check with estimated bands.'),
   N('Keep university information up to date through uploaded PDFs and a scheduled website check, with admin approval.'),
-  N('Test the system with real students and staff: test cases, comparison of AI scores with an IELTS teacher, and a usability survey.'),
+  N('Test the system with real students: test cases, comparison of AI scores with an IELTS teacher, and a usability survey.'),
 
   H1('1.4 Scope'),
   H2('1.4.1 What We Will Consider'),
@@ -52,7 +52,7 @@ module.exports = () => [
 
   H1('1.6 Methodology'),
   P('We will follow the Agile (Scrum) method with two-week sprints (Schwaber & Sutherland, 2020). After each sprint a working part is shown to our supervisor and to our industry partner, and their feedback is added to the next sprint. The project starts on 10 December 2026 with the requirements, the proposal and the SRS document. Design and development run from January to the end of March 2027, as shown in Table 1.1.'),
-  N([r('Requirements: ', { bold: true }), r('talk to students and consultancy staff, and collect data on universities, scholarships and IELTS questions.')], 'num3'),
+  N([r('Requirements: ', { bold: true }), r('talk to students and consultants, and collect data on universities, scholarships and IELTS questions.')], 'num3'),
   N([r('Design: ', { bold: true }), r('SRS, use cases, data flow diagrams, ERD, class and sequence diagrams.')], 'num3'),
   N([r('Build in five parts: ', { bold: true }), r('(1) login, chat page and student details; (2) eligibility, matching, scholarships and consultants; (3) knowledge base and website check; (4) IELTS speaking test; (5) IELTS writing check.')], 'num3'),
   N([r('Testing: ', { bold: true }), r('test cases for every feature, comparison of AI bands with an IELTS teacher, and a usability survey with the System Usability Scale (Brooke, 1996). Success targets: at least 95% of test cases pass, AI bands are within 0.5 of the teacher’s band for at least 70% of samples, the SUS score is 68 or more, and matching results appear within 3 seconds.')], 'num3'),

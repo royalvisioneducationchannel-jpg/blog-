@@ -7,7 +7,7 @@ tables = {
  'universities': [('university_id', 'PK'), ('name', ''), ('country', ''), ('website', '')],
  'programs': [('program_id', 'PK'), ('university_id', 'FK'), ('title', ''), ('min_grade', ''), ('min_ielts', ''), ('fee', '')],
  'scholarships': [('scholarship_id', 'PK'), ('university_id', 'FK'), ('title', ''), ('funding', ''), ('deadline', '')],
- 'consultants': [('consultant_id', 'PK'), ('name', ''), ('city', ''), ('email', '')],
+ 'consultants': [('consultant_id', 'PK'), ('name', ''), ('email', ''), ('phone', ''), ('country', '')],
  'consultant_universities': [('consultant_id', 'FK'), ('university_id', 'FK')],
  'kb_documents': [('doc_id', 'PK'), ('university_id', 'FK'), ('source', ''), ('status', '')],
  'kb_chunks': [('chunk_id', 'PK'), ('doc_id', 'FK'), ('text', '')],

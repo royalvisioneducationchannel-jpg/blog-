@@ -23,7 +23,7 @@ cls('KB', C3, 420, 'KnowledgeBase', ['- documents: array'], ['+ uploadPDF()', '+
 cls('Prog', C1, 780, 'Program', ['- title: string', '- minGrade: float', '- minIelts: float', '- fee: float'], ['+ requirements(): array'])
 cls('Sch', C2, 820, 'Scholarship', ['- title: string', '- funding: string', '- deadline: date'], ['+ isEligible(): bool'])
 cls('AI', C3, 800, 'AIClient', ['- model: string'], ['+ ask(): string', '+ transcribe(): string', '+ extract(): array'])
-cls('Cons', C1, 1180, 'Consultant', ['- name: string', '- city: string', '- countries: array'], ['+ suggest(): array'])
+cls('Cons', C1, 1180, 'Consultant', ['- name: string', '- email: string', '- phone: string', '- countries: array'], ['+ suggest(): array'])
 cls('Test', C2, 1180, 'IELTSTest', ['- band: float', '- feedback: string'], ['+ score(): float'], abstract=True)
 cls('Spk', 900, 1420, 'SpeakingTest', ['- audio: file', '- transcript: string'], ['+ measureFluency()'])
 cls('Wrt', 240, 1420, 'WritingCheck', ['- essay: string', '- wordCount: int'], ['+ aiWarning(): bool'])

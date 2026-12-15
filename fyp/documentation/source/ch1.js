@@ -51,26 +51,26 @@ module.exports = () => [
   N('Do students find a chat-based interface easy to use for study abroad guidance, as measured by the System Usability Scale?', 'num2'),
 
   H1('1.6 Methodology'),
-  P('We will follow the Agile (Scrum) method with two-week sprints (Schwaber & Sutherland, 2020). After each sprint a working part is shown to our supervisor and to our industry partner, and their feedback is added to the next sprint. The project starts in the second week of January 2027 and finishes by the end of March 2027 (about 11 weeks), as shown in Table 1.1.'),
+  P('We will follow the Agile (Scrum) method with two-week sprints (Schwaber & Sutherland, 2020). After each sprint a working part is shown to our supervisor and to our industry partner, and their feedback is added to the next sprint. The project starts on 10 December 2026 with the requirements, the proposal and the SRS document. Design and development run from January to the end of March 2027, as shown in Table 1.1.'),
   N([r('Requirements: ', { bold: true }), r('talk to students and consultancy staff, and collect data on universities, scholarships and IELTS questions.')], 'num3'),
   N([r('Design: ', { bold: true }), r('SRS, use cases, data flow diagrams, ERD, class and sequence diagrams.')], 'num3'),
   N([r('Build in five parts: ', { bold: true }), r('(1) login, chat page and student details; (2) eligibility, matching, scholarships and consultants; (3) knowledge base and website check; (4) IELTS speaking test; (5) IELTS writing check.')], 'num3'),
-  N([r('Testing: ', { bold: true }), r('test cases for every feature, comparison of AI bands with an IELTS teacher, and a usability survey with the System Usability Scale (Brooke, 1996).')], 'num3'),
+  N([r('Testing: ', { bold: true }), r('test cases for every feature, comparison of AI bands with an IELTS teacher, and a usability survey with the System Usability Scale (Brooke, 1996). Success targets: at least 95% of test cases pass, AI bands are within 0.5 of the teacher’s band for at least 70% of samples, the SUS score is 68 or more, and matching results appear within 3 seconds.')], 'num3'),
   N([r('Go live: ', { bold: true }), r('each part is tested on a staging site on Hostinger, and the final version goes live on the same hosting.')], 'num3'),
   P('Figure 1.1 shows the journey of a student through the chat, from sign up to saved results.', { before: 120 }),
   ...figBlock('flow3.png', 'Figure 1.1: Chat flow of a student', { h: 300, noBreak: true }),
   ...(() => {
-    const weeks = ['W2', 'W3', 'W4', 'W1', 'W2', 'W3', 'W4', 'W1', 'W2', 'W3', 'W4'];
-    const tasks = [['Requirements and proposal', [0]], ['SRS document', [0, 1]], ['Design document (diagrams)', [1, 2]],
-      ['Part 1: login, chat page, student details', [2, 3]], ['Part 2: matching, scholarships, consultants', [3, 4, 5]],
-      ['Part 3: knowledge base and website check', [5, 6]], ['Part 4: IELTS speaking test', [6, 7]], ['Part 5: IELTS writing check', [7, 8]],
-      ['Testing and usability survey', [8, 9]], ['Final documentation and presentation', [9, 10]]];
-    const D = h.D; const gW = [3690, ...Array(11).fill(419)];
+    const weeks = ['10 Dec', 'W2', 'W3', 'W4', 'W1', 'W2', 'W3', 'W4', 'W1', 'W2', 'W3', 'W4'];
+    const tasks = [['Requirements and proposal', [0]], ['SRS document', [0]], ['Design document (diagrams)', [2, 3]],
+      ['Part 1: login, chat page, student details', [3, 4]], ['Part 2: matching, scholarships, consultants', [4, 5, 6]],
+      ['Part 3: knowledge base and website check', [6, 7]], ['Part 4: IELTS speaking test', [7, 8]], ['Part 5: IELTS writing check', [8, 9]],
+      ['Testing and usability survey', [9, 10]], ['Final documentation and presentation', [10, 11]]];
+    const D = h.D; const gW = [3500, ...Array(12).fill(400)];
     const hc = (t, w, o = {}) => new D.TableCell({ borders: { top: { style: 'single', size: 4, color: '000000' }, bottom: { style: 'single', size: 4, color: '000000' }, left: { style: 'single', size: 4, color: '000000' }, right: { style: 'single', size: 4, color: '000000' } },
       width: { size: w, type: D.WidthType.DXA }, columnSpan: o.span, rowSpan: o.rows, verticalAlign: D.VerticalAlign.CENTER, shading: { fill: 'D9D9D9', type: D.ShadingType.CLEAR, color: 'auto' },
       margins: { top: 40, bottom: 40, left: 40, right: 40 }, children: [new D.Paragraph({ alignment: o.left ? D.AlignmentType.LEFT : D.AlignmentType.CENTER, children: [r(t, { bold: true, size: o.size || 18 })] })] });
     const g = new D.Table({ width: { size: h.CW, type: D.WidthType.DXA }, columnWidths: gW, rows: [
-      new D.TableRow({ tableHeader: true, children: [hc('Task', gW[0], { rows: 2, left: true, size: 22 }), hc('January 2027', 419 * 3, { span: 3 }), hc('February 2027', 419 * 4, { span: 4 }), hc('March 2027', 419 * 4, { span: 4 })] }),
+      new D.TableRow({ tableHeader: true, children: [hc('Task', gW[0], { rows: 2, left: true, size: 22 }), hc('Dec', 400), hc('January 2027', 400 * 3, { span: 3 }), hc('February 2027', 400 * 4, { span: 4 }), hc('March 2027', 400 * 4, { span: 4 })] }),
       new D.TableRow({ tableHeader: true, children: weeks.map((w, i) => hc(w, gW[i + 1], { size: 16 })) }),
       ...tasks.map(([t, on]) => new D.TableRow({ cantSplit: true, children: [h.cell(t, gW[0], { size: 20 }), ...weeks.map((w, i) => h.cell('', gW[i + 1], { fill: on.includes(i) ? '1F3A5F' : undefined }))] })),
     ] });

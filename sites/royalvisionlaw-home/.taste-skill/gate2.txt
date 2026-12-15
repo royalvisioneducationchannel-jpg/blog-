@@ -1,0 +1,50 @@
+gate: checking index.html (service); this takes a few minutes on a CPU Chrome
+gate: 15 FAIL open
+  FAIL no-visual        section#enquiry "Book a consultation"  [1440, 390]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL card-layout      section#team > div.wrap > div.grid "Chaudhry Abdul Nabi Qamar Co-founder"  [1440, 390]
+       6 of 6 cards drawn one way (one panel, ground, placement and fragment): copies of one card
+       fix: a card layout at most twice on a page: build the other sections another way
+  FAIL copy-headings    div.grid > article.tile.span-2:nth-of-type(1) > div.tile__head > h3 "Chaudhry Abdul Nabi Q  [1440]
+       "Chaudhry Abdul Nabi Qamar" names no product, part, place or section (7 headings like it; at most one brand line per page) (and 6 more like it: "Chaudhry Imran Ali", "Chaudhry Arshad Mehmood ", "Younis Amin", "Shahid Ami
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  FAIL flush            div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img "img: Bound volume  [390]
+       section#practice and section#firm run together: -159px between their content, on one ground
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  FAIL spill            section#practice > div.wrap > div.grid.grid--top > div.frame.frame--photo  [390]
+       runs 91px past the top edge of the panel it sits on (section#firm)
+       fix: keep the box inside the panel it starts on: shrink it, or grow the panel to hold it
+  FAIL collide          section#practice > div.wrap > div.grid.grid--top > div.frame.frame--photo  [390, 320]
+       the words "The firm. Registered by the Punj" and the card div.grid.grid--top > div.frame.frame--photo of another section lie in one place: the card runs out of its section, which is shorter than what it holds
+       fix: on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons;
+  FAIL scroll-reveal    div.span-6.start-7 > form.form > div.btn-row > button.btn.btn--primary "Book a consultatio  [390]
+       starts "color" (0.1 s) the moment it is scrolled into view (an IntersectionObserver)
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  FAIL no-visual        section#practice "Practice areas in Lahore and Faisalabad"  [390]
+       pictures, effects and mocks cover 11% of this section; a feature section needs a visual (about 25% or more)
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL collide          div.span-5 > ul.rows > li:nth-of-type(5) > p "Contracts and company matters."  [320]
+       the words "Contracts and company matters." lie over "The firm. Registered by the Punj" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)
+       fix: on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons;
+  FAIL collide          div.span-5 > ul.rows > li:nth-of-type(6) > span.rows__name "Banking and recovery"  [320]
+       the words "Banking and recovery" lie over "Registered by the Punjab Bar Cou" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)
+       fix: on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons;
+  FAIL collide          div.span-5 > ul.rows > li:nth-of-type(6) > p "Recovery suits and dishonoured cheques."  [320]
+       the words "Recovery suits and dishonoured c" lie over "Founded by advocates Chaudhry Ab" of another section: two lines in one place (they run out of their own section, which is shorter than what it holds)
+       fix: on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons;
+  FAIL hero-lines       section.hero h1  [1440]
+       the check fills the h1 to 43 characters (this hero's maxChars in heroes.json), not the page's own: it takes 4 lines at 1440, 3 at most
+       fix: the check fills the h1 to this hero's maxChars, not your own: take the next type pairing the deal printed (start.mjs); when the h1 is final and fits, waive it (target: section.hero h1)
+  FAIL neighbour        #firm section.section.ground-inverse "The firm. Registered by the Punj"  [390]
+       framed, 195px of #practice section.section "Practice areas in Lahore and Fai" shows
+       fix: keep the next section's heading and picture out of this screen
+  FAIL neighbour        #guidance section.section "Guidance for clients Short notes"  [390]
+       framed, 100px of #enquiry section.section "Book a consultation Tell us brie" shows
+       fix: keep the next section's heading and picture out of this screen
+  FAIL neighbour        #enquiry section.section "Book a consultation Tell us brie"  [390]
+       framed, 56px of the footer shows
+       fix: keep the next section's heading and picture out of this screen
+  30 WARN (not blocking), first: scroll-reveal section#firm > div.wrap > div.grid.grid-; scroll-reveal section#approach "How we handle a case i; pinned section#approach > div.wrap.mo-ph "How w; cta section#approach "How we handle a case i; section-gaps section#approach / section#team
+A FAIL you judge false: add {"check": "<id>", "target": "<its where, enough to name that one finding>", "reason": "<why, 12+ characters>"} to .taste-skill/waivers.json (one finding each, 5 at most, never for kit-edited or checker-gaming); it goes in your report. Never edit the kit's files or hide the page from the checker.
+GATE: FAIL 15 (round 2 of 3)

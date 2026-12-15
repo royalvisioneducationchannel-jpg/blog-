@@ -1,0 +1,32 @@
+gate: checking index.html (service); this takes a few minutes on a CPU Chrome
+gate: 9 FAIL open
+  FAIL no-visual        section#enquiry "Book a consultation"  [1440, 390]
+       no picture, effect or mock in this section; a feature section needs a visual
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL card-layout      section#team > div.wrap > div.grid "Ch. Abdul Nabi Qamar Co-founder"  [1440, 390]
+       6 of 6 cards drawn one way (one panel, ground, placement and fragment): copies of one card
+       fix: a card layout at most twice on a page: build the other sections another way
+  FAIL copy-headings    div.grid > article.tile.span-2:nth-of-type(1) > div.tile__head > h3 "Ch. Abdul Nabi Qamar"  [1440]
+       "Ch. Abdul Nabi Qamar" names no product, part, place or section (7 headings like it; at most one brand line per page) (and 6 more like it: "Ch. Imran Ali", "Ch. Arshad Mehmood Warra", "Younis Amin", "Shahid Amin", ...)
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  FAIL section-gaps     section#team / section#guidance  [1440]
+       323px between these sections, +65% against the median 196px
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL section-gaps     section#enquiry / footer#contact  [1440]
+       368px between these sections, +88% against the median 196px
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL scroll-reveal    div.span-6.start-7 > form.form > div.btn-row > button.btn.btn--primary "Book a consultatio  [390]
+       starts "color" (0.1 s) the moment it is scrolled into view (an IntersectionObserver)
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  FAIL section-gaps     main#top > section.hero.hero--split / section#practice  [390]
+       116px between these sections, -67% against the median 351px
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL hero-lines       section.hero h1  [1440]
+       the check fills the h1 to 43 characters (this hero's maxChars in heroes.json), not the page's own: it takes 4 lines at 1440, 3 at most
+       fix: the check fills the h1 to this hero's maxChars, not your own: take the next type pairing the deal printed (start.mjs); when the h1 is final and fits, waive it (target: section.hero h1)
+  FAIL copy-two-fragment copy x3: "Ch. Abdul Nabi Qamar", "Ch. Imran Ali", "Ch. Arshad Mehmood Wa..."
+       two-fragment headings "X. Y.": 3, budget 1 (a tic, not a device)
+       fix: spend it once where it lands hardest; give the other headings a plain label, a claim or the thing they name (references/copy-tells.md)
+  29 WARN (not blocking), first: scroll-reveal section#firm > div.wrap > div.grid.grid-; scroll-reveal section#approach "How we handle a case i; pinned section#approach > div.wrap.mo-ph "How w; cta section#approach "How we handle a case i; section-gaps section#approach / section#team
+A FAIL you judge false: add {"check": "<id>", "target": "<its where, enough to name that one finding>", "reason": "<why, 12+ characters>"} to .taste-skill/waivers.json (one finding each, 5 at most, never for kit-edited or checker-gaming); it goes in your report. Never edit the kit's files or hide the page from the checker.
+GATE: FAIL 9 (round 1 of 3)

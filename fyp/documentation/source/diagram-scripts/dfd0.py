@@ -1,0 +1,18 @@
+import sys; sys.path.insert(0, '.')
+from svgkit import SVG
+s = SVG(1400, 820); s.lsize = 23
+s.process('P0', 700, 410, '0\nStudyPath\nSystem', r=135, fs=30)
+s.entity('ST', 150, 130, 'Student', w=230, h=80, fs=26)
+s.entity('AD', 150, 690, 'Admin', w=230, h=80, fs=26)
+s.entity('AI', 1240, 130, 'AI Services', w=260, h=80, kind='svc', fs=26)
+s.entity('WB', 1240, 410, 'University\nWebsites', w=260, h=96, kind='svc', fs=26)
+s.entity('EM', 1240, 690, 'Email Service', w=260, h=80, kind='svc', fs=26)
+s.arrow('ST', 'P0', 'Profile, messages,\nanswers, essays', off=-22, lpos=0.42, ldx=40, ldy=-58)
+s.arrow('P0', 'ST', 'Matches, scholarships,\nconsultant, scores', off=-22, lpos=0.6, ldx=-36, ldy=58)
+s.arrow('AD', 'P0', 'University data,\nPDFs, approvals', off=22, lpos=0.42, ldx=40, ldy=58)
+s.arrow('P0', 'AD', 'Pending changes,\nreports', off=22, lpos=0.6, ldx=-40, ldy=-56)
+s.arrow('P0', 'AI', 'Questions, audio', off=-18, lpos=0.55, ldx=-30, ldy=-30)
+s.arrow('AI', 'P0', 'Answers, scores', off=-18, lpos=0.45, ldx=50, ldy=30)
+s.arrow('WB', 'P0', 'Latest information', lpos=0.55, ldy=-22)
+s.arrow('P0', 'EM', 'Reminder emails', lpos=0.5, ldx=40, ldy=26)
+open('../dia/dfd0.svg', 'w').write(s.render())

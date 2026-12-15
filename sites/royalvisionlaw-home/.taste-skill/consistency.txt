@@ -1,0 +1,219 @@
+consistency  /home/user/blog-/sites/royalvisionlaw-home/index.html
+--quick: not checked: scroll-linked (stepping), scroll-reveal (the reveal walk; IntersectionObserver reveals are read), hover-spill, hidden-visual, loop-pause, forms, reduced-motion, the dead-IntersectionObserver walk (hidden content is read with scripts off and under reduced motion), hover-move. Still told: IntersectionObserver reveals (scroll-reveal), held sections (pinned) and CSS scroll timelines (scroll-linked); faults inside held or [data-big-scene] sections are WARNs
+
+1440x900  12 screens, 1 held section  12 FAIL  21 WARN
+  FAIL flush           div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img  "img: Bound volumes of law reports on a l"
+       its last line sits -5px above the lower edge of section#practice, where the ground changes to section#firm  [1440-06-flush.jpg]
+       fix: give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)
+  FAIL no-visual       section#enquiry  "Book a consultation"
+       no picture, effect or mock in this section; a feature section needs a visual  [1440-14-no-visual.jpg]
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL card-layout     section#team > div.wrap > div.grid  "Ch. Abdul Nabi Qamar Co-founder"
+       6 of 6 cards drawn one way (one panel, ground, placement and fragment): copies of one card  [1440-13-card-layout.jpg]
+       fix: a card layout at most twice on a page: build the other sections another way
+  FAIL copy-headings   h2#practice-h  "Practice areas"
+       "Practice areas" names no product, part, place or section (9 headings like it; at most one brand line per page) (and 8 more like it: "How we handle your matte", "Ch. Abdul Nabi Qamar", "Ch. Imran Ali", "Ch. Arshad Mehmood Warra", ...)  [1440-04-copy-headings.jpg]
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  FAIL section-gaps    section#team / section#guidance
+       402px between these sections, +116% against the median 187px  [1440-22-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL section-gaps    section#enquiry / footer#contact
+       391px between these sections, +110% against the median 187px  [1440-18-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL map-link        div.span-5.stack-6:nth-of-type(1) > div.offices:nth-of-type(2) > div.stack-2:nth-of-type(1) > a.link  "Get directions"
+       "Get directions" promises directions but its search ("DD Block DHA Phase 4 Lahore") holds no street: a map of a district or a town shows nobody the door  [1440-15-map-link.jpg]
+       fix: with a street from the brief, "Get directions" to its search; a district only: "See the area"; a town only: no map link
+  FAIL map-link        div.span-5.stack-6:nth-of-type(1) > div.offices:nth-of-type(2) > div.stack-2:nth-of-type(2) > a.link  "Get directions"
+       "Get directions" promises directions but its search ("Aiwan-e-Auqaf The Mall Lahore") holds no street: a map of a district or a town shows nobody the door  [1440-16-map-link.jpg]
+       fix: with a street from the brief, "Get directions" to its search; a district only: "See the area"; a town only: no map link
+  FAIL map-link        div.span-5.stack-6:nth-of-type(1) > div.offices:nth-of-type(2) > div.stack-2:nth-of-type(3) > a.link  "Get directions"
+       "Get directions" promises directions but its search ("Pilot Ground Peoples Colony Faisalabad") holds no street: a map of a district or a town shows nobody the door  [1440-19-map-link.jpg]
+       fix: with a street from the brief, "Get directions" to its search; a district only: "See the area"; a town only: no map link
+  WARN scroll-reveal   section#firm > div.wrap > div.grid.grid--top > figure.develop.span-6
+       starts an animation (1.6 s) the moment it is scrolled into view (an IntersectionObserver) on img (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [1440-07-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN scroll-reveal   section#approach  "How we handle your matter Three steps, f"
+       starts "opacity" (0.4 s) the moment it is scrolled into view (an IntersectionObserver) on div.mo-ph__words (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [1440-11-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN pinned          section#approach > div.wrap.mo-ph  "How we handle your matter Three steps, f"
+       held on screen for 2 screens of scroll (position: sticky) while the page moves on (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [1440-21-pinned.jpg]
+       fix: let the section scroll with the page
+  WARN cta             section#approach  "How we handle your matter"
+       a section over 1.5 screens long with no link or button in it  [1440-12-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN section-gaps    section#practice / section#firm
+       108px between these sections, -42% against the median 187px  [1440-08-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#firm / section#approach
+       257px between these sections, +31% against the median 196px of gaps at a change of ground  [1440-09-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#firm / section#approach
+       uneven space at the edge of a band: 97px outside its edge, 160px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [1440-10-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN photo-set       div.wrap > div.hero-text.grid > div.hero__media.span-6 > img  "hero-ch-abdul-nabi-qamar-v2.webp"
+       10 photographs in more than one look: lightness from 0.24 to 0.60; the odd one out is hero-ch-abdul-nabi-qamar-v2.webp  [1440-01-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(1)  "Civil litigationSuits, recovery claims, "
+       "Civil litigationSuits, recovery claims, " opens a section headed "Practice areas"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(2)  "Criminal defenceBail through trial and a"
+       "Criminal defenceBail through trial and a" opens a section headed "Practice areas"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(3)  "Banking and recoveryRecovery suits, dish"
+       "Banking and recoveryRecovery suits, dish" opens a section headed "Practice areas"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(1)  "Family lawDivorce, custody, guardianship"
+       "Family lawDivorce, custody, guardianship" opens a section headed "Practice areas"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(2)  "Property and landTitle checks, transfers"
+       "Property and landTitle checks, transfers" opens a section headed "Practice areas"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(3)  "Corporate and commercialContracts and co"
+       "Corporate and commercialContracts and co" opens a section headed "Practice areas"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(3) > a.nav__link  "Approach"
+       "Approach" opens a section headed "How we handle your matter"  [1440-02-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(1)  "Civil litigationSuits, recover"
+       6 entries of one menu go to the same place (#practice): "Civil litigationSuits, recover", "Criminal defenceBail through t", "Banking and recoveryRecovery s", "Family lawDivorce, custody, gu"
+       fix: give each menu entry its own target (its section, its tab, its page), or show fewer entries
+  WARN label-centre    header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Book a consultation"
+       its label sits 18px off-centre (25px of room at the left, 43px at the right) (and 1 more like it: "Book a consultation")  [1440-03-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN nav-current     header.nav.nav--centre
+       the nav stays on screen with 5 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1440-05-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN empty-area      footer#contact  "Speak with an advocate"
+       38% of the section is empty: 272px of empty rows between its content, in its 720px of rows (WARN over 35%, FAIL over 50%)  [1440-20-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN action-repeat   header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "book a consultation"
+       "book a consultation" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1440-23-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+  WARN form-send       div.wrap > div.grid.grid--top > div.span-6.start-7:nth-of-type(2) > form.form  "mailto:enquiries@royalvisionlaw.example"
+       the form opens a mail to enquiries@royalvisionlaw.example: a stand-in until the client gives its form address; list it in the report  [1440-17-form-send.jpg]
+       fix: send the form to the client's address (data-endpoint) and show the confirmation only after it answers; list a mailto stand-in in the report
+  FAIL section-height  section#practice  "Practice areas Advice and court work in "
+       the section's content does not fit it: its content is 5px taller than the section (scrollHeight 905, clientHeight 900); its lowest content ends 905px below its top, past 828px (the section less 72px of bottom padding); 2 parts lie outside the section's box (SR-2)  [1440-rhythm-01-section-height.jpg]
+       fix: fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups
+  FAIL section-height  section#practice > div.wrap > div.grid.grid--top > div.frame.frame--photo
+       the <div> lies outside section 2 (120 to 905px from its top; the section is 900px tall) (SR-2)
+       fix: fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups
+  FAIL section-height  div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img  "Bound volumes of law reports on a librar"
+       "Bound volumes of law reports on " lies outside section 2 (120 to 905px from its top; the section is 900px tall) (SR-2)
+       fix: fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups
+
+390x844  18 screens, 1 held section  4 FAIL  14 WARN
+  FAIL scroll-reveal   div.span-6.start-7 > form.form > div.btn-row > button.btn.btn--primary  "Book a consultation"
+       starts "color" (0.1 s) the moment it is scrolled into view (an IntersectionObserver)  [390-16-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  FAIL no-visual       section#enquiry  "Book a consultation"
+       no picture, effect or mock in this section; a feature section needs a visual  [390-17-no-visual.jpg]
+       fix: give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits
+  FAIL card-layout     section#team > div.wrap > div.grid  "Ch. Abdul Nabi Qamar Co-founder"
+       6 of 6 cards drawn one way (one panel, ground, placement and fragment): copies of one card  [390-12-card-layout.jpg]
+       fix: a card layout at most twice on a page: build the other sections another way
+  FAIL section-gaps    main#top > section.hero.hero--split / section#practice
+       116px between these sections, -71% against the median 396px  [390-01-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN scroll-reveal   section#firm > div.wrap > div.grid.grid--top > figure.develop.span-6
+       starts an animation (1.6 s) the moment it is scrolled into view (an IntersectionObserver) on img (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [390-05-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN scroll-reveal   section#approach  "How we handle your matter Three steps, f"
+       starts "opacity" (0.4 s) the moment it is scrolled into view (an IntersectionObserver) on div.mo-ph__words (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [390-09-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN pinned          section#approach > div.wrap.mo-ph  "How we handle your matter Three steps, f"
+       held on screen for 2 screens of scroll (position: sticky) while the page moves on (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [390-18-pinned.jpg]
+       fix: let the section scroll with the page
+  WARN cta             section#practice  "Practice areas"
+       a section over 1.5 screens long with no link or button in it  [390-02-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN cta             section#firm  "The firm. Registered by the Punjab Bar C"
+       a section over 1.5 screens long with no link or button in it  [390-06-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN cta             section#approach  "How we handle your matter"
+       a section over 1.5 screens long with no link or button in it  [390-10-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN cta             section#team  "Our advocates"
+       a section over 1.5 screens long with no link or button in it  [390-13-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN section-gaps    section#firm / section#approach
+       644px between these sections, +54% against the median 418px of gaps at a change of ground  [390-07-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#approach / section#team
+       188px between these sections, -53% against the median 396px  [390-11-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#team / section#guidance
+       609px between these sections, +54% against the median 396px  [390-15-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#practice / section#firm
+       uneven space at the edge of a band: 326px outside its edge, 92px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [390-04-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#firm / section#approach
+       uneven space at the edge of a band: 84px outside its edge, 560px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [390-08-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN proximity       section#team > div.wrap > div.grid  "Ch. Abdul Nabi Qamar Co-founder"
+       the rows sit 12px apart, about as close as a picture to its own caption (16px): a caption reads with the row below  [390-14-proximity.jpg]
+       fix: set the gap between rows at twice the gap between a picture and its caption or more
+  WARN photo-set       div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img  "rvl-library-hq.webp"
+       13 photographs in more than one look: lightness from 0.20 to 0.78; the odd one out is rvl-library-hq.webp  [390-03-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+
+first screen at 1280, 1152, 1024, 896, 768  0 FAIL  0 WARN
+
+the page at 320x640, walked for what runs past the screen's edge  0 FAIL
+  WARN fold-cut        [320] div.hero__media.span-6 > div.ly-float > div.ly-float__row > span.ly-live  "Punjab Bar Council"
+       a line of the hero text is sliced by the bottom of the first screen  [narrow-320-01-fold-cut.jpg]
+       fix: size the hero so the heading ends above the fold, or starts below it
+
+checks
+  PASS assets                 PASS shader-lint            PASS gl-fallback            
+  PASS empty-visual           PASS hero-fill              FAIL flush                  
+  PASS placeholder            PASS sample-label           PASS caption                
+  PASS credit-wall            PASS nav                    PASS nav-covers             
+  PASS spill                  PASS off-viewport           PASS fold-card              
+  SKIP hover-spill            PASS overlap-text           PASS collide                
+  PASS tap-size               PASS row-gap                PASS cut-text               
+  WARN fold-cut               PASS marquee                SKIP scroll-linked          
+  FAIL scroll-reveal          WARN pinned                 SKIP loop-pause             
+  SKIP reduced-motion         PASS hidden-content         PASS webgl                  
+  FAIL no-visual              PASS text-only              PASS card-visual            
+  SKIP hidden-visual          PASS card-family            FAIL card-layout            
+  PASS nesting                PASS effect-repeat          PASS ui-fit                 
+  PASS ui-centre              PASS dark-ground            PASS button-styles          
+  PASS button-shape           PASS same-action            PASS button-picture         
+  WARN cta                    PASS pricing-tiers          PASS copy-headline          
+  PASS copy-fact              FAIL copy-headings          PASS copy-buttons           
+  PASS copy-actions           PASS heading-scale          PASS stagger                
+  PASS top-stagger            PASS off-grid               PASS col-edge               
+  PASS right-edge             PASS centre-axis            PASS tilt                   
+  PASS contrast               PASS text-contrast          PASS body-size              
+  PASS busy-ground            FAIL section-gaps           WARN proximity              
+  PASS hole                   PASS links                  SKIP forms                  
+  PASS photo-upscale          WARN photo-set              PASS photo-credit           
+  PASS nav-family             WARN nav-labels             PASS link-styles            
+  PASS heading-align          WARN label-centre           PASS fake-button            
+  PASS stranded-action        PASS orphan                 PASS unit-break             
+  PASS tab-wrap               PASS effects-fit            PASS fade-cut               
+  PASS photo-weight           PASS copy-length            WARN nav-current            
+  PASS progress-bar           PASS photo-repeat           PASS button-contrast        
+  PASS photo-print            PASS grounds                PASS split-align            
+  PASS fact-agree             PASS fold-action            PASS action-count           
+  PASS one-screen             SKIP hover                  SKIP hover-move             
+  PASS product-shown          PASS same-object            PASS font-load              
+  PASS visual-caption         PASS visual-empty           PASS effect-kind            
+  PASS hero-enter             PASS moment-none            PASS street-number          
+  PASS postcode               PASS coordinates            PASS company-number         
+  PASS phone-number           PASS hero-screen            FAIL section-height         
+  PASS section-air            PASS one-section            PASS one-heading            
+  PASS container-edges        PASS row-lines              PASS split-pair             
+  PASS motion-layer           PASS count-text             PASS loop-cycle             
+  PASS section-tile           WARN empty-area             PASS a11y-name              
+  PASS img-alt                PASS field-label            PASS heading-order          
+  PASS tabindex               PASS focus-ring             PASS focus-visible          
+  PASS focus-hidden           PASS skip-link              PASS menu-toggle            
+  PASS lang                   PASS page-meta              PASS share-meta             
+  WARN action-repeat          FAIL map-link               PASS open-now               
+  PASS assumed                PASS run-on                 PASS form-fields            
+  WARN form-send              
+
+total  16 FAIL  36 WARN  (crops and report.json in /home/user/blog-/sites/royalvisionlaw-home/.taste-skill/consistency)

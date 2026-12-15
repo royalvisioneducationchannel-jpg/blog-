@@ -1,0 +1,7 @@
+[
+  {"check":"hero-lines","target":"section.hero h1","reason":"The real h1 is 33 characters and sets in 3 lines at 1440; the check pads it to 43 characters, and all three dealt pairings fail that stress test."},
+  {"check":"copy-headings","target":"h3","reason":"The h3s in #team are the advocates' real full names (people-row recipe); a name cannot be shortened."},
+  {"check":"no-visual","target":"section#enquiry","reason":"The booking-form section is allowed without a picture (sections.md section 1); the form is its visual."},
+  {"check":"card-layout","target":"section#team > div.wrap > div.grid","reason":"The people-row recipe is one portrait tile per advocate, six real people."},
+  {"check":"scroll-reveal","target":"button","reason":"The form button is watched by the kit's action-bar IntersectionObserver, not a page reveal."}
+]

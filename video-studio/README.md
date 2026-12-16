@@ -47,10 +47,18 @@ Output: `out/youtube.mp4`
 
 ---
 
-# ZNS Tyres — Intro Video
+# ZNS Tyres — Promo / Intro Video
 
-`ZnsTyresIntro` (16:9, 16 sec): **Hero** (rolling tyre + ZNS TYRES) → **Premium Tyres** → **Mid-Range Tyres** → **CTA** (znstyres.com)
+`ZnsTyresIntro` (16:9, 1920×1080, ~31 sec), client branding from znstyres.com (red #E00000, charcoal #151515, Outfit font, logo):
 
-- Files: `src/zns/` (`Hero.tsx`, `TierScene.tsx`, `TierScenes.tsx`, `Cta.tsx`, `Tyre.tsx`, `theme.ts`)
-- Brand list badalni ho to Studio ke **Props** panel mein `premiumBrands` / `midRangeBrands` edit karein (ya `src/Root.tsx`).
+1. **Opening** — speed lines, rolling tyre, "QUALITY TYRES. RELIABLE SERVICE."
+2. **Logo** — ZNS logo reveal with shine + red/charcoal bands
+3. **Services** — Tyre Fitting, Puncture Repair, Quality Tyres, Wheel Alignment & Tracking + workshop photo
+4. **Premium Tyres** — brand logo tiles
+5. **Mid-Range Tyres** — brand logo tiles
+6. **Vehicles** — Cars, Jeeps & SUVs, Minivans
+7. **Contact** — logo, phone, website, address
+
+- Files: `src/zns/`; assets: `public/zns/` (logo, photo, `brands/*.svg`).
+- Brands: Studio ke **Props** panel mein `premiumBrands` / `midRangeBrands` edit karein. `logo` khali ho to naam text mein dikhega; logo file `public/zns/brands/` mein rakh kar uska naam likh dein.
 - Render: `npm run render:zns` → `out/zns-tyres-intro.mp4`

@@ -48,7 +48,7 @@ export const Tyre: React.FC<{ size: number }> = ({ size }) => {
         />
       ))}
       <circle cx="100" cy="100" r="14" fill="url(#rim)" />
-      <circle cx="100" cy="100" r="6" fill="#2F6BFF" />
+      <circle cx="100" cy="100" r="6" fill="#E00000" />
     </svg>
   );
 };

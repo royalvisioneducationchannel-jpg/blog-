@@ -4,9 +4,12 @@ import { Intro } from "./scenes/Intro";
 import { Outro } from "./scenes/Outro";
 import { TitleCard } from "./scenes/TitleCard";
 import { YouTubeVideo } from "./YouTubeVideo";
-import { Cta } from "./zns/Cta";
-import { Hero } from "./zns/Hero";
-import { MidRangeScene, PremiumScene } from "./zns/TierScenes";
+import { Contact } from "./zns/Contact";
+import { LogoReveal } from "./zns/LogoReveal";
+import { Opening } from "./zns/Opening";
+import { Services } from "./zns/Services";
+import { MidRangeTier, PremiumTier } from "./zns/Tiers";
+import { Vehicles } from "./zns/Vehicles";
 import { ZnsIntro } from "./zns/ZnsIntro";
 
 export const RemotionRoot: React.FC = () => {
@@ -32,88 +35,120 @@ export const RemotionRoot: React.FC = () => {
         width={1920}
         height={1080}
         fps={30}
-        durationInFrames={480}
+        durationInFrames={933}
         defaultProps={{
           premiumBrands: [
-            "Michelin",
-            "Continental",
-            "Bridgestone",
-            "Pirelli",
-            "Goodyear",
-            "Dunlop",
-            "Yokohama",
-            "Toyo",
+            { name: "Michelin", logo: "" },
+            { name: "Continental", logo: "continental.svg" },
+            { name: "Bridgestone", logo: "bridgestone.svg" },
+            { name: "Pirelli", logo: "pirelli.svg" },
+            { name: "Goodyear", logo: "" },
+            { name: "Dunlop", logo: "" },
+            { name: "Yokohama", logo: "" },
+            { name: "Toyo", logo: "toyo.svg" },
           ],
           midRangeBrands: [
-            "Hankook",
-            "Falken",
-            "Kumho",
-            "Nexen",
-            "Firestone",
-            "Maxxis",
-            "Cooper",
-            "General",
+            { name: "Hankook", logo: "hankook.svg" },
+            { name: "Falken", logo: "falken.svg" },
+            { name: "Kumho", logo: "" },
+            { name: "Nexen", logo: "nexen.svg" },
+            { name: "Firestone", logo: "" },
+            { name: "BFGoodrich", logo: "bfgoodrich.svg" },
+            { name: "Cooper", logo: "" },
+            { name: "General", logo: "" },
           ],
+          phone: "01908 991123",
           website: "znstyres.com",
+          address:
+            "Unit 7 Pristine Business Park, Woburn Sands, Milton Keynes MK17 8UD",
         }}
       />
       <Folder name="ZNS-Scenes">
         <Composition
-          id="ZnsHero"
-          component={Hero}
+          id="ZnsOpening"
+          component={Opening}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={90}
+        />
+        <Composition
+          id="ZnsLogo"
+          component={LogoReveal}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={120}
+        />
+        <Composition
+          id="ZnsServices"
+          component={Services}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={180}
+        />
+        <Composition
+          id="ZnsPremium"
+          component={PremiumTier}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={165}
+          defaultProps={{
+            brands: [
+              { name: "Michelin", logo: "" },
+              { name: "Continental", logo: "continental.svg" },
+              { name: "Bridgestone", logo: "bridgestone.svg" },
+              { name: "Pirelli", logo: "pirelli.svg" },
+              { name: "Goodyear", logo: "" },
+              { name: "Dunlop", logo: "" },
+              { name: "Yokohama", logo: "" },
+              { name: "Toyo", logo: "toyo.svg" },
+            ],
+          }}
+        />
+        <Composition
+          id="ZnsMidRange"
+          component={MidRangeTier}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={165}
+          defaultProps={{
+            brands: [
+              { name: "Hankook", logo: "hankook.svg" },
+              { name: "Falken", logo: "falken.svg" },
+              { name: "Kumho", logo: "" },
+              { name: "Nexen", logo: "nexen.svg" },
+              { name: "Firestone", logo: "" },
+              { name: "BFGoodrich", logo: "bfgoodrich.svg" },
+              { name: "Cooper", logo: "" },
+              { name: "General", logo: "" },
+            ],
+          }}
+        />
+        <Composition
+          id="ZnsVehicles"
+          component={Vehicles}
           width={1920}
           height={1080}
           fps={30}
           durationInFrames={105}
         />
         <Composition
-          id="ZnsPremium"
-          component={PremiumScene}
+          id="ZnsContact"
+          component={Contact}
           width={1920}
           height={1080}
           fps={30}
-          durationInFrames={150}
+          durationInFrames={180}
           defaultProps={{
-            brands: [
-              "Michelin",
-              "Continental",
-              "Bridgestone",
-              "Pirelli",
-              "Goodyear",
-              "Dunlop",
-              "Yokohama",
-              "Toyo",
-            ],
+            phone: "01908 991123",
+            website: "znstyres.com",
+            address:
+              "Unit 7 Pristine Business Park, Woburn Sands, Milton Keynes MK17 8UD",
           }}
-        />
-        <Composition
-          id="ZnsMidRange"
-          component={MidRangeScene}
-          width={1920}
-          height={1080}
-          fps={30}
-          durationInFrames={150}
-          defaultProps={{
-            brands: [
-              "Hankook",
-              "Falken",
-              "Kumho",
-              "Nexen",
-              "Firestone",
-              "Maxxis",
-              "Cooper",
-              "General",
-            ],
-          }}
-        />
-        <Composition
-          id="ZnsCta"
-          component={Cta}
-          width={1920}
-          height={1080}
-          fps={30}
-          durationInFrames={120}
-          defaultProps={{ website: "znstyres.com" }}
         />
       </Folder>
       <Folder name="YouTube-Scenes">

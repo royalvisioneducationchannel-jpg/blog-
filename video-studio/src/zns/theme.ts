@@ -1,13 +1,15 @@
 import { loadFont as loadBarlow } from "@remotion/google-fonts/BarlowCondensed";
-import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
+import { loadFont as loadOutfit } from "@remotion/google-fonts/Outfit";
 
-// Display font for big headings, Inter for body copy.
-// Palette (inline in scenes): navy #050B1F, deep blue #0B1A3F, electric blue #2F6BFF, white tiles.
-export const { fontFamily: displayFont } = loadBarlow("italic", {
-  weights: ["700", "800"],
+// ZNS Tyres brand (from znstyres.com): red #E00000, dark red #B80000,
+// charcoal #151515, near-black #0A0A0A, white. Site body font is Outfit.
+export const displayFont = loadBarlow("italic", {
+  weights: ["800", "900"],
   subsets: ["latin"],
-});
-export const { fontFamily: bodyFont } = loadInter("normal", {
-  weights: ["400", "600", "700"],
+}).fontFamily;
+export const bodyFont = loadOutfit("normal", {
+  weights: ["400", "600", "800"],
   subsets: ["latin"],
-});
+}).fontFamily;
+
+export type Brand = { name: string; logo: string };

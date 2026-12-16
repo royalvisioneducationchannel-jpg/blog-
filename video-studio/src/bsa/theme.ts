@@ -65,6 +65,24 @@ export const companies: Company[] = [
   },
   {
     index: "03",
+    name: "WORLDS VEG LTD",
+    sector: "Fresh Produce Wholesale",
+    tagline: "Fresh produce, delivered for business.",
+    services: [
+      "Retail Shops",
+      "Restaurants",
+      "Takeaways",
+      "Schools & Businesses",
+    ],
+    phone: "01908 025518",
+    website: "worldsveg.com",
+    logo: "worldsveg.jpg",
+    media: { type: "image", src: "worldsveg.jpg" },
+    primary: "#087638",
+    dark: "#06140B",
+  },
+  {
+    index: "04",
     name: "HOPEFUL WELFARE FOUNDATION",
     sector: "Charity & Community",
     tagline: "Keep hope alive.",
@@ -82,7 +100,7 @@ export const companies: Company[] = [
     dark: "#04382F",
   },
   {
-    index: "04",
+    index: "05",
     name: "IK AUTOMOTIVE",
     sector: "Complete Vehicle Care & Repairs",
     tagline: "Professional car care. Done right.",
@@ -100,7 +118,7 @@ export const companies: Company[] = [
     dark: "#080A0B",
   },
   {
-    index: "05",
+    index: "06",
     name: "BTECH",
     sector: "Technology & Business Solutions",
     tagline: "Smart restaurant management, built for you.",
@@ -118,7 +136,7 @@ export const companies: Company[] = [
     dark: "#061B35",
   },
   {
-    index: "06",
+    index: "07",
     name: "BIZTRACK",
     sector: "Complete Business Management Platform",
     tagline: "All-in-one ERP: grow faster, work smarter.",
@@ -131,7 +149,7 @@ export const companies: Company[] = [
     dark: "#072B3A",
   },
   {
-    index: "07",
+    index: "08",
     name: "LONDON CARPET CLEAN",
     sector: "Professional Carpet Cleaning",
     tagline: "Cleaner. Fresher. Across London.",

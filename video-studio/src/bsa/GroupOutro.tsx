@@ -9,6 +9,7 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { Camera, Flash, Slam } from "../zns/fx";
+import { CircleBurst, LightStreak, overshoot, Particles } from "./mfx";
 import { companies, headingFont, serifFont } from "./theme";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -57,7 +58,7 @@ export const GroupOutro: React.FC = () => {
                   color: "#FFFFFF",
                 }}
               >
-                SEVEN BUSINESSES.
+                EIGHT BUSINESSES.
               </Slam>
               <Slam
                 at={15}
@@ -72,14 +73,23 @@ export const GroupOutro: React.FC = () => {
                 ONE VISION.
               </Slam>
             </div>
-            {/* Seven company logos */}
-            <div style={{ display: "flex", gap: 24, marginTop: 50 }}>
+            {/* Company logos */}
+            <div style={{ display: "flex", gap: 20, marginTop: 50 }}>
               {companies.map((c, i) => (
-                <Slam key={c.name} at={30 + i * 6} from={0.3}>
+                <div
+                  key={c.name}
+                  style={{
+                    perspective: 900,
+                    opacity: frame < 30 + i * 6 ? 0 : 1,
+                  }}
+                >
                   <div
                     style={{
-                      width: 210,
-                      height: 210,
+                      scale: `${interpolate(frame, [30 + i * 6, 42 + i * 6], [0.2, 1], { ...clamp, easing: overshoot })}`,
+                      rotate: `y ${interpolate(frame, [30 + i * 6, 42 + i * 6], [180, 0], clamp)}deg`,
+                      translate: `0px ${interpolate(frame, [30 + i * 6, 42 + i * 6], [-200, 0], { ...clamp, easing: overshoot })}px`,
+                      width: 190,
+                      height: 190,
                       borderRadius: 20,
                       backgroundColor: "#FFFFFF",
                       boxShadow: `0 18px 40px rgba(0,0,0,0.45), 0 0 0 4px ${c.primary}`,
@@ -91,10 +101,10 @@ export const GroupOutro: React.FC = () => {
                   >
                     <Img
                       src={staticFile(`bsa/logos/${c.logo}`)}
-                      style={{ width: 180, height: 180, objectFit: "contain" }}
+                      style={{ width: 162, height: 162, objectFit: "contain" }}
                     />
                   </div>
-                </Slam>
+                </div>
               ))}
             </div>
             {/* BS Alliance card */}
@@ -162,9 +172,14 @@ export const GroupOutro: React.FC = () => {
           </AbsoluteFill>
         </Camera>
       </AbsoluteFill>
+      <Particles color={GOLD} count={30} seed="outro" />
+      <Sequence from={88} durationInFrames={40}>
+        <CircleBurst color={GOLD} ring="#FFFFFF" x={960} y={760} />
+      </Sequence>
       <Sequence from={90} durationInFrames={10}>
         <Flash color={GOLD} length={6} />
       </Sequence>
+      <LightStreak at={100} y={760} color="#FFFFFF" len={18} />
       <Sequence from={180} durationInFrames={10}>
         <Flash />
       </Sequence>

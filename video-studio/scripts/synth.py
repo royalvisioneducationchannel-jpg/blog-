@@ -156,3 +156,14 @@ def pluck(freq, d=0.25):
     t = np.arange(n) / SR
     x = np.sign(np.sin(2 * np.pi * freq * t)) * 0.5 + np.sin(2 * np.pi * freq * 2 * t) * 0.3
     return filt(x, "lowpass", 2400) * env_exp(n, 14)
+
+
+def glitch(d=0.12):
+    """Digital glitch: bit-crushed, stuttering noise burst."""
+    n = int(d * SR)
+    x = rng.uniform(-1, 1, n)
+    hold = 40
+    x = np.repeat(x[::hold], hold)[:n]
+    gate = (np.floor(np.arange(n) / (SR * 0.018)) % 2 == 0).astype(float)
+    tone = np.sign(np.sin(2 * np.pi * 1800 * np.arange(n) / SR)) * 0.4
+    return (x * 0.6 + tone) * gate * env_exp(n, 18) * 0.7

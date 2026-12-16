@@ -9,6 +9,7 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { Camera, Flash, Slam } from "../zns/fx";
+import { CircleBurst, LightStreak, Particles, rgbShadow } from "./mfx";
 import { headingFont, serifFont } from "./theme";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -49,6 +50,7 @@ const SectorHits: React.FC = () => {
                     fontSize: 190,
                     letterSpacing: 6,
                     color: idx % 2 === 0 ? "#FFFFFF" : GOLD,
+                    textShadow: rgbShadow(frame - 8 - idx * 15, 0, 6, 20),
                   }}
                 >
                   {WORDS[idx]}
@@ -58,11 +60,14 @@ const SectorHits: React.FC = () => {
           </Sequence>
         ) : null}
       </AbsoluteFill>
+      {[8, 23, 38, 53].map((w) => (
+        <LightStreak key={w} at={w} y={540} color={GOLD} len={12} />
+      ))}
     </AbsoluteFill>
   );
 };
 
-// 68-120: "SEVEN BUSINESSES. / ONE VISION." over the business clip.
+// 68-120: "EIGHT BUSINESSES. / ONE VISION." over the business clip.
 const OneVision: React.FC = () => {
   return (
     <Camera punch={1.15} push={1.08}>
@@ -90,7 +95,7 @@ const OneVision: React.FC = () => {
             color: "#FFFFFF",
           }}
         >
-          SEVEN BUSINESSES.
+          EIGHT BUSINESSES.
         </Slam>
         <Slam
           at={30}
@@ -274,6 +279,9 @@ export const GroupIntro: React.FC = () => {
       </Sequence>
       <Sequence from={120}>
         <LogoReveal />
+        <Particles color={GOLD} count={36} seed="intro" />
+        <CircleBurst color={GOLD} ring={NAVY} x={960} y={400} />
+        <LightStreak at={26} y={400} color={GOLD} len={18} />
         <Flash />
       </Sequence>
     </AbsoluteFill>

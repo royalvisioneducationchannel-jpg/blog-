@@ -9,8 +9,8 @@ import { companies } from "./theme";
 // Timing must match scripts/make_bsa_audio.py (120 BPM: 1 beat = 15 frames).
 export const INTRO = 240;
 export const SECTION = 255;
-export const OUTRO_AT = INTRO + SECTION * companies.length; // 2025
-export const BSA_TOTAL = OUTRO_AT + 210; // 2235
+export const OUTRO_AT = INTRO + SECTION * companies.length; // 2280
+export const BSA_TOTAL = OUTRO_AT + 210; // 2490
 
 export const BsaVideo: React.FC = () => {
   return (

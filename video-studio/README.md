@@ -81,15 +81,15 @@ ffmpeg -y -i out/soundtrack.wav -b:a 192k public/zns/soundtrack.mp3
 
 # BS Alliance — Group of Companies Video
 
-`BsaAllianceVideo` (16:9, 1920×1080, 74.5 sec). It presents the BS Alliance group and its seven
+`BsaAllianceVideo` (16:9, 1920×1080, 83 sec). It presents the BS Alliance group and its eight
 companies. The concept comes from the client's "Indoor final video" showreel, rebuilt with motion graphics
 on the same 120 BPM grid (1 beat = 15 frames).
 
 | Frames | Scene | File |
 | --- | --- | --- |
 | 0–240 | Sector words on the beat → "Seven businesses. One vision." → BS Alliance logo slam | `src/bsa/GroupIntro.tsx` |
-| 240–2025 | 7 company sections, 255 frames each: logo, name, tagline, 4 services, website/phone, photo or clip | `src/bsa/CompanySection.tsx` |
-| 2025–2235 | All 7 logos, BS Group card, contact, final sting | `src/bsa/GroupOutro.tsx` |
+| 240–2280 | 8 company sections, 255 frames each: logo reveal, kinetic services, tagline, lockup | `src/bsa/CompanySection.tsx` |
+| 2280–2490 | All 8 logos, BS Group card, contact, final sting | `src/bsa/GroupOutro.tsx` |
 
 - Company text, colours, logos and media: `src/bsa/theme.ts` (taken from each company's website).
 - Assets: `public/bsa/logos`, `public/bsa/photos`, `public/bsa/clips` (clips cut from the client's showreel).

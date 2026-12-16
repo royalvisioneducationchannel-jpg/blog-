@@ -18,6 +18,7 @@ from synth import (  # noqa: E402
     bass_note,
     clap,
     f2s,
+    glitch,
     hat,
     impact,
     kick,
@@ -28,10 +29,10 @@ from synth import (  # noqa: E402
     whoosh,
 )
 
-TOTAL_FRAMES = 2235
+TOTAL_FRAMES = 2490
 LENGTH = TOTAL_FRAMES / 30
-COMPANY_STARTS = [240 + i * 255 for i in range(7)]
-OUTRO = 2025
+COMPANY_STARTS = [240 + i * 255 for i in range(8)]
+OUTRO = 2280
 
 mix = np.zeros(int(LENGTH * SR) + 3 * SR)
 music = np.zeros_like(mix)
@@ -62,7 +63,7 @@ CHORDS = [
 ]
 ROOTS = [65.41, 49.0, 55.0, 43.65]
 DROP = f2s(120)
-END = f2s(2205)
+END = f2s(2460)
 
 # Pads through the whole video.
 t = 0.0
@@ -108,17 +109,31 @@ while t < END - 0.01:
 # Section hits.
 put(impact(), DROP, 1.0)
 for s in COMPANY_STARTS:
+    # Shot 1: logo reveal.
     put(whoosh(0.5, True), f2s(s) - 0.45, 0.6)
     put(impact(), f2s(s), 0.7)
+    put(glitch(), f2s(s + 22), 0.35)
+    # Shot 2: whip-pan, then one hit per service (src/bsa/CompanySection.tsx).
+    put(whoosh(0.3, True), f2s(s + 50) - 0.25, 0.55)
     for k in range(4):
-        put(tick(), f2s(s + 45 + k * 15), 0.45)
-    put(whoosh(0.35, False), f2s(s + 118), 0.35)
+        put(kick(), f2s(s + 50 + k * 15), 0.5)
+        put(glitch(0.09), f2s(s + 50 + k * 15), 0.4)
+        put(tick(), f2s(s + 50 + k * 15), 0.4)
+    # Shot 3: whip back, ticks as tagline words rise.
+    put(whoosh(0.3, False), f2s(s + 110) - 0.2, 0.5)
+    for k in range(4):
+        put(tick(), f2s(s + 116 + k * 4), 0.3)
+    # Shot 4: lockup hit, contact pills.
+    put(riser(0.7), f2s(s + 170) - 0.7, 0.45)
+    put(impact(), f2s(s + 170), 0.55)
+    put(tick(), f2s(s + 192), 0.4)
+    put(tick(), f2s(s + 199), 0.4)
 
 # Outro: title slams, logo row, group logo, final sting.
 put(whoosh(0.5, True), f2s(OUTRO) - 0.45, 0.6)
 put(impact(), f2s(OUTRO), 0.8)
 put(tick(), f2s(OUTRO + 15), 0.6)
-for i in range(7):
+for i in range(8):
     put(tick(), f2s(OUTRO + 30 + i * 6), 0.5)
 put(impact(), f2s(OUTRO + 90), 0.9)
 put(impact(), END, 1.0)

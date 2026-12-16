@@ -47,18 +47,32 @@ Output: `out/youtube.mp4`
 
 ---
 
-# ZNS Tyres — Promo / Intro Video
+# ZNS Tyres — Motion Graphics Promo
 
-`ZnsTyresIntro` (16:9, 1920×1080, ~31 sec), client branding from znstyres.com (red #E00000, charcoal #151515, Outfit font, logo):
+`ZnsTyresIntro` (16:9, 1920×1080, 30 sec) — fast-cut motion graphics synced to a 120 BPM soundtrack
+(1 beat = 15 frames). Client branding from znstyres.com (red #E00000, charcoal #151515, logo).
 
-1. **Opening** — speed lines, rolling tyre, "QUALITY TYRES. RELIABLE SERVICE."
-2. **Logo** — ZNS logo reveal with shine + red/charcoal bands
-3. **Services** — Tyre Fitting, Puncture Repair, Quality Tyres, Wheel Alignment & Tracking + workshop photo
-4. **Premium Tyres** — brand logo tiles
-5. **Mid-Range Tyres** — brand logo tiles
-6. **Vehicles** — Cars, Jeeps & SUVs, Minivans
-7. **Contact** — logo, phone, website, address
+| Frames | Scene | File |
+| --- | --- | --- |
+| 0–120 | Kinetic hook "YOUR ROAD SAFETY IS OUR PRIORITY." + tyre zoom-through | `IntroHook.tsx` |
+| 120–210 | Logo slam: flash, shake, shockwave, burst lines, shine | `LogoDrop.tsx` |
+| 210–390 | 6 hard cuts: services, vehicles, "Trusted brands" | `ServiceCuts.tsx` |
+| 390–570 | Premium tyres: logo tiles slam in on the beat | `TierShowcase.tsx` |
+| 570–750 | Mid-range tyres | `TierShowcase.tsx` |
+| 750–900 | End card: logo, call, website, address | `Finale.tsx` |
 
-- Files: `src/zns/`; assets: `public/zns/` (logo, photo, `brands/*.svg`).
-- Brands: Studio ke **Props** panel mein `premiumBrands` / `midRangeBrands` edit karein. `logo` khali ho to naam text mein dikhega; logo file `public/zns/brands/` mein rakh kar uska naam likh dein.
+Effects (camera punch-zoom, shake, flash, stripe wipe, slam text, grain) live in `src/zns/fx.tsx`.
+
+## Soundtrack
+
+`public/zns/soundtrack.mp3` is synthesized by `scripts/make_zns_audio.py` (music + impacts, whooshes,
+risers, ticks) with cue frames matching the timeline. Regenerate after timing changes
+(needs numpy + scipy):
+
+```bash
+python3 scripts/make_zns_audio.py out/soundtrack.wav
+ffmpeg -y -i out/soundtrack.wav -b:a 192k public/zns/soundtrack.mp3
+```
+
+- Brands: Studio **Props** → `premiumBrands` / `midRangeBrands` (first 8 shown). Empty `logo` shows the name as text; put a logo file in `public/zns/brands/` and set its file name.
 - Render: `npm run render:zns` → `out/zns-tyres-intro.mp4`

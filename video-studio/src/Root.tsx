@@ -4,12 +4,11 @@ import { Intro } from "./scenes/Intro";
 import { Outro } from "./scenes/Outro";
 import { TitleCard } from "./scenes/TitleCard";
 import { YouTubeVideo } from "./YouTubeVideo";
-import { Contact } from "./zns/Contact";
-import { LogoReveal } from "./zns/LogoReveal";
-import { Opening } from "./zns/Opening";
-import { Services } from "./zns/Services";
+import { Finale } from "./zns/Finale";
+import { IntroHook } from "./zns/IntroHook";
+import { LogoDrop } from "./zns/LogoDrop";
+import { ServiceCuts } from "./zns/ServiceCuts";
 import { MidRangeTier, PremiumTier } from "./zns/Tiers";
-import { Vehicles } from "./zns/Vehicles";
 import { ZnsIntro } from "./zns/ZnsIntro";
 
 export const RemotionRoot: React.FC = () => {
@@ -35,7 +34,7 @@ export const RemotionRoot: React.FC = () => {
         width={1920}
         height={1080}
         fps={30}
-        durationInFrames={933}
+        durationInFrames={900}
         defaultProps={{
           premiumBrands: [
             { name: "Michelin", logo: "" },
@@ -54,8 +53,8 @@ export const RemotionRoot: React.FC = () => {
             { name: "Nexen", logo: "nexen.svg" },
             { name: "Firestone", logo: "" },
             { name: "BFGoodrich", logo: "bfgoodrich.svg" },
-            { name: "Cooper", logo: "" },
-            { name: "General", logo: "" },
+            { name: "Cooper", logo: "cooper.svg" },
+            { name: "General", logo: "general.svg" },
           ],
           phone: "01908 991123",
           website: "znstyres.com",
@@ -65,24 +64,24 @@ export const RemotionRoot: React.FC = () => {
       />
       <Folder name="ZNS-Scenes">
         <Composition
-          id="ZnsOpening"
-          component={Opening}
-          width={1920}
-          height={1080}
-          fps={30}
-          durationInFrames={90}
-        />
-        <Composition
-          id="ZnsLogo"
-          component={LogoReveal}
+          id="ZnsHook"
+          component={IntroHook}
           width={1920}
           height={1080}
           fps={30}
           durationInFrames={120}
         />
         <Composition
+          id="ZnsLogoDrop"
+          component={LogoDrop}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={90}
+        />
+        <Composition
           id="ZnsServices"
-          component={Services}
+          component={ServiceCuts}
           width={1920}
           height={1080}
           fps={30}
@@ -94,7 +93,7 @@ export const RemotionRoot: React.FC = () => {
           width={1920}
           height={1080}
           fps={30}
-          durationInFrames={165}
+          durationInFrames={180}
           defaultProps={{
             brands: [
               { name: "Michelin", logo: "" },
@@ -114,7 +113,7 @@ export const RemotionRoot: React.FC = () => {
           width={1920}
           height={1080}
           fps={30}
-          durationInFrames={165}
+          durationInFrames={180}
           defaultProps={{
             brands: [
               { name: "Hankook", logo: "hankook.svg" },
@@ -123,26 +122,18 @@ export const RemotionRoot: React.FC = () => {
               { name: "Nexen", logo: "nexen.svg" },
               { name: "Firestone", logo: "" },
               { name: "BFGoodrich", logo: "bfgoodrich.svg" },
-              { name: "Cooper", logo: "" },
-              { name: "General", logo: "" },
+              { name: "Cooper", logo: "cooper.svg" },
+              { name: "General", logo: "general.svg" },
             ],
           }}
         />
         <Composition
-          id="ZnsVehicles"
-          component={Vehicles}
+          id="ZnsFinale"
+          component={Finale}
           width={1920}
           height={1080}
           fps={30}
-          durationInFrames={105}
-        />
-        <Composition
-          id="ZnsContact"
-          component={Contact}
-          width={1920}
-          height={1080}
-          fps={30}
-          durationInFrames={180}
+          durationInFrames={150}
           defaultProps={{
             phone: "01908 991123",
             website: "znstyres.com",

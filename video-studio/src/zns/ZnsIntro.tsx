@@ -1,14 +1,12 @@
-import { linearTiming, TransitionSeries } from "@remotion/transitions";
-import { fade } from "@remotion/transitions/fade";
-import { slide } from "@remotion/transitions/slide";
-import { wipe } from "@remotion/transitions/wipe";
-import { Contact } from "./Contact";
-import { LogoReveal } from "./LogoReveal";
-import { Opening } from "./Opening";
-import { Services } from "./Services";
+import { Audio } from "@remotion/media";
+import { AbsoluteFill, Sequence, staticFile } from "remotion";
+import { Finale } from "./Finale";
+import { Finish, Flash, StripeWipe } from "./fx";
+import { IntroHook } from "./IntroHook";
+import { LogoDrop } from "./LogoDrop";
+import { ServiceCuts } from "./ServiceCuts";
 import { Brand } from "./theme";
 import { MidRangeTier, PremiumTier } from "./Tiers";
-import { Vehicles } from "./Vehicles";
 
 export type ZnsIntroProps = {
   premiumBrands: Brand[];
@@ -18,9 +16,9 @@ export type ZnsIntroProps = {
   address: string;
 };
 
-// ZNS Tyres promo (16:9, ~31s):
-// Opening -> Logo -> Services -> Premium -> Mid-Range -> Vehicles -> Contact.
-// Total = 90+120+180+165+165+105+180 - 6*12 = 933 frames. Keep Root.tsx in sync.
+// ZNS Tyres motion-graphics promo, 30s at 30fps, cut to a 120 BPM soundtrack
+// (1 beat = 15 frames). Section frames match scripts/make_zns_audio.py:
+// hook 0 | logo drop 120 | services 210 | premium 390 | mid-range 570 | finale 750.
 export const ZnsIntro: React.FC<ZnsIntroProps> = ({
   premiumBrands,
   midRangeBrands,
@@ -29,52 +27,42 @@ export const ZnsIntro: React.FC<ZnsIntroProps> = ({
   address,
 }) => {
   return (
-    <TransitionSeries name="ZNS timeline">
-      <TransitionSeries.Sequence name="Opening" durationInFrames={90}>
-        <Opening />
-      </TransitionSeries.Sequence>
-      <TransitionSeries.Transition
-        presentation={fade()}
-        timing={linearTiming({ durationInFrames: 12 })}
-      />
-      <TransitionSeries.Sequence name="Logo" durationInFrames={120}>
-        <LogoReveal />
-      </TransitionSeries.Sequence>
-      <TransitionSeries.Transition
-        presentation={wipe({ direction: "from-right" })}
-        timing={linearTiming({ durationInFrames: 12 })}
-      />
-      <TransitionSeries.Sequence name="Services" durationInFrames={180}>
-        <Services />
-      </TransitionSeries.Sequence>
-      <TransitionSeries.Transition
-        presentation={slide({ direction: "from-right" })}
-        timing={linearTiming({ durationInFrames: 12 })}
-      />
-      <TransitionSeries.Sequence name="Premium" durationInFrames={165}>
+    <AbsoluteFill style={{ backgroundColor: "#000000" }}>
+      <Audio name="Soundtrack" src={staticFile("zns/soundtrack.mp3")} />
+      <Sequence name="Hook" durationInFrames={120}>
+        <IntroHook />
+      </Sequence>
+      <Sequence name="Logo drop" from={120} durationInFrames={90}>
+        <LogoDrop />
+      </Sequence>
+      <Sequence name="Services" from={210} durationInFrames={180}>
+        <ServiceCuts />
+      </Sequence>
+      <Sequence name="Premium" from={390} durationInFrames={180}>
         <PremiumTier brands={premiumBrands} />
-      </TransitionSeries.Sequence>
-      <TransitionSeries.Transition
-        presentation={slide({ direction: "from-bottom" })}
-        timing={linearTiming({ durationInFrames: 12 })}
-      />
-      <TransitionSeries.Sequence name="Mid-Range" durationInFrames={165}>
+      </Sequence>
+      <Sequence name="Mid-Range" from={570} durationInFrames={180}>
         <MidRangeTier brands={midRangeBrands} />
-      </TransitionSeries.Sequence>
-      <TransitionSeries.Transition
-        presentation={wipe({ direction: "from-left" })}
-        timing={linearTiming({ durationInFrames: 12 })}
-      />
-      <TransitionSeries.Sequence name="Vehicles" durationInFrames={105}>
-        <Vehicles />
-      </TransitionSeries.Sequence>
-      <TransitionSeries.Transition
-        presentation={slide({ direction: "from-right" })}
-        timing={linearTiming({ durationInFrames: 12 })}
-      />
-      <TransitionSeries.Sequence name="Contact" durationInFrames={180}>
-        <Contact phone={phone} website={website} address={address} />
-      </TransitionSeries.Sequence>
-    </TransitionSeries>
+      </Sequence>
+      <Sequence name="Finale" from={750} durationInFrames={150}>
+        <Finale phone={phone} website={website} address={address} />
+      </Sequence>
+      <Sequence name="Flash drop" from={120} durationInFrames={10}>
+        <Flash length={9} />
+      </Sequence>
+      <Sequence name="Flash services" from={210} durationInFrames={8}>
+        <Flash color="#E00000" length={6} />
+      </Sequence>
+      <Sequence name="Wipe premium" from={380} durationInFrames={20}>
+        <StripeWipe />
+      </Sequence>
+      <Sequence name="Wipe mid-range" from={560} durationInFrames={20}>
+        <StripeWipe />
+      </Sequence>
+      <Sequence name="Wipe finale" from={740} durationInFrames={20}>
+        <StripeWipe />
+      </Sequence>
+      <Finish />
+    </AbsoluteFill>
   );
 };

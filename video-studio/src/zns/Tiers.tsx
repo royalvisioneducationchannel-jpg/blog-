@@ -1,10 +1,10 @@
-import { BrandTier } from "./BrandTier";
 import { Brand } from "./theme";
+import { TierShowcase } from "./TierShowcase";
 
 type BrandsProps = { brands: Brand[] };
 
 export const PremiumTier: React.FC<BrandsProps> = ({ brands }) => (
-  <BrandTier
+  <TierShowcase
     label="PREMIUM"
     title="PREMIUM TYRES"
     description="The best-known names in tyres."
@@ -13,7 +13,7 @@ export const PremiumTier: React.FC<BrandsProps> = ({ brands }) => (
 );
 
 export const MidRangeTier: React.FC<BrandsProps> = ({ brands }) => (
-  <BrandTier
+  <TierShowcase
     label="MID-RANGE"
     title="MID-RANGE TYRES"
     description="Established names that balance price and quality."

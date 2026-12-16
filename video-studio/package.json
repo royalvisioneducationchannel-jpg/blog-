@@ -31,7 +31,8 @@
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
     "render": "remotion render YouTubeVideo out/youtube.mp4",
-    "render:zns": "remotion render ZnsTyresIntro out/zns-tyres-intro.mp4"
+    "render:zns": "remotion render ZnsTyresIntro out/zns-tyres-intro.mp4",
+    "render:bsa": "remotion render BsaAllianceVideo out/bs-alliance-group.mp4"
   },
   "allowScripts": {
     "esbuild": false

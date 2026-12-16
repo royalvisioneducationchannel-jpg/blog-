@@ -76,3 +76,29 @@ ffmpeg -y -i out/soundtrack.wav -b:a 192k public/zns/soundtrack.mp3
 
 - Brands: Studio **Props** → `premiumBrands` / `midRangeBrands` (first 8 shown). Empty `logo` shows the name as text; put a logo file in `public/zns/brands/` and set its file name.
 - Render: `npm run render:zns` → `out/zns-tyres-intro.mp4`
+
+---
+
+# BS Alliance — Group of Companies Video
+
+`BsaAllianceVideo` (16:9, 1920×1080, 74.5 sec). It presents the BS Alliance group and its seven
+companies. The concept comes from the client's "Indoor final video" showreel, rebuilt with motion graphics
+on the same 120 BPM grid (1 beat = 15 frames).
+
+| Frames | Scene | File |
+| --- | --- | --- |
+| 0–240 | Sector words on the beat → "Seven businesses. One vision." → BS Alliance logo slam | `src/bsa/GroupIntro.tsx` |
+| 240–2025 | 7 company sections, 255 frames each: logo, name, tagline, 4 services, website/phone, photo or clip | `src/bsa/CompanySection.tsx` |
+| 2025–2235 | All 7 logos, BS Group card, contact, final sting | `src/bsa/GroupOutro.tsx` |
+
+- Company text, colours, logos and media: `src/bsa/theme.ts` (taken from each company's website).
+- Assets: `public/bsa/logos`, `public/bsa/photos`, `public/bsa/clips` (clips cut from the client's showreel).
+- Soundtrack: `scripts/make_bsa_audio.py` (shared instruments in `scripts/synth.py`). If you change section
+  timing in `src/bsa/BsaVideo.tsx`, update the same numbers in the script and regenerate:
+
+```bash
+python3 scripts/make_bsa_audio.py out/bsa.wav
+ffmpeg -y -i out/bsa.wav -b:a 192k public/bsa/soundtrack.mp3
+```
+
+- Render: `npm run render:bsa` → `out/bs-alliance-group.mp4`

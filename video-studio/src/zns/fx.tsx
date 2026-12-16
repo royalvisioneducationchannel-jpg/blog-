@@ -61,16 +61,10 @@ export const Flash: React.FC<{ color?: string; length?: number }> = ({
 };
 
 // Diagonal brand-colour stripes sweep across; fully covers the frame at frame 10.
-export const StripeWipe: React.FC = () => {
+export const StripeWipe: React.FC<{ colors?: string[] }> = ({
+  colors = ["#E00000", "#151515", "#B80000", "#0A0A0A", "#E00000", "#151515"],
+}) => {
   const frame = useCurrentFrame();
-  const colors = [
-    "#E00000",
-    "#151515",
-    "#B80000",
-    "#0A0A0A",
-    "#E00000",
-    "#151515",
-  ];
 
   return (
     <AbsoluteFill style={{ overflow: "hidden", pointerEvents: "none" }}>

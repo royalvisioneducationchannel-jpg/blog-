@@ -4,6 +4,11 @@ import { Intro } from "./scenes/Intro";
 import { Outro } from "./scenes/Outro";
 import { TitleCard } from "./scenes/TitleCard";
 import { YouTubeVideo } from "./YouTubeVideo";
+import { BSA_TOTAL, BsaVideo } from "./bsa/BsaVideo";
+import { CompanySection } from "./bsa/CompanySection";
+import { GroupIntro } from "./bsa/GroupIntro";
+import { GroupOutro } from "./bsa/GroupOutro";
+import { companies } from "./bsa/theme";
 import { Finale } from "./zns/Finale";
 import { IntroHook } from "./zns/IntroHook";
 import { LogoDrop } from "./zns/LogoDrop";
@@ -182,6 +187,41 @@ export const RemotionRoot: React.FC = () => {
           height={1080}
           fps={30}
           durationInFrames={180}
+        />
+      </Folder>
+      <Composition
+        id="BsaAllianceVideo"
+        component={BsaVideo}
+        width={1920}
+        height={1080}
+        fps={30}
+        durationInFrames={BSA_TOTAL}
+      />
+      <Folder name="BSA-Scenes">
+        <Composition
+          id="BsaGroupIntro"
+          component={GroupIntro}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={240}
+        />
+        <Composition
+          id="BsaCompany"
+          component={CompanySection}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={255}
+          defaultProps={{ company: companies[0] }}
+        />
+        <Composition
+          id="BsaGroupOutro"
+          component={GroupOutro}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={210}
         />
       </Folder>
     </>

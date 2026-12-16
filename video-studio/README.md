@@ -44,3 +44,13 @@ npm run render
 ```
 
 Output: `out/youtube.mp4`
+
+---
+
+# ZNS Tyres — Intro Video
+
+`ZnsTyresIntro` (16:9, 16 sec): **Hero** (rolling tyre + ZNS TYRES) → **Premium Tyres** → **Mid-Range Tyres** → **CTA** (znstyres.com)
+
+- Files: `src/zns/` (`Hero.tsx`, `TierScene.tsx`, `TierScenes.tsx`, `Cta.tsx`, `Tyre.tsx`, `theme.ts`)
+- Brand list badalni ho to Studio ke **Props** panel mein `premiumBrands` / `midRangeBrands` edit karein (ya `src/Root.tsx`).
+- Render: `npm run render:zns` → `out/zns-tyres-intro.mp4`

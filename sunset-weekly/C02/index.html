@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C02 · Dubai departure checklist</title>
+<style>
+  @font-face { font-family: Poppins; font-weight: 400; src: url(../../royal-vision-jummah/node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2); }
+  @font-face { font-family: Poppins; font-weight: 500; src: url(../../royal-vision-jummah/node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2); }
+  @font-face { font-family: Poppins; font-weight: 600; src: url(../../royal-vision-jummah/node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2); }
+  @font-face { font-family: Poppins; font-weight: 700; src: url(../../royal-vision-jummah/node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2); }
+
+  :root { --accent: #FF7A45; --white: #FFFFFF; --pad: 76px; }
+  body { margin: 0; background: #222; font-family: Poppins, sans-serif; }
+  .slide { position: relative; width: 1080px; height: 1350px; overflow: hidden; margin: 0 0 40px; color: var(--white); }
+  .slide img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* shaded lower edge so white type reads without boxes */
+  .slide::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,.42) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 50%, rgba(0,0,0,.55) 74%, rgba(0,0,0,.78) 100%); }
+  .top { position: absolute; z-index: 2; top: 64px; left: var(--pad); right: var(--pad); display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-weight: 600; font-size: 24px; letter-spacing: .22em; text-transform: uppercase; }
+  .logo b { color: var(--accent); font-weight: 600; }
+  .num { font-weight: 500; font-size: 24px; letter-spacing: .08em; }
+  .bottom { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); bottom: 104px; }
+
+  /* cover */
+  .kicker { font-weight: 500; font-size: 26px; letter-spacing: .24em; text-transform: uppercase; margin-bottom: 22px; }
+  .kicker::before { content: ""; display: inline-block; width: 44px; height: 3px; background: var(--accent); vertical-align: middle; margin-right: 18px; }
+  h1 { margin: 0; font-weight: 700; font-size: 112px; line-height: 1.0; letter-spacing: -.01em; }
+  .swipe { margin-top: 34px; font-weight: 500; font-size: 26px; opacity: .9; }
+
+  /* tip slides: one tick-box layout, duplicated */
+  .tip { display: flex; gap: 30px; align-items: flex-start; }
+  .box { flex: 0 0 64px; height: 64px; border: 4px solid var(--white); border-radius: 10px; box-sizing: border-box; position: relative; margin-top: 6px; }
+  .box::after { content: ""; position: absolute; left: 17px; top: 3px; width: 18px; height: 34px;
+    border: solid var(--accent); border-width: 0 7px 7px 0; transform: rotate(45deg); }
+  .tip p { margin: 0; font-weight: 600; font-size: 60px; line-height: 1.16; letter-spacing: -.005em; }
+  .prompt { margin-top: 46px; padding-top: 30px; border-top: 2px solid rgba(255,255,255,.5); font-weight: 500; font-size: 34px; }
+  .prompt span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<section class="slide" id="s1">
+  <img class="bg" src="photos/333020793.jpg" style="object-position: 50% 40%" alt="">
+  <div class="top"><div class="logo">Sunset <b>Weekly</b></div><div class="num">01/07</div></div>
+  <div class="bottom">
+    <div class="kicker">Before you fly</div>
+    <h1>Dubai departure checklist</h1>
+    <div class="swipe">Swipe for 6 things to sort →</div>
+  </div>
+</section>
+
+<section class="slide" id="s2">
+  <img class="bg" src="photos/552554566.jpg" style="object-position: 38% 50%" alt="">
+  <div class="top"><div class="logo">Sunset <b>Weekly</b></div><div class="num">02/07</div></div>
+  <div class="bottom"><div class="tip"><div class="box"></div><p>Check entry rules for your passport and dates.</p></div></div>
+</section>
+
+<section class="slide" id="s3">
+  <img class="bg" src="photos/315732434.jpg" style="object-position: 38% 50%" alt="">
+  <div class="top"><div class="logo">Sunset <b>Weekly</b></div><div class="num">03/07</div></div>
+  <div class="bottom"><div class="tip"><div class="box"></div><p>Pack a light layer for air&#8209;conditioned spaces.</p></div></div>
+</section>
+
+<section class="slide" id="s4">
+  <img class="bg" src="photos/623138250.jpg" style="object-position: 62% 50%" alt="">
+  <div class="top"><div class="logo">Sunset <b>Weekly</b></div><div class="num">04/07</div></div>
+  <div class="bottom"><div class="tip"><div class="box"></div><p>Bring shoes you can walk in all day.</p></div></div>
+</section>
+
+<section class="slide" id="s5">
+  <img class="bg" src="photos/251762080.jpg" style="object-position: 72% 50%" alt="">
+  <div class="top"><div class="logo">Sunset <b>Weekly</b></div><div class="num">05/07</div></div>
+  <div class="bottom"><div class="tip"><div class="box"></div><p>Check your phone supports your chosen eSIM.</p></div></div>
+</section>
+
+<section class="slide" id="s6">
+  <img class="bg" src="photos/445899025.jpg" style="object-position: 40% 50%" alt="">
+  <div class="top"><div class="logo">Sunset <b>Weekly</b></div><div class="num">06/07</div></div>
+  <div class="bottom"><div class="tip"><div class="box"></div><p>Compare airport transfers for your arrival time.</p></div></div>
+</section>
+
+<section class="slide" id="s7">
+  <img class="bg" src="photos/418013120.jpg" style="object-position: 48% 50%" alt="">
+  <div class="top"><div class="logo">Sunset <b>Weekly</b></div><div class="num">07/07</div></div>
+  <div class="bottom">
+    <div class="tip"><div class="box"></div><p>Save your hotel name and address offline.</p></div>
+    <div class="prompt"><span>→</span> Send this to your travel group.</div>
+  </div>
+</section>
+
+</body>
+</html>

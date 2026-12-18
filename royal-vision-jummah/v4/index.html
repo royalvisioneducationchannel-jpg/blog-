@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<title>Jummah Mubarak v4 — Royal Vision Education</title>
+<style>
+  @font-face { font-family: 'Nastaliq'; font-weight: 700; src: url(../node_modules/@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Nastaliq'; font-weight: 400; src: url(../node_modules/@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Amiri'; font-weight: 700; src: url(../node_modules/@fontsource/amiri/files/amiri-arabic-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Poppins'; font-weight: 500; src: url(../node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2) format('woff2'); }
+
+  :root { --magenta: #A70A57; --plum: #4A0F2C; --ink: #1E1B1D; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .post { position: relative; width: 1080px; height: 1350px; overflow: hidden;
+          background: radial-gradient(90% 70% at 50% 30%, #FFFFFF 0%, #F4F2F0 70%, #ECE9E6 100%); }
+  svg.pattern { position: absolute; top: -170px; right: -230px; width: 760px; height: 760px; opacity: 0.32; }
+  .photo { position: absolute; left: -40px; bottom: -190px; width: 1160px;
+           -webkit-mask-image: radial-gradient(60% 72% at 50% 82%, #000 45%, rgba(0,0,0,0.35) 70%, transparent 100%);
+                   mask-image: radial-gradient(60% 72% at 50% 82%, #000 45%, rgba(0,0,0,0.35) 70%, transparent 100%);
+           opacity: 0.6; }
+  .logo { position: absolute; top: 48px; left: 50%; width: 300px; transform: translateX(-50%); }
+
+  .hero { position: absolute; left: 0; right: 0; top: 150px; height: 420px; }
+  .jumma { position: absolute; left: 0; right: 0; top: 0; text-align: center; direction: rtl;
+           font-family: 'Nastaliq', serif; font-weight: 700; font-size: 230px; line-height: 1; color: var(--magenta);
+           padding-left: 130px; }
+  .mubarak { position: absolute; left: 250px; top: 52px; direction: rtl;
+             font-family: 'Nastaliq', serif; font-weight: 700; font-size: 84px; line-height: 1; color: var(--ink); }
+
+  .txt { position: absolute; left: 0; right: 0; text-align: center; }
+  .en { top: 500px; font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 42px;
+        letter-spacing: 0.14em; text-indent: 0.14em; color: var(--ink); }
+  .rule { top: 568px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .rule i { display: block; width: 190px; height: 2px; background: var(--magenta); }
+  .rule b { display: block; width: 14px; height: 14px; border: 2px solid var(--magenta); transform: rotate(45deg); }
+  .ayah { top: 600px; direction: rtl; font-family: 'Amiri', serif; font-weight: 700; font-size: 33px;
+          line-height: 1.7; color: var(--plum); }
+  .urdu { top: 668px; direction: rtl; font-family: 'Nastaliq', serif; font-weight: 400; font-size: 22px;
+          line-height: 2.1; color: #2C2A2B; }
+  .ref { top: 728px; direction: rtl; font-family: 'Nastaliq', serif; font-weight: 400; font-size: 19px;
+         line-height: 2.1; color: var(--magenta); }
+  .web { position: absolute; right: 52px; bottom: 40px; font-family: 'Poppins', sans-serif; font-weight: 500;
+         font-size: 17px; letter-spacing: 0.42em; color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="post" id="post">
+  <!-- 16-point Islamic rosette, line art -->
+  <svg class="pattern" viewBox="-400 -400 800 800" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke="#CFC8C2" stroke-width="2">
+      <g id="ring">
+        <rect x="-300" y="-300" width="600" height="600"/>
+        <rect x="-300" y="-300" width="600" height="600" transform="rotate(22.5)"/>
+        <rect x="-300" y="-300" width="600" height="600" transform="rotate(45)"/>
+        <rect x="-300" y="-300" width="600" height="600" transform="rotate(67.5)"/>
+      </g>
+      <use href="#ring" transform="scale(0.62)"/>
+      <use href="#ring" transform="scale(0.34)"/>
+      <circle r="300"/><circle r="186"/><circle r="104"/>
+    </g>
+  </svg>
+
+  <img class="photo" src="quran-bw.jpg" alt="">
+  <img class="logo" src="logo.png" alt="Royal Vision Education — Since 2009">
+
+  <div class="hero">
+    <div class="jumma">جمعہ</div>
+    <div class="mubarak">مبارک</div>
+  </div>
+
+  <div class="txt en">JUMMAH MUBARAK</div>
+  <div class="txt rule"><i></i><b></b><i></i></div>
+  <div class="txt ayah">يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا نُودِيَ لِلصَّلَاةِ مِن يَوْمِ الْجُمُعَةِ فَاسْعَوْا إِلَىٰ ذِكْرِ اللَّهِ</div>
+  <div class="txt urdu">اے ایمان والو! جب جمعہ کے دن نماز کے لیے اذان دی جائے تو اللہ کے ذکر کی طرف دوڑو</div>
+  <div class="txt ref">سورۃ الجمعہ، آیت 9</div>
+  <div class="web">WWW.ROYALVISION.COM.PK</div>
+</div>
+</body>
+</html>

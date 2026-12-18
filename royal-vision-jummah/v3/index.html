@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jummah Mubarak v3 — Royal Vision Education</title>
+<style>
+  @font-face { font-family: 'Amiri'; font-weight: 700; src: url(../node_modules/@fontsource/amiri/files/amiri-arabic-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Vibes'; src: url(../node_modules/@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Playfair'; font-weight: 500; src: url(../node_modules/@fontsource/playfair-display/files/playfair-display-latin-500-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Playfair'; font-weight: 400; font-style: italic; src: url(../node_modules/@fontsource/playfair-display/files/playfair-display-latin-400-italic.woff2) format('woff2'); }
+
+  :root { --magenta: #A70A57; --plum: #4A0F2C; --ink: #3B2A2C; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .post { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: #ddd; }
+  .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+           filter: saturate(0.92) contrast(1.04) brightness(1.03); }
+  .wash { position: absolute; inset: 0;
+    background:
+      radial-gradient(62% 52% at 82% 33%, rgba(247,242,236,0.86) 0%, rgba(247,242,236,0.55) 48%, rgba(247,242,236,0) 78%),
+      radial-gradient(130% 100% at 50% 45%, rgba(0,0,0,0) 60%, rgba(30,15,10,0.26) 100%); }
+
+  .block { position: absolute; left: 610px; width: 430px; top: 178px; text-align: center; }
+  .logo { position: absolute; top: 46px; left: 50%; width: 250px; transform: translateX(-50%); margin-left: 285px; }
+
+  .arabic { font-family: 'Amiri', serif; font-weight: 700; font-size: 58px; line-height: 1.5;
+            direction: rtl; color: var(--magenta); }
+  .script { margin-top: -6px; font-family: 'Vibes', cursive; font-size: 138px; line-height: 0.95;
+            color: var(--plum); }
+  .caps { margin-top: 6px; font-family: 'Playfair', serif; font-weight: 500; font-size: 30px;
+          letter-spacing: 0.5em; text-indent: 0.5em; color: var(--magenta); }
+  .rule { margin: 26px auto 22px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .rule i { display: block; width: 64px; height: 1px; background: rgba(74,15,44,0.45); }
+  .rule b { display: block; width: 7px; height: 7px; background: var(--magenta); transform: rotate(45deg); }
+  .hadith { font-family: 'Playfair', serif; font-style: italic; font-weight: 400; font-size: 23px;
+            line-height: 1.5; color: var(--ink); }
+  .source { margin-top: 12px; font-family: 'Playfair', serif; font-weight: 500; font-size: 13px;
+            letter-spacing: 0.32em; text-indent: 0.32em; color: var(--magenta); }
+  .web { position: absolute; bottom: 34px; right: 44px; font-family: 'Playfair', serif; font-weight: 500;
+         font-size: 14px; letter-spacing: 0.26em; color: rgba(255,248,240,0.92); }
+</style>
+</head>
+<body>
+<div class="post" id="post">
+  <img class="photo" src="../v2/photo.jpg" alt="">
+  <div class="wash"></div>
+  <img class="logo" src="../v2/logo.png" alt="Royal Vision Education — Since 2009">
+  <div class="block">
+    <div class="arabic">جُمُعَة مُبَارَكَة</div>
+    <div class="script">Jummah</div>
+    <div class="caps">MUBARAK</div>
+    <div class="rule"><i></i><b></b><i></i></div>
+    <div class="hadith">“The best day on which the sun<br>has risen is Friday.”</div>
+    <div class="source">SAHIH MUSLIM</div>
+  </div>
+  <div class="web">WWW.ROYALVISION.COM.PK</div>
+</div>
+</body>
+</html>

@@ -2,7 +2,10 @@
 import * as THREE from 'three';
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
 
-const W = 1920, H = 1080, FPS = 24, DUR = 13;
+// ?scale=2 renders true 4K (3840x2160); every pixel-based value below follows the scale.
+const S = Number(new URLSearchParams(location.search).get('scale')) || 1;
+const W = 1920 * S, H = 1080 * S, FPS = 24, DUR = 13;
+const TS = S; // tag texture supersampling
 const CREAM = '#F2EDE4', RED = '#B3261E';
 
 // ---------- utils ----------
@@ -21,14 +24,25 @@ const easeInOutCubic = (x) => { x = clamp01(x); return x < 0.5 ? 4 * x * x * x :
 const easeOutCubic = (x) => 1 - Math.pow(1 - clamp01(x), 3);
 function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function noisePixels(ctx, w, h, amp, r, mono = true) {
-  const img = ctx.getImageData(0, 0, w, h), d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (r() - 0.5) * amp;
-    if (mono) { d[i] += n; d[i + 1] += n; d[i + 2] += n; }
-    else { d[i] += n; d[i + 1] += (r() - 0.5) * amp; d[i + 2] += (r() - 0.5) * amp; }
+  // Noise is drawn from r at w x h (same sequence at every scale), then mapped onto the real canvas size.
+  const n = new Float32Array(w * h * 3);
+  for (let i = 0; i < w * h; i++) {
+    const v = (r() - 0.5) * amp;
+    if (mono) { n[i * 3] = n[i * 3 + 1] = n[i * 3 + 2] = v; }
+    else { n[i * 3] = v; n[i * 3 + 1] = (r() - 0.5) * amp; n[i * 3 + 2] = (r() - 0.5) * amp; }
+  }
+  const CW = ctx.canvas.width, CH = ctx.canvas.height, k = CW / w;
+  const img = ctx.getImageData(0, 0, CW, CH), d = img.data;
+  for (let y = 0; y < CH; y++) {
+    const sy = Math.min(h - 1, Math.floor(y / k));
+    for (let x = 0; x < CW; x++) {
+      const si = (sy * w + Math.min(w - 1, Math.floor(x / k))) * 3, di = (y * CW + x) * 4;
+      d[di] += n[si]; d[di + 1] += n[si + 1]; d[di + 2] += n[si + 2];
+    }
   }
   ctx.putImageData(img, 0, 0);
 }
+function mkTagCanvas() { const cv = mkCanvas(TW * TS, TH * TS); const ctx = cv.getContext('2d'); ctx.scale(TS, TS); return [cv, ctx]; }
 
 // ---------- fonts ----------
 async function loadFonts() {
@@ -120,7 +134,7 @@ function makeTagTextures(renderer) {
   const crease2 = creasePath(r, 600, TH + 10, 820, 830);
 
   // ----- colour -----
-  const cC = mkCanvas(TW, TH), c = cC.getContext('2d');
+  const [cC, c] = mkTagCanvas();
   c.fillStyle = '#181614'; c.fillRect(0, 0, TW, TH);
   for (let i = 0; i < 320; i++) { // mottling
     const x = r() * TW, y = r() * TH, rad = 40 + r() * 280, light = r() < 0.5;
@@ -153,7 +167,7 @@ function makeTagTextures(renderer) {
   }
 
   // ----- print layer -----
-  const pC = mkCanvas(TW, TH), p = pC.getContext('2d');
+  const [pC, p] = mkTagCanvas();
   p.fillStyle = CREAM; p.strokeStyle = CREAM;
   const L = 560, R = 2200;
   // top routing row
@@ -208,7 +222,7 @@ function makeTagTextures(renderer) {
   drawStrokes(p, scuffs, '#000', 4.5, 2.2);
   p.lineWidth = 7; p.globalAlpha = 0.55; strokePts(p, crease1); strokePts(p, crease2);
   p.globalCompositeOperation = 'source-over'; p.globalAlpha = 1;
-  c.globalAlpha = 0.94; c.drawImage(pC, 0, 0); c.globalAlpha = 1;
+  c.globalAlpha = 0.94; c.drawImage(pC, 0, 0, TW, TH); c.globalAlpha = 1;
 
   // perforation + scuffs + crease on colour
   for (let y = 40; y < TH - 30; y += 24) { c.fillStyle = 'rgba(0,0,0,0.75)'; c.beginPath(); c.arc(474, y, 4.5, 0, Math.PI * 2); c.fill(); }
@@ -219,7 +233,7 @@ function makeTagTextures(renderer) {
   c.strokeStyle = 'rgba(230,220,205,0.16)'; c.lineWidth = 1.5; strokePts(c, crease2);
 
   // ----- bump -----
-  const bC = mkCanvas(TW, TH), b = bC.getContext('2d');
+  const [bC, b] = mkTagCanvas();
   b.fillStyle = 'rgb(128,128,128)'; b.fillRect(0, 0, TW, TH);
   noisePixels(b, TW, TH, 14, r);
   drawStrokes(b, scuffs, 'rgb(60,60,60)', 3, 1);
@@ -229,7 +243,7 @@ function makeTagTextures(renderer) {
   for (let y = 40; y < TH - 30; y += 24) { b.fillStyle = 'rgb(20,20,20)'; b.beginPath(); b.arc(474, y, 4.5, 0, Math.PI * 2); b.fill(); }
 
   // ----- roughness (G channel used) -----
-  const rC = mkCanvas(TW, TH), q = rC.getContext('2d');
+  const [rC, q] = mkTagCanvas();
   q.fillStyle = 'rgb(150,150,150)'; q.fillRect(0, 0, TW, TH);
   noisePixels(q, TW, TH, 24, r);
   drawStrokes(q, scuffs, 'rgb(225,225,225)', 3, 1.5);
@@ -391,7 +405,7 @@ const depthMat = new THREE.ShaderMaterial({
   side: THREE.DoubleSide,
 });
 const dofMat = new THREE.ShaderMaterial({
-  uniforms: { tColor: { value: null }, tDepth: { value: null }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 7 }, aperture: { value: 135 }, maxR: { value: 20 } },
+  uniforms: { tColor: { value: null }, tDepth: { value: null }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 7 }, aperture: { value: 135 * S }, maxR: { value: 20 * S } },
   vertexShader: quadVS,
   fragmentShader: `
     uniform sampler2D tColor, tDepth; uniform vec2 res; uniform float focus, aperture, maxR; varying vec2 vUv;
@@ -401,7 +415,7 @@ const dofMat = new THREE.ShaderMaterial({
       float zc = texture2D(tDepth, vUv).r; float cc = coc(zc);
       vec3 acc = texture2D(tColor, vUv).rgb; float ws = 1.0;
       float j = hash(gl_FragCoord.xy) * 6.2831853;
-      const int N = 96;
+      const int N = ${S > 1 ? 160 : 96};
       for (int i = 0; i < N; i++) {
         float fi = float(i);
         float rr = sqrt((fi + 0.5) / float(N)) * maxR;
@@ -416,10 +430,10 @@ const dofMat = new THREE.ShaderMaterial({
     }`,
 });
 const finalMat = new THREE.ShaderMaterial({
-  uniforms: { tScene: { value: null }, tText: { value: null }, res: { value: new THREE.Vector2(W, H) }, frame: { value: 0 }, exposure: { value: 1 }, textAlpha: { value: 0 }, weave: { value: new THREE.Vector2() } },
+  uniforms: { tScene: { value: null }, tText: { value: null }, px: { value: S }, res: { value: new THREE.Vector2(W, H) }, frame: { value: 0 }, exposure: { value: 1 }, textAlpha: { value: 0 }, weave: { value: new THREE.Vector2() } },
   vertexShader: quadVS,
   fragmentShader: `
-    uniform sampler2D tScene, tText; uniform vec2 res, weave; uniform float frame, exposure, textAlpha; varying vec2 vUv;
+    uniform sampler2D tScene, tText; uniform vec2 res, weave; uniform float frame, exposure, textAlpha, px; varying vec2 vUv;
     vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
     vec3 toSRGB(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c)); }
     float h(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -438,7 +452,7 @@ const finalMat = new THREE.ShaderMaterial({
       c = mix(c, tx.rgb, tx.a * textAlpha);
       vec2 p = vUv - 0.5; p.x *= res.x / res.y;
       c *= mix(0.7, 1.0, smoothstep(1.0, 0.32, length(p)));
-      float g = (vnoise(gl_FragCoord.xy / 1.35, frame) - 0.5) * 0.75 + (h(vec3(gl_FragCoord.xy, frame + 91.0)) - 0.5) * 0.55;
+      float g = (vnoise(gl_FragCoord.xy / (1.35 * px), frame) - 0.5) * 0.75 + (h(vec3(floor(gl_FragCoord.xy / px), frame + 91.0)) - 0.5) * 0.55;
       float lum = dot(c, vec3(0.299, 0.587, 0.114));
       float amt = mix(0.016, 0.075, smoothstep(0.0, 0.35, lum)) * (1.0 - 0.45 * smoothstep(0.6, 1.0, lum));
       c += g * amt;
@@ -500,7 +514,7 @@ async function init() {
 
   key = new THREE.SpotLight(0xffffff, 0, 0, 0.25, 1.0, 0);
   key.position.set(-3.4, 4.8, 4.4); key.target.position.set(-0.45, 0.2, 0);
-  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.008;
+  key.castShadow = true; key.shadow.mapSize.set(2048 * S, 2048 * S); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.008;
   key.shadow.camera.near = 3; key.shadow.camera.far = 14;
   scene.add(key, key.target);
   rim = new THREE.SpotLight(RIM_COL, 0, 0, 0.55, 0.7, 0);
@@ -521,7 +535,7 @@ async function init() {
 
 function drawSubtitle(tracking) {
   const c = textCtx; c.clearRect(0, 0, W, H);
-  const size = 30; c.font = `300 ${size}px BC`; c.letterSpacing = `${tracking * size}px`;
+  const size = 30 * S; c.font = `300 ${size}px BC`; c.letterSpacing = `${tracking * size}px`;
   c.fillStyle = CREAM; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   c.fillText("Everyone's luggage has a story.", W / 2 + tracking * size / 2, H * 0.862);
   textTex.needsUpdate = true;
@@ -576,7 +590,7 @@ function renderFrame(i) {
   finalMat.uniforms.textAlpha.value = sub * 0.92;
   finalMat.uniforms.frame.value = i % 997;
   finalMat.uniforms.exposure.value = 1.0;
-  finalMat.uniforms.weave.value.set(0.28 * Math.sin(t * 5.3) + 0.12 * Math.sin(t * 13.1), 0.35 * Math.sin(t * 4.1 + 1.0) + 0.1 * Math.sin(t * 11.7));
+  finalMat.uniforms.weave.value.set(0.28 * Math.sin(t * 5.3) + 0.12 * Math.sin(t * 13.1), 0.35 * Math.sin(t * 4.1 + 1.0) + 0.1 * Math.sin(t * 11.7)).multiplyScalar(S);
   quad.material = finalMat; renderer.setRenderTarget(null); renderer.render(quadScene, quadCam);
   return renderer.domElement.toDataURL('image/png');
 }

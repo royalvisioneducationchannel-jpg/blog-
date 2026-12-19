@@ -7,4 +7,6 @@ AdobeStock_431892860 — Yas Marina, Abu Dhabi (photo) — dinner by the waterfr
 AdobeStock_208259331 — Panoramic aerial view of Yas Island, Abu Dhabi (photo) — island overview + prompt
 Not venue footage of Ferrari World / Warner Bros. World / Yas Waterworld (none free on Adobe Stock):
 swap in cleared venue stills from the Yas Island partner if available.
-Audio: drum hits, splash and outro pad are synthesised in render_r02.py (original, no licence needed).
+Music: AdobeStock_449233627 — "Happy Upbeat Summer Party" (Adobe Stock free tier, licensed), used from 12.33 s, 126 BPM.
+SFX: drum hits, splash and whooshes are synthesised in render_r02.py (original, no licence needed).
+(Also licensed, not used: AdobeStock_413928264, AdobeStock_511566983.)

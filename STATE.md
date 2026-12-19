@@ -14,3 +14,4 @@ Read this first in every new video session. Newest entry at the bottom.
 - Liked: text on empty space, gig poster on brand red, simple layouts. Rejected: tickets/handwriting/props (look AI), dark poster panels, tiny logo.
 - Photos: Adobe Stock free only (isGenTech false); paid photos need user purchase on stock.adobe.com. Instagram only via /embed/captioned/ (caption text).
 - Next: C04 → S04 → C07 → S02 → R03 … (work order). S01 suitcase version waits for user-bought AdobeStock_555077873.
+- 2026-12-19 R02 v2: user said v1 "simple, maza ni aya" -> added licensed music (Adobe 449233627, 126 BPM), beat-synced cuts, zoom-through transitions + whoosh, punch-ins with 0.8 deg tilt, drop flash, Bright-Pop teal-orange grade. Remember: reels need music + motion on beats from v1.

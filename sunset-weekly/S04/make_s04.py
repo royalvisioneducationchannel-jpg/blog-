@@ -77,9 +77,71 @@ def shadow_text(im, xy, text, font, fill=WHITE, blur=10, alpha=170):
     ImageDraw.Draw(im).text(xy, text, font=font, fill=fill)
 
 
+def cutout_white(path, thr=236):
+    """Real product photo on white -> RGBA: flood-fill the white backdrop from the borders, feather the edge."""
+    import cv2, numpy as np
+    im = cv2.imread(path)
+    near = (im.min(axis=2) >= thr).astype(np.uint8)
+    h, w = near.shape
+    ff = np.zeros((h + 2, w + 2), np.uint8)
+    bg = near.copy()
+    for seed in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+        if bg[seed[1], seed[0]]:
+            cv2.floodFill(bg, ff, seed, 2)
+    alpha = np.where(bg == 2, 0, 255).astype(np.uint8)
+    alpha = cv2.erode(alpha, np.ones((3, 3), np.uint8))
+    alpha = cv2.GaussianBlur(alpha, (5, 5), 0)
+    ys, xs = np.where(alpha > 0)
+    rgba = np.dstack([im[..., ::-1], alpha])[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    return Image.fromarray(rgba, "RGBA")
+
+
+def warm(im, r=1.06, g=1.0, bl=0.9, lift=1.0):
+    import numpy as np
+    a = np.array(im.convert("RGB")).astype(np.float32)
+    a[..., 0] *= r * lift; a[..., 1] *= g * lift; a[..., 2] *= bl * lift
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+def contact_shadow(im, box, strength=150, blur=18):
+    x0, y0, x1, y1 = box
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse(box, fill=(0, 0, 0, strength))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
+
+
+def desk_layer(im):
+    """Foreground: real wooden table top (Adobe 316352551) with a real closed laptop (Adobe 576372982)."""
+    TOP = 1010
+    t = Image.open(os.path.join(HERE, "photos", "table_316352551.jpg")).convert("RGB")
+    plank = t.crop((260, 1146, 1760, 1572))                      # just the planks, straight front-to-back edge
+    k = max((W + 40) / plank.width, (H - TOP + 6) / plank.height)   # cover to the bottom edge
+    plank = plank.resize((int(plank.width * k), int(plank.height * k)), Image.LANCZOS)
+    plank = warm(plank, 1.10, 1.0, 0.86, 1.04)                     # match the warm sunrise light
+    # soften the far edge so the table sits under the scene, not on top of it
+    m = Image.new("L", plank.size, 255)
+    md = ImageDraw.Draw(m)
+    for i in range(6):
+        md.line((0, i, plank.width, i), fill=int(255 * (i + 1) / 7))
+    im.paste(plank, (-20, TOP), m)
+    # haze from the terraces falling onto the table's far edge
+    hz = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(hz).rectangle((0, TOP, W, TOP + 30), fill=(0, 0, 0, 70))
+    im.alpha_composite(hz.filter(ImageFilter.GaussianBlur(14)))
+    lap = cutout_white(os.path.join(HERE, "photos", "laptop_576372982.jpg"))
+    lw = 560
+    lap = lap.resize((lw, int(lap.height * lw / lap.width)), Image.LANCZOS)
+    lap = Image.merge("RGBA", (*warm(lap, 1.05, 1.0, 0.92).split(), lap.getchannel("A")))
+    lx, ly = 40, TOP + 300 - lap.height
+    contact_shadow(im, (lx + 30, ly + lap.height - 70, lx + lw - 10, ly + lap.height + 6), 170, 16)
+    im.alpha_composite(lap, (lx, ly))
+    return TOP
+
+
 def main():
-    im = vivid(b.cover_fit(os.path.join(HERE, "photos", "jatiluwih_167693979.jpg"), W, H, (0.58, 0.5)))
-    im = b.shade(im, top=0.40, bottom=0.12, strength=0.25).convert("RGBA")
+    im = vivid(b.cover_fit(os.path.join(HERE, "photos", "jatiluwih_167693979.jpg"), W, H, (0.58, 0.38)))
+    im = b.shade(im, top=0.40, bottom=0.0001, strength=0.0).convert("RGBA")
+    top = desk_layer(im)
     b.put_logo(im, width=300, y=24)
     fh = b.font(b.HEAVY, 124)
     y = 168
@@ -91,7 +153,10 @@ def main():
     d.rectangle((62, y, 162, y + 7), fill=b.AMBER)
     shadow_text(im, (60, y + 26), SUB, b.font(b.INTER, 42), blur=8, alpha=200)
     ph = phone()
-    im.alpha_composite(ph, (W - ph.width + 10, H - ph.height + 70))
+    ph = ph.resize((int(ph.width * 0.80), int(ph.height * 0.80)), Image.LANCZOS)
+    px, py = W - ph.width - 30, top + 236 - ph.height + 30
+    contact_shadow(im, (px + 70, top + 196, px + ph.width - 40, top + 240), 160, 14)
+    im.alpha_composite(ph, (px, py))
     im.convert("RGB").save(os.path.join(HERE, "S04_bali.jpg"), quality=92)
 
 

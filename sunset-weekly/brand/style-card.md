@@ -1,0 +1,6 @@
+# Sunset Weekly — style card (from sunsetweekly.com CSS + logo)
+1. Fonts: Lemon Milk (display, headlines, UPPERCASE) + Inter (body/subheads). Max 2 weights.
+2. Colours: primary red #E92400, amber #FFA801, blush #FFEDE9, ink #000/#171717, white.
+3. Logo: brand/logo.png, small, same corner on every piece (inside 1012x1350 safe area).
+4. Photos: real Unsplash/Pexels only, credit kept. No AI, no composites, no stickers/emoji/glow/gradients (only a soft shaded edge for text).
+5. Feed 1080x1350, reels 1080x1920.

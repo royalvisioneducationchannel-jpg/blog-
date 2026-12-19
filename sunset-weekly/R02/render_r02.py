@@ -269,8 +269,8 @@ def text_layer(t):
     if t >= B(42):
         block([("Yas Island,", F(SERIF, 104), WHITE, B(42) + 0.25), ("Abu Dhabi", F(SERIF, 104), WHITE, B(43))],
               0, 860, align="center")
-        if t >= B(50):
-            s, a = pop(B(50))
+        if t >= B(46):
+            s, a = pop(B(46))
             fp = F(HEAVY, 64)
             lines = ["TAG YOUR THEME", "PARK PARTNER."]
             y = 1180
@@ -280,19 +280,32 @@ def text_layer(t):
                 d.rectangle((x - 22, y - 8, x + w + 22, y + 76), fill=RED + (int(255 * a),))
                 d.text((x, y - 4), ln, font=fp, fill=WHITE + (int(255 * a),))
                 y += 92
+        if t >= B(52):  # page CTA
+            s, a = pop(B(52))
+            fp = F(HEAVY, 58)
+            ln = "FOLLOW @SUNSET_WEEKLY"
+            w = d.textlength(ln, font=fp)
+            x, y = (W - w) / 2, 1390
+            d.rounded_rectangle((x - 30, y - 14, x + w + 30, y + 72), 36, fill=AMBER + (int(255 * a),))
+            d.text((x, y - 4), ln, font=fp, fill=(23, 23, 23, int(255 * a)))
     if t >= B(42) or t < B(0):  # logo on hook and end card only
         L.alpha_composite(LOGO, ((W - LOGO.width) // 2, 300 if t < B(0) else 600))
     return L
 
 
-def make_logo(width=300):
+def make_logo(width=360):
+    """Logo straight on the footage (no white card), with a soft dark shadow so it reads."""
+    from PIL import ImageFilter
     lg = Image.open(os.path.join(BRAND, "logo.png")).convert("RGBA")
     lg = lg.crop(lg.getbbox())
     lg = lg.resize((width, int(lg.height * width / lg.width)), Image.LANCZOS)
-    card = Image.new("RGBA", (lg.width + 40, lg.height + 28), (0, 0, 0, 0))
-    ImageDraw.Draw(card).rounded_rectangle((0, 0, card.width - 1, card.height - 1), 14, fill=(255, 255, 255, 255))
-    card.alpha_composite(lg, (20, 14))
-    return card
+    pad = 30
+    out = Image.new("RGBA", (lg.width + 2 * pad, lg.height + 2 * pad), (0, 0, 0, 0))
+    sh = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    sh.paste((0, 0, 0, 170), (pad, pad + 3), lg.getchannel("A"))
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
+    out.alpha_composite(lg, (pad, pad))
+    return out
 
 
 LOGO = make_logo()

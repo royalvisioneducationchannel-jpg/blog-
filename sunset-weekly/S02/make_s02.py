@@ -14,10 +14,10 @@ import numpy as np
 W, H = b.W, b.H
 RED, BLUSH, INK, WHITE = b.RED, b.BLUSH, b.INK, (255, 255, 255)
 HEAD = "Some journeys deserve a window seat"
-SUB = "THE RHINE VALLEY BY RAIL"
+SUB = "The Rhine Valley by rail"
 PHOTO = os.path.join(HERE, "photos", "vineyards_542705415.jpg")
 WORD = "RHINE"
-WIN = (52, 150, W - 52, 1150)          # window opening
+WIN = (52, 140, W - 52, 1108)          # window opening
 R = 96
 
 
@@ -37,6 +37,9 @@ def wall():
     y = np.linspace(0, 1, H)[:, None, None]
     top, bot = np.array([255, 241, 237], np.float32), np.array([250, 226, 219], np.float32)
     a = top + (bot - top) * y
+    # shadowed interior under the window (sheet): the wall falls into a warm shade towards the floor
+    sh = np.clip((y - 0.80) / 0.20, 0, 1) ** 1.2
+    a = a * (1 - 0.16 * sh) + np.array([120, 60, 50], np.float32) * 0.0
     a = np.broadcast_to(a, (H, W, 3)).copy()
     a += np.random.default_rng(3).normal(0, 1.6, (H, W))[..., None]
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
@@ -148,10 +151,11 @@ def main():
     b.put_logo(im, width=300, y=34)
     d = ImageDraw.Draw(im)
     cx = W // 2
-    size = 80   # one line of type along the lower edge (client), nothing else
+    size = 78   # single line of type along the lower edge (client), subheading below it (sheet rule)
     while d.textlength(HEAD, font=b.font(b.SERIF, size)) > W - 100:
         size -= 1
-    d.text((cx, (WIN[3] + H) // 2), HEAD, font=b.font(b.SERIF, size), fill=INK, anchor="mm")
+    d.text((cx, WIN[3] + 66), HEAD, font=b.font(b.SERIF, size), fill=INK, anchor="ma")
+    d.text((cx, WIN[3] + 176), SUB, font=b.font(b.INTER, 34), fill=RED, anchor="ma")
     im.convert("RGB").save(os.path.join(HERE, "S02_rhine.jpg"), quality=92)
 
 

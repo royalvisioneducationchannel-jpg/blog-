@@ -7,3 +7,10 @@ Read this first in every new video session. Newest entry at the bottom.
 - Liked: approved previews ("jo client ne kaha wo kardo") → full render done
 - Rejected: video inside a box on blurred bg + hook/title text on top (client wants full-screen 9:16, captions only)
 - Remember next time: Khadija/Zeek → full-screen 9:16 reframe per shot, NO extra text, only captions + client end text; animated show → no grade, no cut-out; use credits art for end card; Whisper needs openaipublic.azureedge.net (allowed); ffmpeg BGR vs PIL RGB
+
+## 2026-12-19 — Sunset Weekly Jan 2027 (client content plan)
+- Done: C02 Dubai carousel (7 slides + zip), S01 Greece (Oia domes, text on sea), S09 Glasgow (red gig poster), R02 Yas Island reel (30s).
+- Style: client IG grid = full-bleed real photo, heavy Inter Display Black caps + Playfair italic, red pills; logo clear on white card.
+- Liked: text on empty space, gig poster on brand red, simple layouts. Rejected: tickets/handwriting/props (look AI), dark poster panels, tiny logo.
+- Photos: Adobe Stock free only (isGenTech false); paid photos need user purchase on stock.adobe.com. Instagram only via /embed/captioned/ (caption text).
+- Next: C04 → S04 → C07 → S02 → R03 … (work order). S01 suitcase version waits for user-bought AdobeStock_555077873.

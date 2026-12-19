@@ -88,12 +88,14 @@ VIG = (1 - 0.28 * (((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2
 # soft dark lower band so white type reads (neutral, no colour gradient)
 _g = np.clip((yy - 700) / 900, 0, 1) ** 1.3
 SHADE_LOW = (1 - 0.55 * _g)[..., None].astype(np.float32)
+SHADE_LOW_STRONG = (1 - 0.82 * np.clip((yy - 640) / 700, 0, 1) ** 1.1)[..., None].astype(np.float32)
 _t = np.clip((420 - yy) / 420, 0, 1) ** 1.5
 SHADE_TOP = (1 - 0.35 * _t)[..., None].astype(np.float32)
 
 
-def shade(fr):
-    return (fr.astype(np.float32) * SHADE_LOW * SHADE_TOP).astype(np.uint8)
+def shade(fr, strong=False):
+    """Bright film-set still (white clapperboard) needs a deeper scrim under the type."""
+    return (fr.astype(np.float32) * (SHADE_LOW_STRONG if strong else SHADE_LOW) * SHADE_TOP).astype(np.uint8)
 
 
 # ---------------------------------------------------------------- shots
@@ -270,7 +272,7 @@ def main():
     out = os.path.join(OUT, "R02_yas_island_preview5s.mp4" if preview else "R02_yas_island.mp4")
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
                             "-r", str(FPS), "-i", "-", "-i", wav,
-                            "-af", "highpass=f=30,loudnorm=I=-14:TP=-1.5:LRA=11",
+                            "-af", "highpass=f=30",
                             "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
                             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-shortest", out],
                            stdin=subprocess.PIPE)
@@ -281,7 +283,7 @@ def main():
             if t0 <= t < t1:
                 fr = fn(t - t0)
                 break
-        fr = shade(grade(fr))
+        fr = shade(grade(fr), strong=8.0 <= t < 13.0)
         ov = text_layer(t)
         o = np.array(ov).astype(np.float32)
         alpha = o[..., 3:4] / 255
@@ -289,7 +291,17 @@ def main():
         fr = (fr * (1 - alpha) + rgb * alpha).astype(np.uint8)
         enc.stdin.write(fr.tobytes())
     enc.stdin.close(); enc.wait()
-    print("wrote", out)
+    # loudness: compress the sparse SFX track, then one measured gain step to -14 LUFS, TP <= -1 dB
+    chain = "highpass=f=30,acompressor=threshold=-24dB:ratio=6:attack=3:release=150:makeup=1"
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", chain + ",ebur128", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    i_lufs = float([l for l in r.splitlines() if l.strip().startswith("I:")][-1].split()[1])
+    tmp = out.replace(".mp4", "_tmp.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                    "-af", f"{chain},volume={-14 - i_lufs + 0.3:.2f}dB,alimiter=limit=0.70:attack=2:release=60:level=false",
+                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, out)
+    print("wrote", out, "measured", i_lufs)
 
 
 if __name__ == "__main__":

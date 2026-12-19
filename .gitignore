@@ -1,0 +1,5 @@
+video-work/*/src/
+video-work/*/out/*.wav
+video-work/*/frames/
+video-work/*/qa/*.png
+__pycache__/

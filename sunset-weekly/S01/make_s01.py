@@ -16,5 +16,5 @@ b.tag(d, 80, y - 80, "DESTINATIONS")
 for l in lines:
     d.text((80, y), l, font=ft, fill=(255, 255, 255)); y += 90
 d.rectangle((80, y + 14, 200, y + 22), fill=b.AMBER)
-d.text((80, y + 52), "Santorini, Greece", font=fs, fill=(255, 255, 255))
+d.text((80, y + 52), "Santorini, summer 2027", font=fs, fill=(255, 255, 255))
 im.convert("RGB").save(os.path.join(HERE, "S01_greece.jpg"), quality=92)

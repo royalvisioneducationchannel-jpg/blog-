@@ -9,16 +9,18 @@ W, H = 1080, 1350
 RED, AMBER, BLUSH, INK, MUTED = (233, 36, 0), (255, 168, 1), (255, 237, 233), (23, 23, 23), (107, 107, 107)
 LEMON = os.path.join(BRAND, "LEMONMILK-Regular.ttf")
 INTER = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
-TOTAL = 8
+TOTAL = 7
 
+# Slide copy exactly as the client sheet (Carousels tab, C02)
 STEPS = [
-    ("01_passport_552554566.jpg", "PASSPORT READY", "Check the expiry date and the current UAE entry rules for your passport."),
-    ("02_checkin_348884536.jpg", "CHECKED IN ONLINE", "Boarding pass saved in your wallet, plus a screenshot just in case."),
-    ("03_esim_365836255.jpg", "DATA SORTED", "Install your eSIM before take-off, so you land already online."),
-    ("04_bag_314986849.jpg", "BAGS WEIGHED", "Weigh your cases at home against your airline's allowance."),
-    ("05_taxi_456864344.jpg", "TRANSFER PLANNED", "Know how you're getting from the airport to your hotel."),
-    ("06_hotel_208868211.jpg", "HOTEL CONFIRMED", "Booking and hotel address saved offline on your phone."),
+    ("01_passport_552554566.jpg", "Check entry rules for your passport and dates."),
+    ("layer_426421111.jpg", "Pack a light layer for air-conditioned spaces."),
+    ("shoes_223401107.jpg", "Bring shoes you can walk in all day."),
+    ("03_esim_365836255.jpg", "Check your phone supports your chosen eSIM."),
+    ("05_taxi_456864344.jpg", "Compare airport transfers for your arrival time."),
+    ("06_hotel_208868211.jpg", "Save your hotel name and address offline."),
 ]
+FINAL_PROMPT = "Send this to your travel group."
 
 
 def font(path, size):
@@ -93,7 +95,7 @@ def photo_slide(n, photo, title, sub, focus=(0.5, 0.5), title_size=92, label="TR
     page_no(d, n, (255, 255, 255))
     ft, fs = font(LEMON, title_size), font(INTER, 40)
     tl = wrap(d, title, ft, W - 160)
-    sl = wrap(d, sub, fs, W - 160)
+    sl = wrap(d, sub, fs, W - 160) if sub else []
     y = H - 110 - len(sl) * 54 - 30 - len(tl) * int(title_size * 1.12)
     tag(d, 80, y - 80, label)
     for line in tl:
@@ -105,7 +107,7 @@ def photo_slide(n, photo, title, sub, focus=(0.5, 0.5), title_size=92, label="TR
     return im.convert("RGB")
 
 
-def tick_slide(n, idx, photo, title, sub):
+def tick_slide(n, idx, photo, text, final=None):
     im = Image.new("RGB", (W, H), (255, 255, 255))
     d = ImageDraw.Draw(im)
     lg = logo(230)
@@ -113,26 +115,25 @@ def tick_slide(n, idx, photo, title, sub):
     page_no(d, n, MUTED)
     d.line((80, 165, W - 80, 165), fill=INK, width=2)
     # detail photo, square like the site cards
-    px, py, pw, ph = 80, 190, W - 160, 700
-    ph_img = cover_fit(os.path.join(HERE, "photos", photo), pw, ph)
-    m = Image.new("L", (pw, ph), 0)
-    ImageDraw.Draw(m).rectangle((0, 0, pw - 1, ph - 1), fill=255)
-    im.paste(ph_img, (px, py), m)
+    px, py, pw, ph = 80, 190, W - 160, 640
+    im.paste(cover_fit(os.path.join(HERE, "photos", photo), pw, ph), (px, py))
     d.rectangle((px, py, px + pw - 1, py + ph - 1), outline=INK, width=2)
     tag(d, px, py, "TRAVEL TIPS")
-    # tick box + step label
-    y = py + ph + 64
+    # tick box + step label + client copy
+    y = py + ph + 56
     bx = 80
     d.rectangle((bx, y, bx + 92, y + 92), fill=RED)
     d.line([(bx + 22, y + 48), (bx + 40, y + 66), (bx + 72, y + 28)], fill=(255, 255, 255), width=11, joint="curve")
-    fl = font(INTER, 30)
-    d.text((bx + 122, y + 4), f"STEP {idx} OF 6", font=fl, fill=RED)
-    ft = font(LEMON, 58)
-    d.text((bx + 122, y + 42), title, font=ft, fill=INK)
-    fs = font(INTER, 38)
-    yy = y + 140
-    for line in wrap(d, sub, fs, W - 160):
-        d.text((80, yy), line, font=fs, fill=INK); yy += 52
+    d.text((bx + 122, y + 2), f"STEP {idx} OF 6", font=font(INTER, 30), fill=RED)
+    ft = font(LEMON, 50)
+    yy = y + 44
+    for line in wrap(d, text.upper(), ft, W - 80 - (bx + 122)):
+        d.text((bx + 122, yy), line, font=ft, fill=INK); yy += 60
+    if final:
+        fy = H - 110 - 92
+        d.rectangle((80, fy, W - 80, fy + 70), fill=BLUSH)
+        d.rectangle((80, fy, 88, fy + 70), fill=RED)
+        d.text((112, fy + 14), final, font=font(INTER, 36), fill=INK)
     d.line((80, H - 110, W - 80, H - 110), fill=INK, width=2)
     d.text((80, H - 88), "BY SUNSET WEEKLY", font=font(INTER, 26), fill=MUTED)
     return im
@@ -142,11 +143,9 @@ def main():
     out = os.path.join(HERE, "slides")
     os.makedirs(out, exist_ok=True)
     slides = [photo_slide(1, "00_cover_333020793.jpg", "DUBAI DEPARTURE CHECKLIST",
-                          "6 things to tick off before you fly.", focus=(0.5, 0.35), title_size=96)]
-    for i, (p, t, s) in enumerate(STEPS, 1):
-        slides.append(tick_slide(i + 1, i, p, t, s))
-    slides.append(photo_slide(8, "07_final_438456956.jpg", "SAVE THIS FOR YOUR TRIP",
-                              "Send it to the friend you're flying with.", title_size=88))
+                          "", focus=(0.5, 0.35), title_size=96)]
+    for i, (p, t) in enumerate(STEPS, 1):
+        slides.append(tick_slide(i + 1, i, p, t, FINAL_PROMPT if i == len(STEPS) else None))
     for i, s in enumerate(slides, 1):
         s.save(os.path.join(out, f"C02_{i:02d}.jpg"), quality=92)
     # preview strip

@@ -11,4 +11,4 @@
 - Headline: Inter Display Black caps, centred + one Playfair Display italic line (white or amber).
 - Red rounded pill tags (IBM Plex Mono). Bottom strip: outlined mono pill "SAVE BEFORE YOU FLY" left, "SWIPE →" right, thin progress line + red dot (carousels only).
 - Carousel inner slides: circle detail photo with red tick, red "STEP 0n" pill, big centred caps copy.
-- S01 mix (user asked "apna idea + reference"): window-view photo + heavy caps in sky + white pen line with amber underline + red heart + tilted paper "YOU'RE INVITED" ticket as focal point.
+- S01 final (user: ticket looked AI): keep it simple per client sheet rule: full-bleed photo, white headline on shaded edge, subheading below, small logo (white box). No tickets, no handwriting, no props.

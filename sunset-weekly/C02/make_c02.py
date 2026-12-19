@@ -48,7 +48,10 @@ def put_logo(im, width=420, y=30):
 
 
 def cover_fit(path, w, h, focus=(0.5, 0.5)):
-    im = Image.open(path).convert("RGB")
+    return cover_fit_img(Image.open(path).convert("RGB"), w, h, focus)
+
+
+def cover_fit_img(im, w, h, focus=(0.5, 0.5)):
     return ImageOps.fit(im, (w, h), Image.LANCZOS, centering=focus)
 
 

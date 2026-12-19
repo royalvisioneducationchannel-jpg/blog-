@@ -1,9 +1,10 @@
 """S09 · Glasgow static post, 1080x1350 — gig poster (client sheet).
 Sheet: turn the winter night-out angle into a gig poster; one wide stage shot over two smaller street
 crops (sandstone façade + late-night street); no dates, no artist names.
-Look: screen-printed gig poster on brand red, stacked heavy type, clear logo on a white card.
+Look: screen-printed gig poster on brand red, stacked heavy type, reversed (white) logo, no card.
 Real Adobe Stock photos only (credits.md)."""
-import os, sys
+import os
+import numpy as np, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "C02"))
 import make_c02 as b
@@ -38,12 +39,16 @@ def put(d, y, text, f, fill):
 im = Image.new("RGB", (b.W, b.H), b.RED)
 d = ImageDraw.Draw(im)
 
-# header: logo on a white card (clear), poster info right
+# header: reversed logo, poster info right
 lg = Image.open(os.path.join(b.BRAND, "logo.png")).convert("RGBA")
 lg = lg.crop(lg.getbbox())
-lg = lg.resize((300, int(lg.height * 300 / lg.width)), Image.LANCZOS)
-d.rectangle((M, M, M + lg.width + 36, M + lg.height + 26), fill=WHITE)
-im.paste(lg, (M + 18, M + 13), lg)
+lg = lg.resize((330, int(lg.height * 330 / lg.width)), Image.LANCZOS)
+# no white card (client): reversed logo, red lettering knocked out to white on the brand red
+px = np.array(lg)
+red = (px[..., 0] > 140) & (px[..., 1] < 110) & (px[..., 2] < 110)
+px[red, :3] = 255
+lg = Image.fromarray(px)
+im.paste(lg, (M + 4, M + 13), lg)
 hb = M + lg.height + 26
 fm = b.font(b.MONO, 26)
 for i, t in enumerate(["LIVE MUSIC", "SCOTLAND, UK"]):

@@ -11,5 +11,6 @@
 - Headline: Inter Display Black caps, centred + one Playfair Display italic line (white or amber).
 - Red rounded pill tags (IBM Plex Mono). Bottom strip: outlined mono pill "SAVE BEFORE YOU FLY" left, "SWIPE →" right, thin progress line + red dot (carousels only).
 - Carousel inner slides: circle detail photo with red tick, red "STEP 0n" pill, big centred caps copy.
-- S01 final: client wants text ON the empty space of the photo (negative space), never over the subject. Pick photos with a big clear area (sky/water/wall) and centre the type there. Simple: photo, white headline, subheading, small logo (white box).
+- S01 final (user picked): window view + caps + pen "starts in Greece" + invite ticket; logo with NO white card (shadow only).
 - S09 final: gig poster per sheet: brand red background, logo on white card top-left, mono poster info top-right, wide stage shot, stacked Inter Display Black GLASGOW (white) + AFTER THE ENCORE (black) full width, subheading, two street crops.
+- Logo: client wants NO white card behind the logo. On brand red use the reversed logo (red lettering -> white).

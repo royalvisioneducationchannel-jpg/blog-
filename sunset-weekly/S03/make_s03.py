@@ -2,7 +2,8 @@
 Client sheet: magazine-cover treatment (client reference: Time Out 'Best museums' — photo top, stacked
 red title boxes, black sub box, clean white lower panel); duplicate one skyline photo in a book
 mock-up; small NYC label above the title; keep the book spine visible.
-Real photo only (Adobe Stock free, isGenTech=false); the photo book is drawn. Logo without a white card."""
+Real photos only (Adobe Stock free, isGenTech=false): hands holding a blank open book on a wooden table,
+with the skyline photo printed across the spread (shading kept). Logo without a white card."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "C02"))
@@ -41,68 +42,96 @@ def box(im, cx, y, text, f, fill, color=WHITE, padx=26, pady=14):
     return y + bh
 
 
-def photo_book(src):
-    """Open photo book seen from above, a touch tilted: red hardcover, page block edges, the same skyline
-    printed across the spread with gutter shading; the rounded spine shows at the bottom of the gutter."""
-    pw, ph = 900, 330                                      # printed spread
-    spread = grade(b.cover_fit_img(src, pw, ph, (0.5, 0.42))).convert("RGBA")
-    a = np.asarray(spread).astype(np.float32)
-    x = np.linspace(-1, 1, pw)[None, :, None]
-    gut = 1 - 0.42 * np.exp(-(x / 0.05) ** 2) - 0.10 * np.exp(-(x / 0.22) ** 2)   # gutter fold shadow
-    curl = 1 + 0.05 * (np.abs(x) - 0.5)                                            # pages lift to the edges
-    a[..., :3] = np.clip(a[..., :3] * gut * curl, 0, 255)
-    spread = Image.fromarray(a.astype(np.uint8))
-    m = 34                                                    # white page margin (printed photo book)
-    bw, bh = pw + 2 * m, ph + 2 * m
-    cov = 18                                                  # hardcover overhang
-    book = Image.new("RGBA", (bw + 2 * cov, bh + 2 * cov + 26), (0, 0, 0, 0))
-    d = ImageDraw.Draw(book)
-    d.rounded_rectangle((0, 8, book.width - 1, bh + 2 * cov + 6), 14, fill=(176, 28, 6))     # cover (brand red, darker)
-    cx = book.width // 2
-    d.rounded_rectangle((cx - 26, bh + 2 * cov - 10, cx + 26, bh + 2 * cov + 24), 16, fill=(150, 22, 4))  # spine
-    d.line((cx, bh + 2 * cov - 6, cx, bh + 2 * cov + 20), fill=(110, 14, 2), width=3)
-    for k in range(6):                                        # page block edges under the top sheet
-        d.rounded_rectangle((cov - 2 + k, cov + 6 + k, cov + bw + 2 - k, cov + bh + 8 - k), 6,
-                            fill=(236 - 6 * k, 232 - 6 * k, 226 - 6 * k))
-    pages = Image.new("RGBA", (bw, bh), (251, 250, 247, 255))
-    pa = np.asarray(pages).astype(np.float32)
-    xx = np.linspace(-1, 1, bw)[None, :, None]
-    pa[..., :3] *= 1 - 0.20 * np.exp(-(xx / 0.04) ** 2)        # gutter on the white margin too
-    pages = Image.fromarray(pa.astype(np.uint8))
-    pages.alpha_composite(spread, (m, m))
-    book.alpha_composite(pages, (cov, cov))
-    return book
+BOOK = os.path.join(HERE, "photos", "book_232470545.jpg")
+# page quads in book-photo pixels: TL, TR, BR, BL
+LEFT_Q = [(530, 92), (1222, 172), (1090, 1352), (380, 1272)]
+RIGHT_Q = [(1214, 172), (1990, 250), (1910, 1420), (1082, 1344)]
+SCALE = 0.56
+
+
+def homog(src, dst):
+    A = []
+    for (x, y), (u, v) in zip(src, dst):
+        A += [[x, y, 1, 0, 0, 0, -u * x, -u * y, -u], [0, 0, 0, x, y, 1, -v * x, -v * y, -v]]
+    _, _, vt = np.linalg.svd(np.array(A, float))
+    return vt[-1].reshape(3, 3) / vt[-1][-1]
+
+
+def warp(src_im, quad, size):
+    """Map src_im onto quad (TL,TR,BR,BL) in an image of `size`."""
+    w, h = src_im.size
+    Hm = homog(quad, [(0, 0), (w, 0), (w, h), (0, h)])        # dst->src for PIL
+    return src_im.transform(size, Image.PERSPECTIVE, tuple(Hm.flatten()[:8]), Image.BICUBIC)
+
+
+def printed_book():
+    bk = Image.open(BOOK).convert("RGB")
+    a = np.asarray(bk).astype(np.float32)
+    mx, mn = a.max(2), a.min(2)
+    paper = (mn > 120) & (mx - mn < 34)
+    poly = Image.new("L", bk.size, 0)
+    ImageDraw.Draw(poly).polygon(LEFT_Q, fill=255)
+    ImageDraw.Draw(poly).polygon(RIGHT_Q, fill=255)
+    m = Image.fromarray((paper * 255).astype(np.uint8))
+    m = m.filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.MinFilter(5))
+    m = Image.fromarray(np.minimum(np.asarray(m), np.asarray(poly))).filter(ImageFilter.GaussianBlur(1.6))
+    sky = grade(Image.open(PHOTO).convert("RGB"))
+    sw, sh = sky.size
+    spread = b.cover_fit_img(sky, 1600, 1080, (0.5, 0.45))
+    lp, rp = spread.crop((0, 0, 800, 1080)), spread.crop((800, 0, 1600, 1080))
+    pr = Image.new("RGB", bk.size)
+    pr.paste(warp(lp, LEFT_Q, bk.size), (0, 0), warp(Image.new("L", lp.size, 255), LEFT_Q, bk.size))
+    pr.paste(warp(rp, RIGHT_Q, bk.size), (0, 0), warp(Image.new("L", rp.size, 255), RIGHT_Q, bk.size))
+    lum = a.mean(2, keepdims=True) / 238.0                    # keep paper shading: gutter, curl
+    p = np.asarray(pr).astype(np.float32) * np.clip(lum, 0, 1.06)
+    p = Image.fromarray(np.clip(p, 0, 255).astype(np.uint8))
+    return Image.composite(p, bk, m)
+
+
+def wood_band(bk, hgt):
+    """Extend the same table upward: mirrored tiles of clean wood from the photo's right edge."""
+    patch = bk.crop((1995, 0, 2413, hgt))
+    tile = Image.new("RGB", (patch.width * 2, hgt))
+    tile.paste(patch, (0, 0)); tile.paste(patch.transpose(Image.FLIP_LEFT_RIGHT), (patch.width, 0))
+    band = Image.new("RGB", (bk.width, hgt))
+    for x in range(0, bk.width, tile.width):
+        band.paste(tile, (x, 0))
+    return band
 
 
 def main():
-    src = Image.open(PHOTO).convert("RGB")
-    im = Image.new("RGBA", (W, H), (255, 255, 255, 255))
-    top = grade(b.cover_fit_img(src, W, BAND, (0.5, 0.36))).convert("RGBA")
-    im.alpha_composite(top)
-    # lower panel: clean warm white, like the reference's list panel
-    ImageDraw.Draw(im).rectangle((0, BAND, W, H), fill=(250, 247, 243))
-    # title stack (reference: stacked red boxes, black box for the second line)
-    cx = W // 2
-    y = 70
-    y = box(im, cx, y, "NYC", b.font(b.HEAVY, 34), INK, padx=18, pady=10) + 18     # small label above the title
-    ft = b.font(b.HEAVY, 92)
-    for ln in TITLE:
-        y = box(im, cx, y, ln, ft, RED) + 6
-    box(im, cx, y + 10, SUB, b.font(b.HEAVY, 52), INK, padx=24, pady=12)
-    # the same skyline in a photo book, resting on the panel
-    bk = photo_book(src).rotate(2.2, resample=Image.BICUBIC, expand=True)
-    bx, by = (W - bk.width) // 2, BAND + 20
-    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    sh.paste((0, 0, 0, 120), (bx + 8, by + 22), bk.getchannel("A"))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)))
-    im.alpha_composite(bk, (bx, by))
-    # logo bottom, no white card
+    bk = printed_book()
+    TOPPAD = int(H / SCALE) - bk.height + 120                  # extra table rows above the book photo
+    full = Image.new("RGB", (bk.width, bk.height + TOPPAD))
+    full.paste(wood_band(bk, TOPPAD + 120), (0, 0))
+    fade = Image.new("L", (bk.width, bk.height), 255)
+    g = np.clip(np.arange(bk.height) / 90.0, 0, 1)[:, None] * np.ones((1, bk.width))
+    full.paste(bk, (0, TOPPAD), Image.fromarray((g * 255).astype(np.uint8)))
+    full = full.resize((int(full.width * SCALE), int(full.height * SCALE)), Image.LANCZOS)
+    cx = int(((380 + 1990) / 2) * SCALE)
+    y0 = full.height - H - int(40 * SCALE)
+    im = full.crop((cx - W // 2, y0, cx + W // 2, y0 + H)).convert("RGBA")
+    # warm, bright finish
+    im = Image.fromarray(np.asarray(grade(im))).convert("RGBA")
+
+    # logo, no card: all-white on the wood, soft shadow
     lg = Image.open(os.path.join(b.BRAND, "logo.png")).convert("RGBA")
     lg = lg.crop(lg.getbbox())
-    lw = 250
-    lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
-    im.alpha_composite(lg, ((W - lw) // 2, H - lg.height - 34))
-    im.convert("RGB").save(os.path.join(HERE, "S03_nyc_cover.jpg"), quality=92)
+    lg = lg.resize((270, int(lg.height * 270 / lg.width)), Image.LANCZOS)
+    wl = Image.new("RGBA", lg.size, (255, 255, 255, 255)); wl.putalpha(lg.getchannel("A"))
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    blk = Image.new("RGBA", lg.size, (0, 0, 0, 160)); blk.putalpha(lg.getchannel("A").point(lambda v: v * 0.6))
+    sh.alpha_composite(blk, ((W - lg.width) // 2 + 2, 42)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    im.alpha_composite(wl, ((W - lg.width) // 2, 38))
+
+    y = 38 + lg.height + 34
+    box(im, W // 2, y, "NYC", b.font(b.HEAVY, 36), INK, padx=18, pady=11)
+    y += 82
+    for ln in TITLE:
+        box(im, W // 2, y, ln, b.font(b.HEAVY, 80), RED)
+        y += 98
+    box(im, W // 2, y + 8, SUB, b.font(b.HEAVY, 44), INK, padx=22, pady=12)
+    im.convert("RGB").save(os.path.join(HERE, "S03_nyc_cover.jpg"), quality=93)
 
 
 if __name__ == "__main__":

@@ -5,3 +5,9 @@
 4. Photos: real Unsplash/Pexels only, credit kept. No AI, no composites, no stickers/emoji/glow/gradients (only a soft shaded edge for text).
 5. Feed 1080x1350, reels 1080x1920.
 6. Site look (sunsetweekly.com): white editorial cards, thin black rules/borders, square corners, small red category tag (white uppercase Inter), "BY SUNSET WEEKLY" byline.
+
+## v3 — client Instagram grid (approved direction)
+- Logo centred top, no chip. Full-bleed real photo, dark shade under text, NO empty space: copy stacked from the bottom strip up.
+- Headline: Inter Display Black caps, centred + one Playfair Display italic line (white or amber).
+- Red rounded pill tags (IBM Plex Mono). Bottom strip: outlined mono pill "SAVE BEFORE YOU FLY" left, "SWIPE →" right, thin progress line + red dot (carousels only).
+- Carousel inner slides: circle detail photo with red tick, red "STEP 0n" pill, big centred caps copy.

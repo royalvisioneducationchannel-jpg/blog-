@@ -1,4 +1,4 @@
-"""C02 · Dubai departure checklist — 8-slide carousel, 1080x1350 (Sunset Weekly brand)."""
+"""C02 · Dubai departure checklist — 7-slide carousel, 1080x1350 (Sunset Weekly brand)."""
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 import numpy as np
@@ -9,6 +9,9 @@ W, H = 1080, 1350
 RED, AMBER, BLUSH, INK, MUTED = (233, 36, 0), (255, 168, 1), (255, 237, 233), (23, 23, 23), (107, 107, 107)
 LEMON = os.path.join(BRAND, "LEMONMILK-Regular.ttf")
 INTER = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+HEAVY = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
+SERIF = os.path.join(BRAND, "playfair-display-latin-600-italic.woff")
+MONO = os.path.join(BRAND, "ibm-plex-mono-latin-500-normal.woff")
 TOTAL = 7
 
 # Slide copy exactly as the client sheet (Carousels tab, C02)
@@ -28,23 +31,20 @@ def font(path, size):
 
 
 def logo(width):
-    """Brand logo with its white background keyed out."""
+    """Brand logo as supplied (transparent PNG), with a soft shadow so it holds on any photo."""
     im = Image.open(os.path.join(BRAND, "logo.png")).convert("RGBA")
-    a = np.array(im).astype(np.int16)
-    white = (a[..., 0] > 235) & (a[..., 1] > 235) & (a[..., 2] > 235)
-    a[..., 3] = np.where(white, 0, a[..., 3])
-    im = Image.fromarray(a.astype(np.uint8))
     im = im.crop(im.getbbox())
-    return im.resize((width, int(im.height * width / im.width)), Image.LANCZOS)
+    im = im.resize((width, int(im.height * width / im.width)), Image.LANCZOS)
+    sh = Image.new("RGBA", (im.width + 40, im.height + 40), (0, 0, 0, 0))
+    blk = Image.new("RGBA", im.size, (0, 0, 0, 150)); blk.putalpha(im.getchannel("A").point(lambda v: v * 0.55))
+    sh.alpha_composite(blk, (20, 24)); sh = sh.filter(ImageFilter.GaussianBlur(10))
+    sh.alpha_composite(im, (20, 20))
+    return sh
 
 
-def logo_chip(width):
-    """Logo on a small white rounded card, for use over photos."""
-    lg = logo(width - 36)
-    chip = Image.new("RGBA", (width, lg.height + 28), (0, 0, 0, 0))
-    ImageDraw.Draw(chip).rounded_rectangle((0, 0, chip.width - 1, chip.height - 1), 14, fill=(255, 255, 255, 240))
-    chip.alpha_composite(lg, (18, 14))
-    return chip
+def put_logo(im, width=420, y=30):
+    lg = logo(width)
+    im.alpha_composite(lg, ((W - lg.width) // 2, y))
 
 
 def cover_fit(path, w, h, focus=(0.5, 0.5)):
@@ -56,9 +56,9 @@ def shade(im, top=0.0, bottom=0.55, strength=0.78):
     """Soft dark edge at the bottom (and optional top) so white text reads; no colour gradient."""
     w, h = im.size
     y = np.linspace(0, 1, h)[:, None]
-    a = np.clip((y - (1 - bottom)) / bottom, 0, 1) ** 1.6 * strength
+    a = np.clip((y - (1 - bottom)) / bottom, 0, 1) ** 1.4 * strength
     if top:
-        a = np.maximum(a, np.clip((top - y) / top, 0, 1) ** 1.6 * 0.45)
+        a = np.maximum(a, np.clip((top - y) / top, 0, 1) ** 1.6 * 0.5)
     arr = np.array(im).astype(np.float32) * (1 - a[..., None])
     return Image.fromarray(arr.astype(np.uint8))
 
@@ -74,92 +74,111 @@ def wrap(draw, text, f, max_w):
     return lines + [cur]
 
 
-def tag(d, x, y, text):
-    f = font(INTER, 28)
-    w = d.textlength(text, font=f)
-    d.rectangle((x, y, x + w + 36, y + 50), fill=RED)
-    d.text((x + 18, y + 9), text, font=f, fill=(255, 255, 255))
+def centered(d, y, text, f, fill=(255, 255, 255)):
+    x0, y0, x1, y1 = d.textbbox((0, 0), text, font=f)
+    d.text(((W - (x1 - x0)) / 2 - x0, y - y0), text, font=f, fill=fill)
+    return y + (y1 - y0)
 
 
-def page_no(d, n, color):
-    f = font(INTER, 30)
-    t = f"{n}/{TOTAL}"
-    d.text((W - 80 - d.textlength(t, font=f), 78), t, font=f, fill=color)
+def pill(d, cx, y, text, f=None, fill=RED, color=(255, 255, 255), dot=False):
+    """Red pill tag, centred on cx (Instagram grid style)."""
+    f = f or font(MONO, 30)
+    tw = d.textlength(text, font=f)
+    extra = 30 if dot else 0
+    w, h = tw + 56 + extra, 56
+    x = cx - w / 2
+    d.rounded_rectangle((x, y, x + w, y + h), h // 2, fill=fill)
+    if dot:
+        d.rectangle((x + 26, y + 23, x + 36, y + 33), fill=color)
+    bx = d.textbbox((0, 0), text, font=f)
+    d.text((x + 28 + extra - bx[0], y + (h - (bx[3] - bx[1])) / 2 - bx[1]), text, font=f, fill=color)
+    return y + h
 
 
-def photo_slide(n, photo, title, sub, focus=(0.5, 0.5), title_size=92, label="TRAVEL TIPS"):
-    im = shade(cover_fit(os.path.join(HERE, "photos", photo), W, H, focus), top=0.22)
+def bottom_strip(d, n, label="SAVE BEFORE YOU FLY", swipe=True):
+    """Bottom bar from the client's grid: mono pill left, SWIPE + progress line right."""
+    y = H - 92
+    f = font(MONO, 26)
+    tw = d.textlength(label, font=f)
+    d.rounded_rectangle((60, y - 6, 60 + tw + 82, y + 46), 26, outline=(255, 255, 255), width=2)
+    d.rectangle((84, y + 15, 94, y + 25), fill=RED)
+    d.text((110, y + 6), label, font=f, fill=(255, 255, 255))
+    if swipe:
+        if n < TOTAL:
+            ax = W - 60
+            d.line((ax - 44, y + 21, ax, y + 21), fill=(255, 255, 255), width=3)
+            d.line((ax - 14, y + 9, ax, y + 21, ax - 14, y + 33), fill=(255, 255, 255), width=3)
+            d.text((ax - 58 - d.textlength("SWIPE", font=f), y + 6), "SWIPE", font=f, fill=(255, 255, 255))
+        else:
+            t = f"{n:02d} / {TOTAL:02d}"
+            d.text((W - 60 - d.textlength(t, font=f), y + 6), t, font=f, fill=(255, 255, 255))
+    if not swipe:
+        return
+    # progress line with red dot
+    x0, x1, ly = 60, W - 60, H - 26
+    d.line((x0, ly, x1, ly), fill=(255, 255, 255, 120), width=2)
+    px = x0 + (x1 - x0) * n / TOTAL
+    d.line((x0, ly, px, ly), fill=RED, width=4)
+    d.ellipse((px - 9, ly - 9, px + 9, ly + 9), fill=RED)
+
+
+def cover_slide(photo, tag_text, big, italic, focus=(0.5, 0.5)):
+    im = shade(cover_fit(os.path.join(HERE, "photos", photo), W, H, focus), top=0.25, bottom=0.62, strength=0.9)
     im = im.convert("RGBA")
-    im.alpha_composite(logo_chip(250), (80, 60))
+    put_logo(im)
     d = ImageDraw.Draw(im)
-    page_no(d, n, (255, 255, 255))
-    ft, fs = font(LEMON, title_size), font(INTER, 40)
-    tl = wrap(d, title, ft, W - 160)
-    sl = wrap(d, sub, fs, W - 160) if sub else []
-    y = H - 110 - len(sl) * 54 - 30 - len(tl) * int(title_size * 1.12)
-    tag(d, 80, y - 80, label)
-    for line in tl:
-        d.text((80, y), line, font=ft, fill=(255, 255, 255)); y += int(title_size * 1.12)
-    d.rectangle((80, y + 14, 200, y + 22), fill=AMBER)
-    y += 52
-    for line in sl:
-        d.text((80, y), line, font=fs, fill=(255, 255, 255)); y += 54
+    fi = font(SERIF, 170)
+    fb = font(HEAVY, 132)
+    lines = wrap(d, big, fb, W - 120)
+    y = H - 150 - len(lines) * 128 - 168 - 90
+    y = pill(d, W / 2, y, tag_text, dot=True) + 30
+    y = centered(d, y, italic, fi) + 30
+    for l in lines:
+        centered(d, y, l, fb); y += 136
+    bottom_strip(d, 1)
     return im.convert("RGB")
 
 
-def circle_photo(path, d, ring=14):
-    """Detail photo in a circle with a red ring and a red tick badge (reference: ⃠ circle → tick)."""
+def circle_photo(path, d, ring=12):
+    """Detail photo in a circle with a red ring and a red tick badge (reference: circle-with-icon)."""
     ph = cover_fit(path, d, d)
     out = Image.new("RGBA", (d + 60, d + 60), (0, 0, 0, 0))
     m = Image.new("L", (d, d), 0)
     ImageDraw.Draw(m).ellipse((0, 0, d - 1, d - 1), fill=255)
-    out.paste(ph, (0, 0), m)
+    out.paste(ph, (30, 30), m)
     dr = ImageDraw.Draw(out)
-    dr.ellipse((0, 0, d - 1, d - 1), outline=RED, width=ring)
-    r, cx, cy = 62, d - 40, d - 40
+    dr.ellipse((30, 30, 30 + d - 1, 30 + d - 1), outline=(255, 255, 255), width=ring)
+    r, cx, cy = 56, d - 10, d - 10
     dr.ellipse((cx - r, cy - r, cx + r, cy + r), fill=RED, outline=(255, 255, 255), width=6)
-    dr.line([(cx - 30, cy + 2), (cx - 8, cy + 24), (cx + 32, cy - 22)], fill=(255, 255, 255), width=14, joint="curve")
+    dr.line([(cx - 27, cy + 2), (cx - 7, cy + 22), (cx + 29, cy - 20)], fill=(255, 255, 255), width=13, joint="curve")
     return out
 
 
 def tick_slide(n, idx, photo, bg, text, final=None):
-    im = shade(cover_fit(os.path.join(HERE, "photos", bg), W, H), top=0.2, bottom=0.55, strength=0.85).convert("RGBA")
-    im.alpha_composite(circle_photo(os.path.join(HERE, "photos", photo), 400), (70, 70))
-    chip = logo_chip(230)
-    im.alpha_composite(chip, (W - 80 - chip.width, 70))
+    im = shade(cover_fit(os.path.join(HERE, "photos", bg), W, H), top=0.25, bottom=0.7, strength=0.92).convert("RGBA")
+    put_logo(im)
     d = ImageDraw.Draw(im)
-    f = font(INTER, 30)
-    t = f"{n}/{TOTAL}"
-    d.text((W - 80 - d.textlength(t, font=f), 90 + chip.height), t, font=f, fill=(255, 255, 255))
-    # STEP label in amber, client copy in white, one flowing uppercase block
-    ft = font(LEMON, 64)
-    words = [(w, AMBER) for w in f"STEP {idx}:".split()] + [(w, (255, 255, 255)) for w in text.upper().split()]
-    lines, cur, cw = [], [], 0
-    sp = d.textlength(" ", font=ft)
-    for w, c in words:
-        ww = d.textlength(w, font=ft)
-        if cur and cw + sp + ww > W - 160:
-            lines.append(cur); cur, cw = [], 0
-        cur.append((w, c)); cw += (sp if cw else 0) + ww
-    lines.append(cur)
-    lh = 78
-    y = H - 110 - len(lines) * lh - (96 if final else 0)
-    for line in lines:
-        x = 80
-        for w, c in line:
-            d.text((x, y), w, font=ft, fill=c); x += d.textlength(w, font=ft) + sp
-        y += lh
+    fb = font(HEAVY, 100)
+    lines = wrap(d, text.upper(), fb, W - 120)
+    # stack bottom-up so the copy sits on the strip: no dead space
+    y = H - 150 - (96 if final else 0) - len(lines) * 108 + 8
+    cp = circle_photo(os.path.join(HERE, "photos", photo), 400)
+    top = y - 34 - 56 - cp.height
+    im.alpha_composite(cp, ((W - cp.width) // 2, max(150, top)))
+    y = pill(d, W / 2, y - 34 - 56, f"STEP {idx:02d}") + 34
+    for l in lines:
+        centered(d, y, l, fb); y += 108
     if final:
-        d.rectangle((80, y + 22, 200, y + 30), fill=AMBER)
-        d.text((80, y + 52), final, font=font(INTER, 40), fill=(255, 255, 255))
+        centered(d, y + 26, final, font(SERIF, 66), fill=AMBER)
+    bottom_strip(d, n)
     return im.convert("RGB")
 
 
 def main():
     out = os.path.join(HERE, "slides")
     os.makedirs(out, exist_ok=True)
-    slides = [photo_slide(1, "00_cover_333020793.jpg", "DUBAI DEPARTURE CHECKLIST",
-                          "", focus=(0.5, 0.35), title_size=96)]
+    slides = [cover_slide("00_cover_333020793.jpg", "TRAVEL TIPS", "DEPARTURE CHECKLIST", "Dubai",
+                          focus=(0.5, 0.3))]
     for i, (p, bgp, t) in enumerate(STEPS, 1):
         slides.append(tick_slide(i + 1, i, p, bgp, t, FINAL_PROMPT if i == len(STEPS) else None))
     for i, s in enumerate(slides, 1):

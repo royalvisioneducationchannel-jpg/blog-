@@ -12,7 +12,7 @@ FONT_BLACK = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
 FONT_BLACK_IT = "/usr/share/fonts/opentype/inter/InterDisplay-BlackItalic.otf"
 YELLOW = (255, 199, 44)
 PANEL_W, PANEL_H, PANEL_Y = 1080, 760, 560          # video panel
-CAP_Y = 1440                                         # caption centre (above bottom UI zone)
+CAP_Y = 1400                                         # caption centre (above bottom UI zone)
 END_SEC = 3.0
 MUSIC_SRC = 260.0                                    # credits music used under end cards
 
@@ -20,14 +20,21 @@ JOBS = {
     "teaser": dict(
         start=0.0, end=20.88, label="EP 1 · PART 1",
         title=["WHY DOES OUR ROCKET", "LOOK… SURPRISED?"], title_kw={"SURPRISED?"},
-        cuts=[15.42], punches=[(11.92, 1.20), (18.04, 1.18)],
+        cuts=[7.5, 9.4, 15.42],
+        frame=[(0, 4.2, .49, .49), (4.2, 5.2, .49, .30), (5.2, 7.5, .30, .30), (7.5, 9.4, .50, .50),
+               (9.4, 10.0, .45, .45), (10.0, 10.4, .45, .52), (10.4, 15.42, .52, .52), (15.42, 99, .42, .42)],
+        punches=[(11.92, 1.20), (18.04, 1.18)],
         keywords={"ROCKET", "SURPRISED?", "GONE", "HALF", "WRONG?", "THREE!", "CHECKLIST"},
         cta=["FULL EPISODE", "COMING OUT", "TOMORROW"], end_kw={"TOMORROW"},
         out="zeek-ep101-teaser.mp4"),
     "clip": dict(
         start=60.12, end=88.2, label="EP 1 · CLIP",
         title=["CAUGHT IT. WITH THE FACE.", "10/10 WOULD NOT REPEAT."], title_kw={"FACE.", "10/10"},
-        cuts=[65.63, 76.13, 84.13], punches=[(71.10, 1.22), (82.38, 1.18)],
+        cuts=[65.63, 76.13, 84.13],
+        cap_high=[(70.9, 76.13)],
+        frame=[(60.12, 65.63, .50, .50), (65.63, 67.5, .32, .32), (67.5, 69.0, .32, .50), (69.0, 70.6, .50, .50),
+               (70.6, 71.1, .50, .58), (71.1, 76.13, .58, .58), (76.13, 84.13, .45, .45), (84.13, 99, .44, .44)],
+        punches=[(71.10, 1.22), (82.38, 1.18)],
         keywords={"CAREFULLY", "CAUGHT", "FACE!", "10/10", "WIND", "STRONGER", "SIDEWAYS",
                   "LAWN", "DART", "APOLOGY"},
         cta=["WATCH THE FULL", "EPISODE ON", "YOUTUBE"], end_kw={"YOUTUBE"},
@@ -154,32 +161,25 @@ def background(frame):
 
 
 def compose(frame, t, job, caps, mask, hook_t):
-    out = background(frame)
-    # shadow under panel
-    sh = np.zeros((H, W), np.float32)
-    sh[PANEL_Y + 18:PANEL_Y + PANEL_H + 18, 20:W - 20] = 1
-    sh = cv2.GaussianBlur(sh, (0, 0), 22)[..., None] * 0.55
-    out = (out * (1 - sh)).astype(np.uint8)
-    # panel: crop of source with zoom + slight tilt (aspect 1080:760)
+    # full-screen 9:16 reframe: follow the speaker per shot, slow zoom + punch-ins
     z, rot = zoom_at(t, job)
-    cw = 1535 / z
-    s = PANEL_W / cw
-    M = cv2.getRotationMatrix2D((960, 540), rot, s)
-    M[0, 2] += PANEL_W / 2 - 960
-    M[1, 2] += PANEL_H / 2 - 540
-    panel = cv2.warpAffine(frame, M, (PANEL_W, PANEL_H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-    roi = out[PANEL_Y:PANEL_Y + PANEL_H].astype(np.float32)
-    out[PANEL_Y:PANEL_Y + PANEL_H] = (panel * mask + roi * (1 - mask)).astype(np.uint8)
-    # hook: label + title, pop/spring-in < 0.35s, stays (captions are separate)
-    k = ease(hook_t / 0.3)
-    sc = 1.15 - 0.15 * k if hook_t < 0.3 else 1.0
-    blend(out, job["_label"], W / 2, 268, sc, k)
-    blend(out, job["_title"], W / 2, 400, sc, k)
+    cx = 0.5
+    for t0, t1, c0, c1 in job["frame"]:
+        if t0 <= t < t1:
+            cx = c0 + (c1 - c0) * ease((t - t0) / max(t1 - t0, 0.01))
+            break
+    half = 1080 * W / H / 2 / z                      # half crop width in source px
+    cx = min(max(cx * 1920, half), 1920 - half)
+    M = cv2.getRotationMatrix2D((cx, 540), rot, H / 1080 * z)
+    M[0, 2] += W / 2 - cx
+    M[1, 2] += H / 2 - 540
+    out = cv2.warpAffine(frame, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     # captions: pop 115 -> 100 in 150ms; never zoom with camera
     for a, b, img in caps:
         if a <= t < b:
             p = (t - a) / 0.15
-            blend(out, img, W / 2, CAP_Y, 1.15 - 0.15 * ease(p) if p < 1 else 1.0)
+            cy = 470 if any(h0 <= t < h1 for h0, h1 in job.get("cap_high", [])) else CAP_Y
+            blend(out, img, W / 2, cy, 1.15 - 0.15 * ease(p) if p < 1 else 1.0)
             break
     return out
 
@@ -223,8 +223,6 @@ def main():
     name = sys.argv[1]
     preview = float(sys.argv[2]) if len(sys.argv) > 2 else None
     job = JOBS[name]
-    job["_label"] = label_img(job["label"])
-    job["_title"] = text_img(job["title"], 70, job["title_kw"], stroke=8, max_w=900)
     caps = captions(job)
     mask = panel_mask()
     dur = job["end"] - job["start"]

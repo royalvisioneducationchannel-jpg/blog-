@@ -11,4 +11,4 @@
 - Headline: Inter Display Black caps, centred + one Playfair Display italic line (white or amber).
 - Red rounded pill tags (IBM Plex Mono). Bottom strip: outlined mono pill "SAVE BEFORE YOU FLY" left, "SWIPE →" right, thin progress line + red dot (carousels only).
 - Carousel inner slides: circle detail photo with red tick, red "STEP 0n" pill, big centred caps copy.
-- S01 final (user: ticket looked AI): keep it simple per client sheet rule: full-bleed photo, white headline on shaded edge, subheading below, small logo (white box). No tickets, no handwriting, no props.
+- S01 final: client wants text ON the empty space of the photo (negative space), never over the subject. Pick photos with a big clear area (sky/water/wall) and centre the type there. Simple: photo, white headline, subheading, small logo (white box).

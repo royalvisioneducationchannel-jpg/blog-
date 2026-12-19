@@ -80,7 +80,7 @@ def golden(im, warm=1.0):
     g = a[..., 1:2] - np.maximum(a[..., 0:1], a[..., 2:3])                    # greener than R and B
     a = a + np.clip(g, 0, 1) * np.array([-0.06, 0.10, 0.02])                  # emerald terraces
     h, w = a.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]
-    glow = np.exp(-(((xx - w * 0.36) / (w * 0.40)) ** 2 + ((yy - h * 0.36) / (h * 0.22)) ** 2))[..., None]
+    glow = np.exp(-(((xx - w * 0.50) / (w * 0.40)) ** 2 + ((yy - h * 0.36) / (h * 0.22)) ** 2))[..., None]
     a = a + glow * np.array([0.10, 0.055, 0.0]) * warm                         # sun bloom
     sky = np.clip((h * 0.42 - yy) / (h * 0.42), 0, 1)[..., None] ** 0.8        # warm the grey upper sky
     tint = np.array([1.0, 0.55, 0.28])
@@ -166,9 +166,17 @@ def main():
     b.put_logo(im, width=300, y=24)
     fh = b.font(b.HEAVY, 124)
     y = 168
-    for ln in ("OUT OF", "OFFICE"):
-        shadow_text(im, (60, y), ln, fh); y += 126
-    shadow_text(im, (64, y + 2), "in Bali", b.font(b.SERIF, 104))
+    shadow_text(im, (60, y), "OUT OF", fh); y += 126
+    # brand red box behind OFFICE (as on the R02 end card / client's Time Out reference)
+    bx = ImageDraw.Draw(im).textbbox((60, y), "OFFICE", font=fh)
+    box = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(box).rectangle((bx[0] - 18, bx[1] - 14, bx[2] + 18, bx[3] + 14), fill=(0, 0, 0, 120))
+    im.alpha_composite(box.filter(ImageFilter.GaussianBlur(12)))
+    ImageDraw.Draw(im).rectangle((bx[0] - 18, bx[1] - 14, bx[2] + 18, bx[3] + 14), fill=b.RED)
+    ImageDraw.Draw(im).text((60, y), "OFFICE", font=fh, fill=WHITE); y += 126 + 14
+    fb = b.font(b.SERIF, 104)
+    shadow_text(im, (64, y + 2), "in Bali", fb, fill=b.AMBER, blur=16, alpha=150)   # soft wide halo
+    shadow_text(im, (64, y + 2), "in Bali", fb, fill=b.AMBER, blur=4, alpha=235)    # tight edge
     y += 150
     d = ImageDraw.Draw(im)
     d.rectangle((62, y, 162, y + 7), fill=b.AMBER)

@@ -15,8 +15,9 @@ W, H = b.W, b.H
 RED, BLUSH, INK, WHITE = b.RED, b.BLUSH, b.INK, (255, 255, 255)
 HEAD = "Some journeys deserve a window seat"
 SUB = "THE RHINE VALLEY BY RAIL"
-PHOTO = os.path.join(HERE, "photos", "reichenstein_359471030.jpg")
-WIN = (70, 150, W - 70, 1062)          # window opening
+PHOTO = os.path.join(HERE, "photos", "vineyards_542705415.jpg")
+WORD = "RHINE"
+WIN = (52, 150, W - 52, 1150)          # window opening
 R = 96
 
 
@@ -41,9 +42,45 @@ def wall():
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
 
 
+def word_behind_hills(view):
+    """Pinterest 'text behind the landscape': big word in the sky, the near ridge and vineyards in front.
+    Per column, the sky ends where the photo first turns clearly darker than the sky above it."""
+    a = np.asarray(view.convert("RGB")).astype(np.float32)
+    lum = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
+    hgt, wid = lum.shape
+    sky_ref = np.median(lum[5:40], axis=0)
+    ridge = np.full(wid, hgt, np.int32)
+    for x in range(wid):
+        col = lum[:, x]
+        below = np.nonzero(col[20:] < sky_ref[x] * 0.62)[0]
+        if below.size:
+            ridge[x] = below[0] + 20
+    k = 15                                                        # smooth out single-pixel noise
+    pad = np.pad(ridge, k, mode="edge")
+    ridge = np.array([np.median(pad[i:i + 2 * k + 1]) for i in range(wid)]).astype(np.int32)
+    yy = np.arange(hgt)[:, None]
+    front = Image.fromarray(((yy >= ridge[None, :]) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+    txt = Image.new("RGBA", view.size, (0, 0, 0, 0))
+    td = ImageDraw.Draw(txt)
+    size = 320
+    while td.textlength(WORD, font=b.font(b.HEAVY, size)) > wid - 90:
+        size -= 4
+    f = b.font(b.HEAVY, size)
+    top = int(np.percentile(ridge, 35)) - int(size * 0.80)
+    sh = Image.new("RGBA", view.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((wid // 2, top + 6), WORD, font=f, fill=(90, 30, 10, 70), anchor="ma")
+    txt.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    ImageDraw.Draw(txt).text((wid // 2, top), WORD, font=f, fill=RED + (255,), anchor="ma")
+    out = view.copy()
+    out.alpha_composite(txt)
+    out.paste(view, (0, 0), front)                                # landscape back in front of the word
+    return out
+
+
 def window(im):
     x0, y0, x1, y1 = WIN
-    view = grade(b.cover_fit(PHOTO, x1 - x0, y1 - y0, (0.50, 0.55))).convert("RGBA")
+    view = grade(b.cover_fit(PHOTO, x1 - x0, y1 - y0, (0.40, 0.5))).convert("RGBA")
+    view = word_behind_hills(view)
     # inset shadow: the wall has depth, so the glass edge sits in shade (top/left heavier)
     ins = Image.new("RGBA", view.size, (0, 0, 0, 0))
     ImageDraw.Draw(ins).rounded_rectangle((-6, -10, view.width + 4, view.height + 2), R, outline=(60, 20, 10, 150), width=34)

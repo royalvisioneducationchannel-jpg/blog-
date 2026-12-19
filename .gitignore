@@ -3,3 +3,5 @@ video-work/*/out/*.wav
 video-work/*/frames/
 video-work/*/qa/*.png
 __pycache__/
+sunset-weekly/*/src/*.mov
+sunset-weekly/*/out/*.wav

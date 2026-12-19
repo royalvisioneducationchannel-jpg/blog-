@@ -64,28 +64,86 @@ def warp(src_im, quad, size):
     return src_im.transform(size, Image.PERSPECTIVE, tuple(Hm.flatten()[:8]), Image.BICUBIC)
 
 
+def _line(p0, p1):
+    (x0, y0), (x1, y1) = p0, p1
+    return lambda t: x0 + (x1 - x0) * (t - y0) / (y1 - y0)
+
+
+def _edge_rows(paper, xs, top=True, ylim=(0, 10**6)):
+    out = []
+    for x in xs:
+        col = np.where(paper[ylim[0]:ylim[1], x])[0]
+        hit = [col[k] for k in range(len(col) - 8) if col[k + 8] - col[k] == 8]   # 9+ solid paper rows
+        out.append(np.nan if not hit else (hit[0] if top else hit[-1]) + ylim[0])
+    return np.array(out, float)
+
+
 def printed_book():
+    """Print the skyline on the real book's pages, following the real paper edges (curved top, curl at
+    the gutter), keeping the paper's own light, shadow and grain; hands stay on top."""
+    import cv2
     bk = Image.open(BOOK).convert("RGB")
     a = np.asarray(bk).astype(np.float32)
+    h, w = a.shape[:2]
     mx, mn = a.max(2), a.min(2)
-    paper = (mn > 120) & (mx - mn < 34)
-    poly = Image.new("L", bk.size, 0)
-    ImageDraw.Draw(poly).polygon(LEFT_Q, fill=255)
-    ImageDraw.Draw(poly).polygon(RIGHT_Q, fill=255)
-    m = Image.fromarray((paper * 255).astype(np.uint8))
-    m = m.filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.MinFilter(5))
-    m = Image.fromarray(np.minimum(np.asarray(m), np.asarray(poly))).filter(ImageFilter.GaussianBlur(1.6))
+    paper = (mn > 125) & (mx - mn < 34)
+    r, g, bl = a[..., 0], a[..., 1], a[..., 2]
+    skin = (r - bl > 34) & (r > 105) & (g < 0.88 * r) & (mx - mn > 30)
+    skin = cv2.morphologyEx(skin.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    skin = cv2.morphologyEx(skin, cv2.MORPH_CLOSE, np.ones((21, 21), np.uint8))
+    skin = cv2.dilate(skin, np.ones((5, 5), np.uint8))
+    hand = cv2.GaussianBlur(skin.astype(np.float32), (0, 0), 1.6)
+
+    gut = _line((1216, 176), (1083, 1342))                   # gutter x(y)
+    lft = _line((641, 84), (470, 1250))                      # top page's left edge x(y)
+    rgt = _line((1988, 262), (1903, 1420))                   # right page outer edge x(y)
+    xs = np.arange(w)
+    # top edge of the two pages (smooth, curls down into the gutter); left of x=660 the page stack
+    # confuses detection, so the top page's edge is extended straight from its measured slope
+    rng = np.arange(660, 1222); tl = _edge_rows(paper, rng, True, (60, 400))
+    rng2 = np.arange(1222, 2000); tr = _edge_rows(paper, rng2, True, (150, 420))
+    top = np.full(w, np.nan); top[rng] = tl; top[rng2] = tr
+    k = np.polyfit(np.arange(660, 760), tl[:100], 1)
+    top[:660] = np.polyval(k, xs[:660])
+    ok = ~np.isnan(top)
+    top = np.interp(xs, xs[ok], top[ok]).astype(np.float32)
+    top[:1222] = cv2.GaussianBlur(top[:1222].reshape(1, -1), (0, 0), 6).ravel()
+    top[1222:] = cv2.GaussianBlur(top[1222:].reshape(1, -1), (0, 0), 6).ravel()
+    top += 2.5                                                # stay just inside the paper edge
+    bot_l = lambda x: 1240 + (x - 480) * (1341 - 1240) / (1083 - 480)
+    bot_r = lambda x: 1342 + (x - 1083) * (1418 - 1342) / (1905 - 1083)
+
     sky = grade(Image.open(PHOTO).convert("RGB"))
-    sw, sh = sky.size
-    spread = b.cover_fit_img(sky, 1600, 1080, (0.5, 0.45))
-    lp, rp = spread.crop((0, 0, 800, 1080)), spread.crop((800, 0, 1600, 1080))
-    pr = Image.new("RGB", bk.size)
-    pr.paste(warp(lp, LEFT_Q, bk.size), (0, 0), warp(Image.new("L", lp.size, 255), LEFT_Q, bk.size))
-    pr.paste(warp(rp, RIGHT_Q, bk.size), (0, 0), warp(Image.new("L", rp.size, 255), RIGHT_Q, bk.size))
-    lum = a.mean(2, keepdims=True) / 238.0                    # keep paper shading: gutter, curl
-    p = np.asarray(pr).astype(np.float32) * np.clip(lum, 0, 1.06)
-    p = Image.fromarray(np.clip(p, 0, 255).astype(np.uint8))
-    return Image.composite(p, bk, m)
+    spread = np.asarray(b.cover_fit_img(sky, 1600, 1080, (0.5, 0.45))).astype(np.float32)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    T = top[None, :].repeat(h, 0)
+    G = gut(yy)
+    # left page
+    uL = (xx - lft(yy)) / (G - lft(yy)); vL = (yy - T) / (bot_l(xx) - T)
+    # right page
+    uR = (xx - G) / (rgt(yy) - G); vR = (yy - T) / (bot_r(xx) - T)
+    left = xx < G
+    u = np.where(left, uL * 0.5, 0.5 + uR * 0.5)
+    v = np.where(left, vL, vR)
+    valid = ((left & (uL >= 0) & (uL <= 1)) | (~left & (uR >= 0) & (uR <= 1))) & (v >= 0) & (v <= 1)
+    mapx = np.clip(u, 0, 1) * 1599; mapy = np.clip(v, 0, 1) * 1079
+    pr = cv2.remap(spread, mapx.astype(np.float32), mapy.astype(np.float32), cv2.INTER_CUBIC)
+    # paper mask with the thumb's cast-shadow holes closed (the print darkens there via `shade`)
+    onpaper = cv2.morphologyEx(paper.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((41, 41), np.uint8))
+    onpaper = cv2.dilate(onpaper, np.ones((5, 5), np.uint8)).astype(np.float32)
+    # inside the page: print everywhere (shadows included); in a band along the page outline,
+    # only where there is real paper, so ink never lands on the table
+    interior = cv2.erode(valid.astype(np.uint8), np.ones((51, 51), np.uint8)).astype(bool)
+    geo = valid & (interior | (onpaper > 0))
+    alpha = cv2.GaussianBlur(geo.astype(np.float32), (0, 0), 0.9) * (1 - hand)
+
+    lum = a.mean(2) / 240.0                                   # paper light: gutter shadow, curl, falloff
+    shade = np.clip(lum, 0, 1.05)[..., None]
+    grain = a.mean(2, keepdims=True) - cv2.GaussianBlur(a.mean(2), (0, 0), 1.5)[..., None]
+    out = pr * shade * 0.95 + a * 0.05 + grain * 0.8          # ink sits in the paper, keeps its grain
+    out = cv2.GaussianBlur(out, (0, 0), 0.5)
+    res = a * (1 - alpha[..., None]) + out * alpha[..., None]
+    return Image.fromarray(np.clip(res, 0, 255).astype(np.uint8))
 
 
 def wood_band(bk, hgt):
@@ -124,12 +182,12 @@ def main():
     sh.alpha_composite(blk, ((W - lg.width) // 2 + 2, 42)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
     im.alpha_composite(wl, ((W - lg.width) // 2, 38))
 
-    y = 38 + lg.height + 34
+    y = 38 + lg.height + 22
     box(im, W // 2, y, "NYC", b.font(b.HEAVY, 36), INK, padx=18, pady=11)
-    y += 82
+    y += 76
     for ln in TITLE:
         box(im, W // 2, y, ln, b.font(b.HEAVY, 80), RED)
-        y += 98
+        y += 94
     box(im, W // 2, y + 8, SUB, b.font(b.HEAVY, 44), INK, padx=22, pady=12)
     im.convert("RGB").save(os.path.join(HERE, "S03_nyc_cover.jpg"), quality=93)
 

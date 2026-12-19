@@ -1,9 +1,10 @@
 """S02 · Some journeys deserve a window seat — static post, 1080x1350 (Sunset Weekly brand).
 Client sheet: freeze the landscape into a postcard; keep the train window border; a single line of
-type along the lower edge, set against the shadowed interior. Rhine vineyard + river bend through
-the window. Real photo only (Adobe Stock free, isGenTech=false); the window and interior are drawn.
+type along the lower edge. Concept: a blush (brand) carriage wall with a rounded train window onto
+the Rhine, a postage stamp + red postmark in the corner so the frame reads as a postcard.
+Real photo only (Adobe Stock free, isGenTech=false); wall, window and stamp are drawn.
 Logo without a white card (client)."""
-import os, sys
+import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "C02"))
 import make_c02 as b
@@ -11,11 +12,12 @@ from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 
 W, H = b.W, b.H
-WHITE, YELLOW = (255, 255, 255), (255, 199, 0)
+RED, BLUSH, INK, WHITE = b.RED, b.BLUSH, b.INK, (255, 255, 255)
 HEAD = "Some journeys deserve a window seat"
 SUB = "THE RHINE VALLEY BY RAIL"
-WIN = (84, 176, W - 84, 1000)          # window glass box
-R = 70
+PHOTO = os.path.join(HERE, "photos", "reichenstein_359471030.jpg")
+WIN = (70, 150, W - 70, 1062)          # window opening
+R = 96
 
 
 def grade(im):
@@ -23,83 +25,103 @@ def grade(im):
     l = (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2])[..., None]
     a = np.clip(a + (a - 0.5) * 0.10 - 0.5 * (a - 0.5) ** 3, 0, 1)
     hi = np.clip((l - 0.5) / 0.5, 0, 1)
-    a = a + hi * np.array([0.05, 0.02, -0.03])                              # warm afternoon light
+    a = a + hi * np.array([0.05, 0.02, -0.03])
     m = a.mean(axis=2, keepdims=True)
     a = m + (a - m) * 1.15
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 
-def interior():
-    """Dark train-carriage wall: vertical gradient, light spill round the window, fine grain."""
-    y = np.linspace(0, 1, H)[:, None]
-    x = np.linspace(-1, 1, W)[None, :]
-    base = np.array([44, 40, 42], np.float32)
-    shade = (0.78 + 0.22 * (1 - np.abs(x)) ** 0.6) * (1.04 - 0.30 * y)    # darker towards the floor
-    a = base[None, None, :] * shade[..., None]
-    rng = np.random.default_rng(7)
-    a = a + rng.normal(0, 2.2, a.shape[:2])[..., None]
-    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
-    spill = Image.new("RGBA", im.size, (0, 0, 0, 0))                       # daylight spilling onto the wall
-    ImageDraw.Draw(spill).rounded_rectangle((WIN[0] - 30, WIN[1] - 30, WIN[2] + 30, WIN[3] + 60), R + 30,
-                                            fill=(255, 226, 190, 60))
-    im.alpha_composite(spill.filter(ImageFilter.GaussianBlur(70)))
-    return im
+def wall():
+    """Blush carriage wall: soft top-to-bottom tone, faint grain."""
+    y = np.linspace(0, 1, H)[:, None, None]
+    top, bot = np.array([255, 241, 237], np.float32), np.array([250, 226, 219], np.float32)
+    a = top + (bot - top) * y
+    a = np.broadcast_to(a, (H, W, 3)).copy()
+    a += np.random.default_rng(3).normal(0, 1.6, (H, W))[..., None]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
 
 
 def window(im):
     x0, y0, x1, y1 = WIN
-    view = grade(b.cover_fit(os.path.join(HERE, "photos", "reichenstein_359471030.jpg"),
-                             x1 - x0, y1 - y0, (0.52, 0.55))).convert("RGBA")
-    # glass: soft diagonal reflection + slight inner vignette
-    gl = Image.new("RGBA", view.size, (0, 0, 0, 0))
-    gd = ImageDraw.Draw(gl)
-    gd.polygon([(view.width * 0.55, 0), (view.width * 0.75, 0), (view.width * 0.35, view.height),
-                (view.width * 0.15, view.height)], fill=(255, 255, 255, 22))
-    view.alpha_composite(gl.filter(ImageFilter.GaussianBlur(30)))
-    vg = Image.new("RGBA", view.size, (0, 0, 0, 0))
-    ImageDraw.Draw(vg).rounded_rectangle((0, 0, view.width - 1, view.height - 1), R, outline=(0, 0, 0, 120), width=40)
-    view.alpha_composite(vg.filter(ImageFilter.GaussianBlur(26)))
+    view = grade(b.cover_fit(PHOTO, x1 - x0, y1 - y0, (0.50, 0.55))).convert("RGBA")
+    # inset shadow: the wall has depth, so the glass edge sits in shade (top/left heavier)
+    ins = Image.new("RGBA", view.size, (0, 0, 0, 0))
+    ImageDraw.Draw(ins).rounded_rectangle((-6, -10, view.width + 4, view.height + 2), R, outline=(60, 20, 10, 150), width=34)
+    view.alpha_composite(ins.filter(ImageFilter.GaussianBlur(16)))
+    gl = Image.new("RGBA", view.size, (0, 0, 0, 0))                         # faint glass reflection
+    ImageDraw.Draw(gl).polygon([(view.width * 0.62, 0), (view.width * 0.80, 0), (view.width * 0.40, view.height),
+                                (view.width * 0.22, view.height)], fill=(255, 255, 255, 20))
+    view.alpha_composite(gl.filter(ImageFilter.GaussianBlur(34)))
     mask = Image.new("L", view.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, view.width - 1, view.height - 1), R, fill=255)
-    # frame: outer light-grey moulding, dark rubber seal, cast shadow on the glass edge
+    # thin rubber seal + a soft rim light on the wall edge
     d = ImageDraw.Draw(im)
-    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((x0 - 34, y0 - 26, x1 + 34, y1 + 46), R + 34, fill=(0, 0, 0, 150))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(24)))
-    d.rounded_rectangle((x0 - 30, y0 - 30, x1 + 30, y1 + 30), R + 30, fill=(150, 148, 146))
-    d.rounded_rectangle((x0 - 26, y0 - 26, x1 + 26, y1 + 26), R + 26, fill=(176, 174, 171))
-    d.rounded_rectangle((x0 - 12, y0 - 12, x1 + 12, y1 + 12), R + 12, fill=(26, 26, 28))
+    d.rounded_rectangle((x0 - 7, y0 - 7, x1 + 7, y1 + 7), R + 7, fill=(70, 44, 40))
+    rim = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(rim).rounded_rectangle((x0 - 16, y0 - 16, x1 + 16, y1 + 16), R + 16, outline=(255, 255, 255, 170), width=4)
+    im.alpha_composite(rim.filter(ImageFilter.GaussianBlur(2)))
     im.paste(view, (x0, y0), mask)
-    hl = Image.new("RGBA", im.size, (0, 0, 0, 0))                           # top highlight on the moulding
-    ImageDraw.Draw(hl).line((x0 + R, y0 - 28, x1 - R, y0 - 28), fill=(255, 255, 255, 110), width=2)
-    im.alpha_composite(hl)
-    # window ledge under the glass
-    ly = y1 + 30
-    d = ImageDraw.Draw(im)
-    led = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(led).rectangle((x0 - 50, ly + 18, x1 + 50, ly + 46), fill=(0, 0, 0, 140))
-    im.alpha_composite(led.filter(ImageFilter.GaussianBlur(10)))
-    d.rounded_rectangle((x0 - 50, ly, x1 + 50, ly + 22), 8, fill=(190, 186, 180))
-    d.line((x0 - 44, ly + 2, x1 + 44, ly + 2), fill=(236, 232, 226), width=2)
-    return ly + 22
+
+
+def stamp(im):
+    """Postage stamp (perforated) with a crop of the castle, plus a red wavy postmark."""
+    sw, sh, pad = 200, 244, 14
+    st = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(st)
+    sd.rectangle((0, 0, sw - 1, sh - 1), fill=(255, 252, 247))
+    src = Image.open(PHOTO).convert("RGB")
+    crop = src.crop((int(src.width * 0.13), int(src.height * 0.47), int(src.width * 0.36), int(src.height * 0.80)))
+    pic = grade(b.cover_fit_img(crop, sw - 2 * pad, sh - 2 * pad - 40))
+    st.paste(pic, (pad, pad))
+    sd.text((sw // 2, sh - pad - 18), "RHEIN", font=b.font(b.HEAVY, 26), fill=RED, anchor="mm")
+    hole = Image.new("L", st.size, 255)                                     # perforations
+    hd = ImageDraw.Draw(hole)
+    r, step = 7, 20
+    for x in range(0, sw + 1, step):
+        hd.ellipse((x - r, -r, x + r, r), fill=0); hd.ellipse((x - r, sh - r, x + r, sh + r), fill=0)
+    for y in range(0, sh + 1, step):
+        hd.ellipse((-r, y - r, r, y + r), fill=0); hd.ellipse((sw - r, y - r, sw + r, y + r), fill=0)
+    st.putalpha(hole)
+    st = st.rotate(-6, resample=Image.BICUBIC, expand=True)
+    shd = Image.new("RGBA", st.size, (0, 0, 0, 0))
+    shd.putalpha(st.getchannel("A").point(lambda v: v * 0.35))
+    px, py = W - st.width - 34, 92
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    layer.alpha_composite(shd, (px + 6, py + 10))
+    im.alpha_composite(layer.filter(ImageFilter.GaussianBlur(8)))
+    im.alpha_composite(st, (px, py))
+    # postmark: ring + wavy cancel lines, part on the stamp, part on the glass
+    pm = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pm)
+    cx, cy, rr = px - 30, py + 150, 74
+    pd.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline=RED + (220,), width=5)
+    pd.ellipse((cx - rr + 12, cy - rr + 12, cx + rr - 12, cy + rr - 12), outline=RED + (220,), width=2)
+    fm = b.font(b.MONO, 20)
+    pd.text((cx, cy - 16), "RHINE", font=fm, fill=RED + (230,), anchor="mm")
+    pd.text((cx, cy + 14), "BY RAIL", font=fm, fill=RED + (230,), anchor="mm")
+    for k in range(4):
+        pts = [(x, cy - 54 + k * 34 + 9 * math.sin(x / 22)) for x in range(cx + rr + 8, cx + rr + 250, 4)]
+        pd.line(pts, fill=RED + (210,), width=5)
+    im.alpha_composite(pm.rotate(-6, resample=Image.BICUBIC, center=(cx, cy)))
 
 
 def main():
-    im = interior()
-    ledge = window(im)
-    b.put_logo(im, width=300, y=40)
+    im = wall()
+    window(im)
+    stamp(im)
+    b.put_logo(im, width=300, y=34)
     d = ImageDraw.Draw(im)
     cx = W // 2
-    # small label, then the single headline line along the lower edge (client)
+    y = WIN[3] + 70
     fs = b.font(b.MONO, 28)
-    d.text((cx, ledge + 92), SUB, font=fs, fill=YELLOW, anchor="ma")
-    size = 74
-    while True:
-        fh = b.font(b.SERIF, size)
-        if d.textlength(HEAD, font=fh) <= W - 90:
-            break
+    tw = d.textlength(SUB, font=fs)
+    d.text((cx, y), SUB, font=fs, fill=RED, anchor="ma")
+    d.line((cx - tw / 2 - 70, y + 14, cx - tw / 2 - 18, y + 14), fill=RED, width=3)
+    d.line((cx + tw / 2 + 18, y + 14, cx + tw / 2 + 70, y + 14), fill=RED, width=3)
+    size = 76
+    while d.textlength(HEAD, font=b.font(b.SERIF, size)) > W - 100:
         size -= 1
-    d.text((cx, ledge + 150), HEAD, font=fh, fill=WHITE, anchor="ma")
+    d.text((cx, y + 58), HEAD, font=b.font(b.SERIF, size), fill=INK, anchor="ma")
     im.convert("RGB").save(os.path.join(HERE, "S02_rhine.jpg"), quality=92)
 
 

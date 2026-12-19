@@ -72,13 +72,20 @@ def wrap(draw, text, f, max_w):
     return lines + [cur]
 
 
+def tag(d, x, y, text):
+    f = font(INTER, 28)
+    w = d.textlength(text, font=f)
+    d.rectangle((x, y, x + w + 36, y + 50), fill=RED)
+    d.text((x + 18, y + 9), text, font=f, fill=(255, 255, 255))
+
+
 def page_no(d, n, color):
     f = font(INTER, 30)
     t = f"{n}/{TOTAL}"
     d.text((W - 80 - d.textlength(t, font=f), 78), t, font=f, fill=color)
 
 
-def photo_slide(n, photo, title, sub, focus=(0.5, 0.5), title_size=92):
+def photo_slide(n, photo, title, sub, focus=(0.5, 0.5), title_size=92, label="TRAVEL TIPS"):
     im = shade(cover_fit(os.path.join(HERE, "photos", photo), W, H, focus), top=0.22)
     im = im.convert("RGBA")
     im.alpha_composite(logo_chip(250), (80, 60))
@@ -88,6 +95,7 @@ def photo_slide(n, photo, title, sub, focus=(0.5, 0.5), title_size=92):
     tl = wrap(d, title, ft, W - 160)
     sl = wrap(d, sub, fs, W - 160)
     y = H - 110 - len(sl) * 54 - 30 - len(tl) * int(title_size * 1.12)
+    tag(d, 80, y - 80, label)
     for line in tl:
         d.text((80, y), line, font=ft, fill=(255, 255, 255)); y += int(title_size * 1.12)
     d.rectangle((80, y + 14, 200, y + 22), fill=AMBER)
@@ -98,21 +106,24 @@ def photo_slide(n, photo, title, sub, focus=(0.5, 0.5), title_size=92):
 
 
 def tick_slide(n, idx, photo, title, sub):
-    im = Image.new("RGB", (W, H), BLUSH)
+    im = Image.new("RGB", (W, H), (255, 255, 255))
     d = ImageDraw.Draw(im)
     lg = logo(230)
     im.paste(lg, (80, 70), lg)
     page_no(d, n, MUTED)
-    # detail photo, rounded
+    d.line((80, 165, W - 80, 165), fill=INK, width=2)
+    # detail photo, square like the site cards
     px, py, pw, ph = 80, 190, W - 160, 700
     ph_img = cover_fit(os.path.join(HERE, "photos", photo), pw, ph)
     m = Image.new("L", (pw, ph), 0)
-    ImageDraw.Draw(m).rounded_rectangle((0, 0, pw - 1, ph - 1), 26, fill=255)
+    ImageDraw.Draw(m).rectangle((0, 0, pw - 1, ph - 1), fill=255)
     im.paste(ph_img, (px, py), m)
+    d.rectangle((px, py, px + pw - 1, py + ph - 1), outline=INK, width=2)
+    tag(d, px, py, "TRAVEL TIPS")
     # tick box + step label
     y = py + ph + 64
     bx = 80
-    d.rounded_rectangle((bx, y, bx + 92, y + 92), 16, fill=RED)
+    d.rectangle((bx, y, bx + 92, y + 92), fill=RED)
     d.line([(bx + 22, y + 48), (bx + 40, y + 66), (bx + 72, y + 28)], fill=(255, 255, 255), width=11, joint="curve")
     fl = font(INTER, 30)
     d.text((bx + 122, y + 4), f"STEP {idx} OF 6", font=fl, fill=RED)
@@ -122,6 +133,8 @@ def tick_slide(n, idx, photo, title, sub):
     yy = y + 140
     for line in wrap(d, sub, fs, W - 160):
         d.text((80, yy), line, font=fs, fill=INK); yy += 52
+    d.line((80, H - 110, W - 80, H - 110), fill=INK, width=2)
+    d.text((80, H - 88), "BY SUNSET WEEKLY", font=font(INTER, 26), fill=MUTED)
     return im
 
 

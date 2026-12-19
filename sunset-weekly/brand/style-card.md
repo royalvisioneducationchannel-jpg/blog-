@@ -4,3 +4,4 @@
 3. Logo: brand/logo.png, small, same corner on every piece (inside 1012x1350 safe area).
 4. Photos: real Unsplash/Pexels only, credit kept. No AI, no composites, no stickers/emoji/glow/gradients (only a soft shaded edge for text).
 5. Feed 1080x1350, reels 1080x1920.
+6. Site look (sunsetweekly.com): white editorial cards, thin black rules/borders, square corners, small red category tag (white uppercase Inter), "BY SUNSET WEEKLY" byline.

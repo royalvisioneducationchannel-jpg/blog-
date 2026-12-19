@@ -12,6 +12,7 @@ d = ImageDraw.Draw(im)
 ft, fs = b.font(b.LEMON, 80), b.font(b.INTER, 40)
 lines = ["YOUR NEXT CHAPTER", "STARTS IN GREECE"]
 y = b.H - 110 - 54 - 52 - len(lines) * 90
+b.tag(d, 80, y - 80, "DESTINATIONS")
 for l in lines:
     d.text((80, y), l, font=ft, fill=(255, 255, 255)); y += 90
 d.rectangle((80, y + 14, 200, y + 22), fill=b.AMBER)

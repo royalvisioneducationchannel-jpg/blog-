@@ -108,20 +108,13 @@ def stamp(im):
 def main():
     im = wall()
     window(im)
-    stamp(im)
     b.put_logo(im, width=300, y=34)
     d = ImageDraw.Draw(im)
     cx = W // 2
-    y = WIN[3] + 70
-    fs = b.font(b.MONO, 28)
-    tw = d.textlength(SUB, font=fs)
-    d.text((cx, y), SUB, font=fs, fill=RED, anchor="ma")
-    d.line((cx - tw / 2 - 70, y + 14, cx - tw / 2 - 18, y + 14), fill=RED, width=3)
-    d.line((cx + tw / 2 + 18, y + 14, cx + tw / 2 + 70, y + 14), fill=RED, width=3)
-    size = 76
+    size = 80   # one line of type along the lower edge (client), nothing else
     while d.textlength(HEAD, font=b.font(b.SERIF, size)) > W - 100:
         size -= 1
-    d.text((cx, y + 58), HEAD, font=b.font(b.SERIF, size), fill=INK, anchor="ma")
+    d.text((cx, (WIN[3] + H) // 2), HEAD, font=b.font(b.SERIF, size), fill=INK, anchor="mm")
     im.convert("RGB").save(os.path.join(HERE, "S02_rhine.jpg"), quality=92)
 
 

@@ -4,6 +4,7 @@ showing a saved route. White headline over a shaded edge, small logo (no white c
 Real photo: Jatiluwih rice terraces at sunrise, Bali (Adobe Stock 167693979), lifted for a brighter look. Phone screen is a plain drawn map
 (no app branding, no real data)."""
 import os, sys
+import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "C02"))
 import make_c02 as b
@@ -21,12 +22,12 @@ def phone():
     d = ImageDraw.Draw(ph_)
     d.rounded_rectangle((0, 0, pw - 1, ph - 1), r, fill=(20, 20, 22, 255))
     sx0, sy0, sx1, sy1 = 14, 14, pw - 14, ph - 14
-    scr = Image.new("RGBA", (sx1 - sx0, sy1 - sy0), (236, 240, 230, 255))
+    scr = Image.new("RGBA", (sx1 - sx0, sy1 - sy0), (250, 244, 232, 255))
     s = ImageDraw.Draw(scr)
     sw, sh = scr.size
     # plain map: green fields, a river, grey roads
-    s.polygon([(0, 180), (140, 140), (sw, 200), (sw, 330), (90, 360), (0, 320)], fill=(205, 228, 190))
-    s.polygon([(0, 470), (sw, 420), (sw, 560), (0, 600)], fill=(205, 228, 190))
+    s.polygon([(0, 180), (140, 140), (sw, 200), (sw, 330), (90, 360), (0, 320)], fill=(222, 234, 200))
+    s.polygon([(0, 470), (sw, 420), (sw, 560), (0, 600)], fill=(222, 234, 200))
     s.line([(sw - 70, 0), (sw - 110, 160), (sw - 60, 330), (sw - 120, sh)], fill=(170, 205, 230), width=16)
     for pts in ([(0, 120), (sw, 260)], [(40, sh), (120, 0)], [(0, 420), (sw, 380)], [(200, sh), (230, 0)]):
         s.line(pts, fill=(255, 255, 255), width=10)
@@ -43,7 +44,7 @@ def phone():
     s.rounded_rectangle((14, 22, sw - 14, 76), 16, fill=WHITE)
     s.text((30, 36), "Ubud  >  Your stay", font=b.font(b.INTER, 22), fill=INK)
     s.rounded_rectangle((0, sh - 104, sw, sh + 30), 26, fill=WHITE)
-    s.ellipse((22, sh - 80, 62, sh - 40), fill=(36, 150, 90))
+    s.ellipse((22, sh - 80, 62, sh - 40), fill=b.AMBER)
     s.line([(32, sh - 60), (40, sh - 52), (53, sh - 68)], fill=WHITE, width=5)
     s.text((76, sh - 84), "Route saved", font=b.font(b.HEAVY, 26), fill=INK)
     s.text((76, sh - 52), "Works offline", font=b.font(b.MONO, 20), fill=(107, 107, 107))
@@ -67,6 +68,25 @@ def vivid(im, sat=1.22, con=1.06, lift=1.04):
     im = ImageEnhance.Color(im).enhance(sat)
     im = ImageEnhance.Contrast(im).enhance(con)
     return ImageEnhance.Brightness(im).enhance(lift)
+
+
+def golden(im, warm=1.0):
+    """Golden-hour grade: amber highlights, rich emerald mids, soft teal shadows, gentle S-curve, warm sun glow."""
+    a = np.asarray(im.convert("RGB")).astype(np.float32) / 255
+    l = (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2])[..., None]
+    a = np.clip(a + (a - 0.5) * 0.10 - 0.5 * (a - 0.5) ** 3, 0, 1)            # S-curve
+    hi, sh = np.clip((l - 0.45) / 0.55, 0, 1), np.clip((0.40 - l) / 0.40, 0, 1)
+    a = a + hi * np.array([0.075, 0.030, -0.060]) * warm + sh * np.array([-0.020, 0.010, 0.030])
+    g = a[..., 1:2] - np.maximum(a[..., 0:1], a[..., 2:3])                    # greener than R and B
+    a = a + np.clip(g, 0, 1) * np.array([-0.06, 0.10, 0.02])                  # emerald terraces
+    h, w = a.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]
+    glow = np.exp(-(((xx - w * 0.36) / (w * 0.40)) ** 2 + ((yy - h * 0.36) / (h * 0.22)) ** 2))[..., None]
+    a = a + glow * np.array([0.10, 0.055, 0.0]) * warm                         # sun bloom
+    sky = np.clip((h * 0.42 - yy) / (h * 0.42), 0, 1)[..., None] ** 0.8        # warm the grey upper sky
+    tint = np.array([1.0, 0.55, 0.28])
+    a = a * (1 - 0.60 * sky) + (2 * a * tint * (1 - a) + a * a) * 0.60 * sky    # soft-light amber/peach
+    vig = 1 - 0.22 * (((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2)[..., None] / 2
+    return Image.fromarray((np.clip(a * vig, 0, 1) * 255).astype(np.uint8))
 
 
 def shadow_text(im, xy, text, font, fill=WHITE, blur=10, alpha=170):
@@ -142,6 +162,7 @@ def main():
     im = vivid(b.cover_fit(os.path.join(HERE, "photos", "jatiluwih_167693979.jpg"), W, H, (0.58, 0.38)))
     im = b.shade(im, top=0.40, bottom=0.0001, strength=0.0).convert("RGBA")
     top = desk_layer(im)
+    im = golden(im).convert("RGBA")
     b.put_logo(im, width=300, y=24)
     fh = b.font(b.HEAVY, 124)
     y = 168

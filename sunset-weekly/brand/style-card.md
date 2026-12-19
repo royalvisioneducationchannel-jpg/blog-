@@ -11,4 +11,4 @@
 - Headline: Inter Display Black caps, centred + one Playfair Display italic line (white or amber).
 - Red rounded pill tags (IBM Plex Mono). Bottom strip: outlined mono pill "SAVE BEFORE YOU FLY" left, "SWIPE →" right, thin progress line + red dot (carousels only).
 - Carousel inner slides: circle detail photo with red tick, red "STEP 0n" pill, big centred caps copy.
-- S01 exception: client reference = handwritten "invitation" note on sky (Caveat 700, white, tilted 6°, underline + small red heart). Use for invitation-type posts only.
+- S01 exception: client reference = view through a window + pen note on the sky (Nanum Pen Script, near-black ink, tilted 8°, wobbly underline + outline heart). Real window photo only, no composites.

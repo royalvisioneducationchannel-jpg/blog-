@@ -12,4 +12,4 @@
 - Red rounded pill tags (IBM Plex Mono). Bottom strip: outlined mono pill "SAVE BEFORE YOU FLY" left, "SWIPE →" right, thin progress line + red dot (carousels only).
 - Carousel inner slides: circle detail photo with red tick, red "STEP 0n" pill, big centred caps copy.
 - S01 final: client wants text ON the empty space of the photo (negative space), never over the subject. Pick photos with a big clear area (sky/water/wall) and centre the type there. Simple: photo, white headline, subheading, small logo (white box).
-- S09 (Time Out reference): headline in black Inter Display Bold, sentence case, on tight amber highlight boxes per line; subheading white on black box; small logo bottom-left on white card; same light warm grade across photos; white 8px gutters. Magazine look, no dark poster panels.
+- S09: editorial magazine page like the client blog (white page, big clear logo top-left, red tag, thin rules, red Lemon Milk GLASGOW + Playfair italic, small mono photo captions). User: logo must be big and clear; take own ideas, not only references.

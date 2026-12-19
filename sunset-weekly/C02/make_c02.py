@@ -42,7 +42,21 @@ def logo(width):
     return sh
 
 
-def put_logo(im, width=420, y=30):
+def put_logo(im, width=420, y=30, box=False):
+    if box:  # logo on a clean white card so it reads on any photo
+        lg = Image.open(os.path.join(BRAND, "logo.png")).convert("RGBA")
+        lg = lg.crop(lg.getbbox())
+        lg = lg.resize((width, int(lg.height * width / lg.width)), Image.LANCZOS)
+        px, py = 28, 18
+        card = Image.new("RGBA", (lg.width + 2 * px, lg.height + 2 * py), (0, 0, 0, 0))
+        ImageDraw.Draw(card).rounded_rectangle((0, 0, card.width - 1, card.height - 1), 16, fill=(255, 255, 255, 255))
+        card.alpha_composite(lg, (px, py))
+        sh = Image.new("RGBA", (card.width + 40, card.height + 40), (0, 0, 0, 0))
+        blk = Image.new("RGBA", card.size, (0, 0, 0, 90))
+        sh.alpha_composite(blk, (20, 26)); sh = sh.filter(ImageFilter.GaussianBlur(10))
+        sh.alpha_composite(card, (20, 20))
+        im.alpha_composite(sh, ((W - sh.width) // 2, y - 20))
+        return
     lg = logo(width)
     im.alpha_composite(lg, ((W - lg.width) // 2, y))
 

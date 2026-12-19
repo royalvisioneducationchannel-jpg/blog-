@@ -23,7 +23,7 @@ def shadowed(layer, blur=10, alpha=0.45, off=(6, 8)):
 
 
 im = b.cover_fit(os.path.join(HERE, "photos", "window_523644188.jpg"), b.W, b.H, (0.95, 0.5)).convert("RGBA")
-b.put_logo(im, width=300, y=24)
+b.put_logo(im, width=300, y=30, box=True)
 
 # 1) heavy caps in the open sky (client grid style)
 cap = Image.new("RGBA", (b.W, 360), (0, 0, 0, 0))
@@ -31,7 +31,7 @@ d = ImageDraw.Draw(cap)
 fh = b.font(b.HEAVY, 112)
 d.text((64, 10), "YOUR NEXT", font=fh, fill=WHITE)
 d.text((64, 124), "CHAPTER", font=fh, fill=WHITE)
-im.alpha_composite(shadowed(cap, blur=14, alpha=0.35, off=(0, 6)), (0, 170))
+im.alpha_composite(shadowed(cap, blur=14, alpha=0.35, off=(0, 6)), (0, 185))
 
 # 2) pen note under it (reference): "starts in Greece" + wobbly underline + heart
 note = Image.new("RGBA", (b.W, 300), (0, 0, 0, 0))

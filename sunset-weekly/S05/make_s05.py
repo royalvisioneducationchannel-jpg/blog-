@@ -3,7 +3,7 @@ Client sheet: street-level Lisbon with the yellow tram HIGH in frame and cobbles
 scene; the 'quick-reference' idea from the Italian menu guide becomes a three-item packing strip on the
 pavement (blush cards with real product cut-outs + labels, like the reference). Headline + subheading below it.
 Real photos only (Adobe Stock free, isGenTech false); the case is a real product photo composited onto the
-pavement with matched grade, contact shadow and cast shadow. Logo all white, no card."""
+pavement with matched grade, contact shadow and cast shadow. Original logo, no card."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 for d in ("C02", "C07", "S04", "C05"):

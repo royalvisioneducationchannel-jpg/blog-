@@ -1,7 +1,7 @@
 """C05 · Thailand island hopping in four stops — 8-slide carousel, 1080x1350 (Sunset Weekly brand).
 Client sheet: adapt the Iceland road-trip carousel -> coastal bases; repeat a small numbered pin on each
 photo; NO ferry route lines (routes not confirmed). Copy exactly as the Carousels tab.
-Real photos only (Adobe Stock free, isGenTech false) — see credits.md. Logo with no white card."""
+Real photos only (Adobe Stock free, isGenTech false) — see credits.md. Original logo, no white card."""
 import os, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "C02"))
@@ -75,16 +75,8 @@ def label_tag(im, x, y, text):
 
 
 def put_logo(im, width=300, y=34):
-    """Logo all white with a soft shadow (no card): reads on every photo, incl. red/purple skies."""
-    lg = Image.open(os.path.join(b.BRAND, "logo.png")).convert("RGBA")
-    lg = lg.crop(lg.getbbox())
-    lg = lg.resize((width, int(lg.height * width / lg.width)), Image.LANCZOS)
-    white = Image.new("RGBA", lg.size, WHITE); white.putalpha(lg.getchannel("A"))
-    sh = Image.new("RGBA", (lg.width + 60, lg.height + 60), (0, 0, 0, 0))
-    blk = Image.new("RGBA", lg.size, (0, 0, 0, 0)); blk.putalpha(lg.getchannel("A").point(lambda v: v * 0.75))
-    sh.alpha_composite(blk, (30, 34)); sh = sh.filter(ImageFilter.GaussianBlur(9))
-    sh.alpha_composite(white, (30, 30))
-    im.alpha_composite(sh, ((W - sh.width) // 2, y - 30))
+    """Original brand logo as supplied (user: keep the main logo), soft shadow, no white card."""
+    b.put_logo(im, width=width, y=y)
 
 
 def counter(im, n):

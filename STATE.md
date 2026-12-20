@@ -18,3 +18,4 @@ Read this first in every new video session. Newest entry at the bottom.
 - 2026-12-20: Done through S03 (C04, S04, C07, S02, R03, S03 added). Next C05 → S05 → S08 → R04 → C03 → S07 → S10 → R05 → C06. Full handoff: sunset-weekly/HANDOFF.md; client brief: sunset-weekly/client_sheet.txt.
 - 2026-12-20 C05 Thailand island hopping: 8-slide carousel (cover, 4 stops with numbered pins, 2 booking tips, save), white logo no card, no ferry lines. Next S05.
 - 2026-12-20 S05 Lisbon cabin bag: funicular tram high, real cabin case composited on cobbles, blush 3-item packing strip (menu-guide reference), red box italic line. Next S08.
+- 2026-12-20 User: keep the ORIGINAL logo (red lettering + tagline, soft shadow, no card), not the all-white version. C05 + S05 re-rendered with it.

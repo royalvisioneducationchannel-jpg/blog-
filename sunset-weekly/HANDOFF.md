@@ -19,7 +19,7 @@ Read this first, then `brand/style-card.md`. The client brief for every piece is
   - Paid assets need the user's approval.
   - Record every asset in the piece's `credits.md`.
 - **Compositing:** allowed if it looks photo-real, for example the skyline printed on a real book in S03 using the page geometry, the paper's shading and grain, and a hand mask. Never stickers, tickets, handwriting or fake props: the user says these "look AI".
-- **Logo:** `brand/logo.png`, **never on a white card**, always clearly readable. On red or dark wood, make it all white with a soft shadow.
+- **Logo:** `brand/logo.png` as supplied (original red lettering + tagline, user wants the main logo), **never on a white card**, soft shadow, always clearly readable. Only on brand red or dark wood use the all-white version.
 - **Colours:** red (233,36,0), amber (255,168,1), blush (255,237,233), ink (23,23,23). The user wants brand colours in headlines, for example a red box behind a word or an amber italic. He dislikes dark/black backgrounds that clash with the palette.
 - **Type:** Inter Display Black for caps, Inter, and Playfair italic. **Don't add extra fonts or decorations.**
 - **Text:** must sit on clear space and be fully readable. Posts must look bright ("khili") and well filled, never empty.

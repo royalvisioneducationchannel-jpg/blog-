@@ -1,0 +1,153 @@
+===  Overview 22 6
+Sunset Weekly    /    January 2027    /    Editorial plan
+Instagram feed for UK travellers. Use the ID to find each production brief.
+Format | Planned | Approved | Posted | Creative direction
+Static | 10 | 0 | 0 | Lead with one recognisable travel detail and ask a simple question.
+Carousel | 6 | 0 | 0 | Give readers a route, comparison or checklist worth saving.
+Reel | 5 | 0 | 0 | Open on movement. Hold the last shot long enough to read the prompt.
+Total | 21 | 0 | 0 | Review approvals before scheduling the next batch.
+Production | Use the Posts, Carousels and Reels tabs for copy and design notes. Keep each ID with its creative and export.
+References | Open the blue link for inspiration. The brief explains what to adapt. Some video and carousel ideas become a single image.
+Photography | Use original or licensed travel photos from Unsplash, Pexels or your own library. Confirm the location and keep the credit details.
+Design | Start with a full-bleed image, a white headline over a shaded edge and a small Sunset Weekly logo. Use the approved brand kit for final colours.
+Partners | Keep advertiser links internal. Add the approved public tracking link and appropriate disclosure only when a campaign is confirmed.
+Timing | The times are test slots. Compare saves, shares and website visits against Instagram Insights after two weeks.
+Deadlines | Start four working days before publication. Submit two working days before. The calendar excludes weekends and the dates below.
+Source files | Sunset_Weekly_Social_Plan-Jan.xlsx supplies the topics and partners. A refrence(1).xlsx supplies the production workflow.
+Planned day off | 2026-12-25 00:00:00 | Sunset Weekly website
+Planned day off | 2026-12-28 00:00:00 | Instagram profile
+Planned day off | 2027-01-01 00:00:00 | Promo codes
+===  Calendar 26 15
+Sunset Weekly    /    January 2027    /    Publishing calendar
+Suggested UK times. Pakistan times include the local date. Assign a designer and update the three status fields here.
+ID | UK date | Format | Destination | Headline or opening hook | Client reference | UK time | Pakistan time | Designer | Start design | Design due | Design status | Approval | Posting
+R01 | 2027-01-01 00:00:00 | Reel | Belgium | What if your next adventure started on a train? | European city shortlist | 18:30:00 | 2027-01-01 23:30:00 | 2026-12-24 00:00:00 | 2026-12-30 00:00:00 | Not started | Pending | Not posted
+S06 | 2027-01-02 00:00:00 | Static | Austria | A cabin in the Austrian Alps or a five-star hotel? | Iceland or Scotland? | 11:00:00 | 2027-01-02 16:00:00 | 2026-12-24 00:00:00 | 2026-12-30 00:00:00 | Not started | Pending | Not posted
+C02 | 2027-01-04 00:00:00 | Carousel | UAE | Dubai departure checklist | Swiss trip mistakes | 18:30:00 | 2027-01-04 23:30:00 | 2026-12-24 00:00:00 | 2026-12-30 00:00:00 | Not started | Pending | Not posted
+S01 | 2027-01-05 00:00:00 | Static | Greece | Your next chapter starts in Greece | London travel invitation | 12:30:00 | 2027-01-05 17:30:00 | 2026-12-29 00:00:00 | 2026-12-31 00:00:00 | Not started | Pending | Not posted
+S09 | 2027-01-07 00:00:00 | Static | Scotland, UK | Glasgow after the encore | Time Out winter pubs | 12:30:00 | 2027-01-07 17:30:00 | 2026-12-31 00:00:00 | 2027-01-05 00:00:00 | Not started | Pending | Not posted
+R02 | 2027-01-08 00:00:00 | Reel | UAE | Which Yas Island park would you pick? | Three UK cards | 18:30:00 | 2027-01-08 23:30:00 | 2027-01-04 00:00:00 | 2027-01-06 00:00:00 | Not started | Pending | Not posted
+C04 | 2027-01-10 00:00:00 | Carousel | Netherlands | Three days in Amsterdam by train | Five days in Scotland | 11:00:00 | 2027-01-10 16:00:00 | 2027-01-05 00:00:00 | 2027-01-07 00:00:00 | Not started | Pending | Not posted
+S04 | 2027-01-11 00:00:00 | Static | Indonesia | Out of office in Bali | Vietnam landscapes | 12:30:00 | 2027-01-11 17:30:00 | 2027-01-05 00:00:00 | 2027-01-07 00:00:00 | Not started | Pending | Not posted
+C07 | 2027-01-13 00:00:00 | Carousel | USA | 10 things to check before New York | Top ten destinations | 18:30:00 | 2027-01-13 23:30:00 | 2027-01-07 00:00:00 | 2027-01-11 00:00:00 | Not started | Pending | Not posted
+S02 | 2027-01-14 00:00:00 | Static | Germany | Some journeys deserve a window seat | Iceland scenery | 12:30:00 | 2027-01-14 17:30:00 | 2027-01-08 00:00:00 | 2027-01-12 00:00:00 | Not started | Pending | Not posted
+R03 | 2027-01-15 00:00:00 | Reel | Netherlands to Czechia | You wake up in another country | Go İstanbul city film | 18:30:00 | 2027-01-15 23:30:00 | 2027-01-11 00:00:00 | 2027-01-13 00:00:00 | Not started | Pending | Not posted
+S03 | 2027-01-17 00:00:00 | Static | USA | Which New York photo makes the cover? | Time Out museum cover | 11:00:00 | 2027-01-17 16:00:00 | 2027-01-12 00:00:00 | 2027-01-14 00:00:00 | Not started | Pending | Not posted
+C05 | 2027-01-18 00:00:00 | Carousel | Thailand | Thailand island hopping in four stops | Iceland road trip | 18:30:00 | 2027-01-18 23:30:00 | 2027-01-12 00:00:00 | 2027-01-14 00:00:00 | Not started | Pending | Not posted
+S05 | 2027-01-20 00:00:00 | Static | Portugal | Lisbon with one cabin bag | Italian menu guide | 12:30:00 | 2027-01-20 17:30:00 | 2027-01-14 00:00:00 | 2027-01-18 00:00:00 | Not started | Pending | Not posted
+S08 | 2027-01-21 00:00:00 | Static | South Korea | Your first night in Seoul | London itinerary map | 12:30:00 | 2027-01-21 17:30:00 | 2027-01-15 00:00:00 | 2027-01-19 00:00:00 | Not started | Pending | Not posted
+R04 | 2027-01-22 00:00:00 | Reel | Japan | 7 days in Japan, one suitcase | First Japan trip tips | 18:30:00 | 2027-01-22 23:30:00 | 2027-01-18 00:00:00 | 2027-01-20 00:00:00 | Not started | Pending | Not posted
+C03 | 2027-01-24 00:00:00 | Carousel | Germany | Seven German cities to visit by train | Month-by-month travel | 11:00:00 | 2027-01-24 16:00:00 | 2027-01-19 00:00:00 | 2027-01-21 00:00:00 | Not started | Pending | Not posted
+S07 | 2027-01-25 00:00:00 | Static | Maldives | What’s in your Maldives beach bag? | Kuoni travel photo | 12:30:00 | 2027-01-25 17:30:00 | 2027-01-19 00:00:00 | 2027-01-21 00:00:00 | Not started | Pending | Not posted
+S10 | 2027-01-27 00:00:00 | Static | Spain | Barcelona in two colours | Europe map graphic | 12:30:00 | 2027-01-27 17:30:00 | 2027-01-21 00:00:00 | 2027-01-25 00:00:00 | Not started | Pending | Not posted
+R05 | 2027-01-29 00:00:00 | Reel | New Zealand | Three stops on New Zealand’s South Island | Wales road trip | 18:30:00 | 2027-01-29 23:30:00 | 2027-01-25 00:00:00 | 2027-01-27 00:00:00 | Not started | Pending | Not posted
+C06 | 2027-01-31 00:00:00 | Carousel | Maldives | What to pack for the Maldives | Family travel lessons | 11:00:00 | 2027-01-31 16:00:00 | 2027-01-26 00:00:00 | 2027-01-28 00:00:00 | Not started | Pending | Not posted
+===  Posts 15 10
+Sunset Weekly    /    January 2027    /    Static posts
+1080 × 1350 px. Use one photo unless specified. Put the subheading below the headline and keep the question in the caption.
+ID | UK date | Headline | Subheading | Client reference | How to adapt it | Photo and layout | Caption with CTA | Hashtags
+S06 | 2027-01-02 00:00:00 | A cabin in the Austrian Alps or a five-star hotel? | Keep the view or keep room service? | Iceland or Scotland? | Use the either-or question on one snowy photo. Stack CABIN and HOTEL at left with a small “or” between them. | Use a single Alpine cabin surrounded by peaks. Keep the advertiser in the flight-planning caption so the image makes no accommodation offer. | A snowy footpath to your front door or breakfast delivered to your room? We’re split. Before booking a remote stay, check how you’ll get there from the airport. Vote below. | #SunsetWeekly #AustrianAlps #CabinStay #WinterBreak
+S01 | 2027-01-05 00:00:00 | Your next chapter starts in Greece | Santorini, summer 2027 | London travel invitation | Borrow the invitation idea. Use one bright case as the focal point and put the question in the caption. | Place a colourful suitcase against white Santorini walls. Leave blue sky above the handle for the headline. | That whitewashed lane you keep sending each other could be the walk back to your hotel. Pick a week together before you start comparing flights. Who would you take to Santorini? | #SunsetWeekly #Santorini #GreekIslands #SummerPlanning
+S09 | 2027-01-07 00:00:00 | Glasgow after the encore | One gig and a whole weekend to explore | Time Out winter pubs | Turn the winter night-out angle into a gig poster. Use one wide stage shot over two smaller street crops. Omit dates and artist names. | Use three Glasgow photographs in a gig poster layout. Pair a sandstone façade with a stage and a late-night street scene. | Start with the gig, then build the weekend around it. Leave time for a walk past Glasgow’s sandstone buildings and a late bite near the venue. Tag your Glasgow weekend crew. | #SunsetWeekly #Glasgow #LiveMusic #ScotlandTravel
+S04 | 2027-01-11 00:00:00 | Out of office in Bali | One route to save before you switch off | Vietnam landscapes | Translate a landscape-led sequence into one frame. Keep two-thirds of the image for the terraces and use a small phone inset if needed. | Set a closed laptop beside a phone showing a saved Bali route. Keep the rice terraces in focus beyond the desk. | The best time to download the way back to your stay is while you still have Wi-Fi. Then close the laptop and give the rice terraces your full attention. Send this to someone overdue a break. | #SunsetWeekly #Bali #Ubud #OfflineMaps
+S02 | 2027-01-14 00:00:00 | Some journeys deserve a window seat | The Rhine Valley by rail | Iceland scenery | Freeze the landscape idea into a postcard. Keep the train window border and use a single line of type along the lower edge. | Frame a Rhine Valley vineyard and river bend through a train window. Set the headline against the shadowed interior. | A bend in the river, rows of vines and a village that disappears before you can get your camera out. For this stretch of the Rhine, put the phone down for a minute. Save this for your next rail trip. | #SunsetWeekly #RhineValley #GermanyByTrain #ScenicRail
+S03 | 2027-01-17 00:00:00 | Which New York photo makes the cover? | Your trip in print | Time Out museum cover | Use a magazine cover treatment. Duplicate one skyline photo in a book mock-up. Put a small NYC label above the title. | Blend a New York skyline photograph into the same image on an open photo book. Keep the book spine visible. | The skyline is the obvious cover. But what about that first slice of pizza, or the shopfront you passed every morning? Try picking just one image from your New York camera roll. Which photo belongs on your cover? | #SunsetWeekly #NewYork #TravelPhotography #PhotoBook
+S05 | 2027-01-20 00:00:00 | Lisbon with one cabin bag | Walking shoes, a light layer and a day bag | Italian menu guide | Use the quick-reference idea for a three-item packing strip. Put the tram high in frame and the packing strip on the pavement. | Pair a cabin case with a yellow Lisbon tram in the background. Use a street-level angle to show the cobbles. | Lisbon’s cobbles make a strong case for packing your most comfortable shoes. Wear the heaviest pair on the journey and leave a little room for the things you bring back. Save this for your Lisbon weekend. | #SunsetWeekly #Lisbon #PortugalTravel #CarryOnPacking
+S08 | 2027-01-21 00:00:00 | Your first night in Seoul | Save the way back to your hotel | London itinerary map | Turn the map into a phone insert. Add just two pins for the station and hotel. Use a fictional address and no personal data. | Focus on a phone showing a walking route. Blur the neon signs behind it and place the headline above the screen. | Bright signs are easy to remember until every street is lit up. Save your hotel’s name in Korean and a screenshot of the route from the station before heading out. Save this for your first night in Seoul. | #SunsetWeekly #Seoul #SouthKorea #TravelTech
+S07 | 2027-01-25 00:00:00 | What’s in your Maldives beach bag? | Start with the shoes | Kuoni travel photo | Build a single resort postcard. Use turquoise water as negative space and align the type with the boardwalk. | Photograph beach shoes beside a wooden boardwalk with turquoise water below. Leave the water clear for the headline. | You’ve packed for the flight. Now picture the short walk from your room to the beach. A pair of easy slip-ons might get more use than anything else in your case. What’s always in your beach bag? | #SunsetWeekly #Maldives #BeachEssentials #IslandHoliday
+S10 | 2027-01-27 00:00:00 | Barcelona in two colours | Mediterranean blue or mosaic orange? | Europe map graphic | Use a tiny Spain outline with a Barcelona pin instead of a full map. Sample two mosaic colours for the suitcase swatches. | Match a bright suitcase to Barcelona mosaic colours. Leave a strip of plain pavement for the headline. | Start with the colours of Barcelona’s mosaics and choose a case you’ll spot on the baggage belt. We’re torn between sea blue and burnt orange. Which suitcase colour would you pick? | #SunsetWeekly #Barcelona #SummerTravel #Luggage
+===  Carousels 11 10
+Sunset Weekly    /    January 2027    /    Carousel copy
+1080 × 1350 px. Use the headline on slide 1. Keep the slide number in one corner and add the final prompt below the last tip.
+ID | UK date | Cover | Client reference | How to adapt it | Slide copy after the cover | Final prompt | Caption with CTA | Hashtags
+C02 | 2027-01-04 00:00:00 | Dubai departure checklist | Swiss trip mistakes | Adapt the mistakes format into a pre-flight checklist. Use a Dubai skyline cover, then duplicate one tick-box layout with a small detail photo. | 2. Check entry rules for your passport and dates. / 3. Pack a light layer for air-conditioned spaces. / 4. Bring shoes you can walk in all day. / 5. Check your phone supports your chosen eSIM. / 6. Compare airport transfers for your arrival time. / 7. Save your hotel name and address offline. | Send this to your travel group. | What happens if your phone has no signal when you land? A screenshot of your hotel address is a small thing you’ll be glad you packed. Send this to your travel group. | #SunsetWeekly #DubaiTravel #DubaiTips #TravelChecklist
+C04 | 2027-01-10 00:00:00 | Three days in Amsterdam by train | Five days in Scotland | Use a day-by-day itinerary. Place a coral day label on each canal, museum and neighbourhood photograph. Use a ticket shape for both travel slides. | 2. From London, check your train time and arrival instructions. / 3. Day 1. Follow the canals from Centraal towards the Nine Streets. / 4. Day 2. Pick one Museumplein museum and book a time. / 5. Day 3. Browse the Jordaan before heading back. / 6. Leave a gap for apple pie or a warm stroopwafel. / 7. Check your return station, departure time and ticket. | Save your long weekend plan. | The trick to a long weekend in Amsterdam is leaving some of it empty. Give one museum a whole morning and let the canals decide where you stop for coffee. Save your long weekend plan. | #SunsetWeekly #Amsterdam #Eurostar #CityBreak
+C07 | 2027-01-13 00:00:00 | 10 things to check before New York | Top ten destinations | Keep the count, drop the ranking. Put two numbered tips on each card with one New York photo. Highlight the numbers in yellow. | 2. 01 Compare airport transfers. 02 Pin your hotel neighbourhood. / 3. 03 Check subway changes. 04 Map the walk from the station. / 4. 05 Compare mobile data options. 06 Download an offline map. / 5. 07 Book shows through official sellers. 08 Check venue bag rules. / 6. 09 Budget for meals and tax. 10 Allow for tips. | Save these ten planning tips. | The airport transfer that looks cheapest might leave you dragging a case across town. Check the last part of the journey too. Swipe through ten details to sort before New York. Save these ten planning tips. | #SunsetWeekly #NewYorkCity #NYCTravel #FirstTimeInNYC
+C05 | 2027-01-18 00:00:00 | Thailand island hopping in four stops | Iceland road trip | Change the road-trip stops to coastal bases. Repeat a small numbered pin on each photo. Avoid drawing direct ferry routes unless confirmed. | 2. Phuket. Start with the colourful streets of the Old Town. / 3. Phi Phi. Save time for the limestone cliffs. / 4. Krabi. Plan a boat trip to Railay Beach. / 5. Koh Lanta. Keep an evening free for sunset. / 6. Compare pier locations and onward transfers. / 7. Check seasonal sailings and luggage limits before booking. | Save this route for later. | Two ferries with the same destination can leave you at different piers. Check where you’ll arrive before booking your next transfer. Here are four places to build a southern Thailand trip around. Save this route for later. | #SunsetWeekly #Thailand #IslandHopping #KohLanta
+C03 | 2027-01-24 00:00:00 | Seven German cities to visit by train | Month-by-month travel | Replace months with city names. Use seven full-frame photos and a consistent station-sign label. Present independent choices, not a connected route. | 2. Berlin. Walk through history at the Brandenburg Gate. / 3. Hamburg. Head to the harbour for a waterfront walk. / 4. Munich. Browse the stalls at Viktualienmarkt. / 5. Cologne. Step outside the station for the cathedral. / 6. Dresden. Leave an afternoon for the art galleries. / 7. Heidelberg. Wander the lanes of the old town. / 8. Frankfurt. Photograph the skyline from the riverbank. | Pick your first rail stop. | If you could step off a train and walk straight to a cathedral, a harbour or a market, which would you choose? These seven cities make very different starting points. Pick your first rail stop. | #SunsetWeekly #GermanyTravel #TrainTravel
+C06 | 2027-01-31 00:00:00 | What to pack for the Maldives | Family travel lessons | Turn each lesson into one packing choice. Shoot one overhead flat lay, crop six details and finish with the complete bag. | 2. Check your island transfer’s baggage limit first. / 3. Choose a case that fits the smallest allowance. / 4. Pack a spare swimsuit for the next dip. / 5. Add slip-on shoes for the walk to the beach. / 6. Bring a cover-up for the trip back to lunch. / 7. Keep a change of clothes and essentials in your day bag. | Share this packing checklist. | Your international flight is only part of the journey. Check the luggage allowance for the final transfer to your island before deciding which case to take. Share this packing checklist. | #SunsetWeekly #MaldivesTravel #PackingList #TravelTips
+===  Reels 10 12
+Sunset Weekly    /    January 2027    /    Reel scripts
+1080 × 1920 px. Show the hook in the first three seconds. Use licensed music, keep text clear of the app controls and end on the audience prompt.
+ID | UK date | Opening hook | Client reference | How to adapt it | Shot list in seconds | Screen text in order | Final prompt | Audio cues | Caption with CTA | Hashtags
+R01 | 2027-01-01 00:00:00 | What if your next adventure started on a train? | European city shortlist | Turn the city list into three Brussels stops. Use five stills with a slow push in. Match the window edge to the square. | Duration 22 seconds / 0–3 London St Pancras / 3–7 Train window / 7–12 Grand Place / 12–16 Waffle close-up / 16–22 Square at dusk + question | London to Brussels / First stop, Grand Place / Waffle break / Stay for the lights | Who gets the window seat? | Station chime, light beat, square ambience | A waffle in a paper sleeve, a wander through Grand Place and one reason to stay until dark. Watch the façades light up before heading back to the station. Who gets the window seat? | #SunsetWeekly #Brussels #Eurostar #BelgiumTravel
+R02 | 2027-01-08 00:00:00 | Which Yas Island park would you pick? | Three UK cards | Take only the three-choice structure. Give each park one number and one verb. Use cleared venue stills if ride footage is unavailable. | Duration 30 seconds / 0–3 Launch close-up / 3–8 Ferrari World / 8–13 Warner Bros. World / 13–18 Yas Waterworld / 18–24 Dinner / 24–30 Island overview + prompt | Pick one park / 01 Race / 02 Step into a film / 03 Make a splash / Yas Island, Abu Dhabi | Tag your theme park partner. | Three drum hits, splash, soft outro | One day on Yas Island. Would you spend it chasing speed, stepping into a film or heading straight for the water? Pick one park and leave dinner by the waterfront for afterwards. Tag your theme park partner. | #SunsetWeekly #YasIsland #AbuDhabi #ThemeParks
+R03 | 2027-01-15 00:00:00 | You wake up in another country | Go İstanbul city film | Borrow the single-city reveal. Use a curtain wipe between two stills. Save the city name for the first Prague shot. Confirm the overnight service for the dates shown. | Duration 23 seconds / 0–3 Amsterdam platform / 3–8 Cabin curtain closes / 8–12 Black frame to morning coffee / 12–18 Prague street / 18–23 Bed or seat poll | Bedtime in Amsterdam / Lights out / Morning coffee / Hello, Prague | Would you book a seat or a bed? | Rail rhythm, brief silence, cup clink | Close the curtain in Amsterdam and start the next morning with Prague on the itinerary. Compare the sleeping options and check the timetable for your dates before you book. Would you book a seat or a bed? | #SunsetWeekly #NightTrain #Prague #EuropeanSleeper
+R04 | 2027-01-22 00:00:00 | 7 days in Japan, one suitcase | First Japan trip tips | Use three packing tips. Shoot a single overhead packing session and intercut three licensed city photos. Match each garment colour to its city. | Duration 24 seconds / 0–3 Open case / 3–8 Trainers to Tokyo crossing / 8–13 Light layer to Kyoto lane / 13–18 Casual shirt to Osaka food stall / 18–24 Empty corner + question | 7 days in Japan / Tokyo on foot / Layers for Kyoto / Osaka after dark / Leave room for souvenirs | What would you leave at home? | Zip sound, three soft beats, market ambience | Three outfits you can mix, one pair of shoes you’ve already broken in and a corner left empty for souvenirs. That’s our starting point for a week in Japan. What would you leave at home? | #SunsetWeekly #JapanTravel #PackingTips #OneBagTravel
+R05 | 2027-01-29 00:00:00 | Three stops on New Zealand’s South Island | Wales road trip | Use a windscreen frame and three place labels. A simple line between names replaces a map animation. Use passenger footage or stock stills. | Duration 26 seconds / 0–3 Keys in hand / 3–7 Christchurch street / 7–13 Lake Tekapo shoreline / 13–20 Aoraki mountain view / 20–26 Hold the three stops + prompt | South Island by road / Christchurch / Lake Tekapo / Aoraki Mount Cook / Save the stops | Save this drive for your next trip. | Keys, soft guitar, wind over the lake | Start in Christchurch, pause beside the blue water at Lake Tekapo and leave time for the mountain views at Aoraki / Mount Cook. Which stop would get an extra night? Save this drive for your next trip. | #SunsetWeekly #NewZealand #SouthIsland #RoadTrip
+===  Partners 26 6
+Sunset Weekly    /    January 2027    /    Advertisers and article ideas
+Internal references from the January plan. Confirm the audience, campaign and public link before mentioning a partner. Article titles are proposals.
+ID | Article idea | Advertiser | Second partner | Original concept
+R01 | London to Brussels by train | Eurostar | What if your next adventure started on a train?
+S06 | Flights and onward travel to the Austrian Alps | Flightnetwork | Would you choose this over a five-star hotel?
+C02 | Dubai departure checklist | Holafly | Samsonite UK | Everything you need before travelling to Dubai
+S01 | Greek island packing guide | American Tourister | Your next chapter starts in Greece
+S09 | Glasgow live events and weekend guide | Skiddle | One weekend. A thousand memories.
+R02 | Yas Island park tickets and day plans | Yas Island | I’d fly to Abu Dhabi just for this!
+C04 | London to Amsterdam weekend guide | Eurostar | How to spend 3 perfect days in Amsterdam
+S04 | Bali mobile data guide | eSIM | Your office can wait. Bali can’t.
+C07 | New York mobile plans and live shows | Lyca Mobile US | Ticketmaster | 10 things to know before visiting New York
+S02 | Scenic Rhine rail journeys | Editorial | Some journeys deserve a window seat
+R03 | Overnight rail to Prague | European Sleeper UK | POV: You wake up in another country
+S03 | New York photo spots and keepsakes | Printerpix US | Take memories home, too
+C05 | Thai island ferry planner | 12Go APAC | The ultimate Thailand island-hopping guide
+S05 | A carry-on weekend in Lisbon | Samsonite UK | Pack less. Explore more.
+S08 | Seoul connectivity and arrival guide | Holafly | Your Seoul adventure starts here
+R04 | Japan packing list for one week | LEVEL8 Luggage | 7 days in Japan, one suitcase
+C03 | German city breaks by train | Editorial | 7 incredible places to visit in Germany by train
+S07 | Maldives footwear and beach essentials | Crocs UK | Good shoes. Great adventures.
+S10 | Barcelona summer packing list | Nere | The only baggage you need this summer
+R05 | South Island car hire and driving route | Europcar NZ | The South Island road trip I’d take twice
+C06 | Maldives luggage and footwear guide | CALPAK | Crocs UK | What to pack for a Maldives holiday
+===  References 52 6
+Sunset Weekly    /    January 2027    /    Client reference list
+The calendar uses 21 examples. The remaining links are alternatives. Two repeated links appear once each. Slide links retain the selected image number.
+No. | Open reference | Used for | Example or review note | Original link without tracking
+1 | Instagram post | Reserve | Alternative for creative review | https://www.instagram.com/p/CsnoKE2gejP/
+2 | YouTube | Reserve | YouTube video | https://youtu.be/uaxJEpvgiWg
+3 | Instagram post | S03 | Time Out museum cover | https://www.instagram.com/p/DgsEDhpG4CK/
+4 | Instagram reel | R02 | Three UK cards | https://www.instagram.com/reel/DgvdYunoyQS/
+5 | Instagram reel | Reserve | Alternative for creative review | https://www.instagram.com/reel/DepZMprOVvO/
+6 | Instagram post | Reserve | Alternative for creative review | https://www.instagram.com/p/Dfj-0vnAsUp/
+7 | Instagram reel | Reserve | Alternative for creative review | https://www.instagram.com/reel/DdU5p43P7Ux/
+8 | Instagram post | Reserve | Alternative for creative review | https://www.instagram.com/p/DgM_lVIAcg3/
+9 | Instagram post | Reserve | Alternative for creative review | https://www.instagram.com/p/DgafBW7M5S-/
+10 | Instagram post | Reserve | Alternative for creative review | https://www.instagram.com/p/DgeTA9Wgwhf/
+11 | Slide 5 | C07 | Top ten destinations | https://www.instagram.com/p/DgFy7nPCnBJ/?img_index=5
+12 | Instagram reel | Reserve | Alternative for creative review | https://www.instagram.com/reel/DdeLQoQRiU9/
+13 | Instagram reel | Reserve | Alternative for creative review | https://www.instagram.com/reel/DgIZp42K2gZ/
+14 | Instagram reel | R01 | European city shortlist | https://www.instagram.com/reel/DgAKnCFP-mW/
+15 | Instagram reel | C03 | Month-by-month travel | https://www.instagram.com/reel/DgUi4t8R3Z2/
+16 | Instagram reel | Reserve | Alternative for creative review | https://www.instagram.com/reel/Df47o-9t1k6/
+17 | Instagram reel | Reserve | Alternative for creative review | https://www.instagram.com/reel/DeNvdK4M5ZG/
+18 | Instagram reel | Reserve | Alternative for creative review | https://www.instagram.com/reel/Df9dOKaSUvD/
+19 | Instagram post | Reserve | Alternative for creative review | https://www.instagram.com/p/DgN3Rw5iLFv/
+20 | Instagram post | Reserve | Alternative for creative review | https://www.instagram.com/p/De1RZlZsUzd/
+21 | Instagram post | R03 | Go İstanbul city film | https://www.instagram.com/p/De1nCPrgJPL/
+22 | Slide 4 | S06 | Iceland or Scotland? | https://www.instagram.com/p/DfuYpdRl2PP/?img_index=4
+23 | Instagram reel | S02 | Iceland scenery | https://www.instagram.com/reel/DfxfKdPKxpV/
+24 | Instagram post | S09 | Time Out winter pubs | https://www.instagram.com/p/DfwzztEijdE/
+25 | Instagram reel | Reserve | Alternative for creative review | https://www.instagram.com/reel/DfufCd1IJwi/
+26 | Instagram post | Reserve | Alternative for creative review | https://www.instagram.com/p/DfkFe6ZgS96/
+27 | Promo codes | Reserve | Check offers and expiry dates before use. | https://sunsetweekly.com/promocodes/
+28 | Instagram post | S01 | London travel invitation | https://www.instagram.com/p/Df4u1vPiIeJ/
+29 | Instagram reel | Reserve | Alternative for creative review | https://www.instagram.com/reel/Df5KJEjSc1G/
+30 | Instagram post | S08 | London itinerary map | https://www.instagram.com/p/DeWqYnkirxo/
+31 | Instagram reel | Reserve | Unavailable during review. Skip this link. | https://www.instagram.com/reel/DexQctpxdaL/
+32 | Slide 2 | S04 | Vietnam landscapes | https://www.instagram.com/p/DdWgtBIAAIB/?img_index=2
+33 | Instagram post | S07 | Kuoni travel photo | https://www.instagram.com/p/DfCq6rwAQ0f/
+34 | Instagram post | Reserve | Alternative for creative review | https://www.instagram.com/p/DepyDWWAAdw/
+35 | Profile | Reserve | Backpacking profile | https://www.instagram.com/backpacking/
+36 | Instagram post | Reserve | Alternative for creative review | https://www.instagram.com/p/DfE0PsDM0E6/
+37 | Instagram reel | R04 | First Japan trip tips | https://www.instagram.com/reel/DdSasiPgy7U/
+38 | Instagram post | Reserve | Alternative for creative review | https://www.instagram.com/p/DeRxYGnsWoW/
+39 | Instagram reel | R05 | Wales road trip | https://www.instagram.com/reel/DfKZy_pPpeP/
+40 | Slide 5 | C05 | Iceland road trip | https://www.instagram.com/p/DfM5Gb8jWSU/?img_index=5
+41 | Slide 3 | C04 | Five days in Scotland | https://www.instagram.com/p/De3_NorDbwR/?img_index=3
+42 | Instagram post | S05 | Italian menu guide | https://www.instagram.com/p/Det0bO4IdT8/
+43 | Instagram reel | C06 | Family travel lessons | https://www.instagram.com/reel/DeXaF_8J9_b/
+44 | Instagram post | S10 | Europe map graphic | https://www.instagram.com/p/DfFR1-ADIX4/
+45 | Instagram reel | Reserve | Alternative for creative review | https://www.instagram.com/reel/Dezx5iloy7-/
+46 | Instagram reel | Reserve | Alternative for creative review | https://www.instagram.com/reel/DdDiG3UP9qb/
+47 | Slide 4 | C02 | Swiss trip mistakes | https://www.instagram.com/p/DeZ0mAmDBt7/?img_index=4

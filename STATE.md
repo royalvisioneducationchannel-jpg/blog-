@@ -16,3 +16,4 @@ Read this first in every new video session. Newest entry at the bottom.
 - Next: C04 → S04 → C07 → S02 → R03 … (work order). S01 suitcase version waits for user-bought AdobeStock_555077873.
 - 2026-12-19 R02 v2: user said v1 "simple, maza ni aya" -> added licensed music (Adobe 449233627, 126 BPM), beat-synced cuts, zoom-through transitions + whoosh, punch-ins with 0.8 deg tilt, drop flash, Bright-Pop teal-orange grade. Remember: reels need music + motion on beats from v1.
 - 2026-12-20: Done through S03 (C04, S04, C07, S02, R03, S03 added). Next C05 → S05 → S08 → R04 → C03 → S07 → S10 → R05 → C06. Full handoff: sunset-weekly/HANDOFF.md; client brief: sunset-weekly/client_sheet.txt.
+- 2026-12-20 C05 Thailand island hopping: 8-slide carousel (cover, 4 stops with numbered pins, 2 booking tips, save), white logo no card, no ferry lines. Next S05.

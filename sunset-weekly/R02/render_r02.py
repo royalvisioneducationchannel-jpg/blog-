@@ -3,7 +3,7 @@
 Client sheet (Reels tab): take only the three-choice structure of the reference (3 UK cards reel);
 one number + one verb per park; cleared stills if ride footage is unavailable.
 Shots: 0-3 launch close-up / 3-8 park 1 / 8-13 park 2 / 13-18 park 3 / 18-24 dinner / 24-30 island + prompt.
-Screen text: Pick one park / 01 Race / 02 Step into a film / 03 Make a splash / Yas Island, Abu Dhabi
+Screen text: Choose one park activity (user change 2026-12-22, was "Pick one park") / 01 Race / 02 Step into a film / 03 Make a splash / Yas Island, Abu Dhabi
 Final prompt: Tag your theme park partner.
 v2 (user: "bg music, zoom effects, colour grading"): licensed music bed (Adobe Stock 449233627, 126 BPM),
 every cut / punch-in / text pop lands on a beat; zoom-through transitions with whoosh; drop flash;
@@ -257,9 +257,9 @@ def text_layer(t):
         d.text(((W - d.textlength(lab, font=fm)) / 2, y + 24), lab, font=fm, fill=WHITE)
 
     if t < B(0):  # hook: one line per beat of the build
-        block([("One day on Yas Island", F(SERIF, 72), WHITE, PRE[0]),
-               ("PICK ONE", F(HEAVY, 176), WHITE, PRE[2]),
-               ("PARK", F(HEAVY, 176), AMBER, PRE[3])], 0, 980, align="center")
+        block([("CHOOSE ONE", F(HEAVY, 128), WHITE, PRE[0]),
+               ("PARK", F(HEAVY, 128), AMBER, PRE[2]),
+               ("ACTIVITY", F(HEAVY, 128), WHITE, PRE[3])], 0, 940, align="center")
     for k0, num, words in [(0, "01", ["RACE"]), (10, "02", ["STEP INTO", "A FILM"]), (20, "03", ["MAKE A", "SPLASH"])]:
         if B(k0) <= t < B(k0 + 10):
             fsz = 190 if len(words) == 1 else 150

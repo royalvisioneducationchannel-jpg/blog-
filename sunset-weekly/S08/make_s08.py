@@ -19,11 +19,11 @@ RED, AMBER, BLUSH, INK, WHITE = b.RED, b.AMBER, b.BLUSH, b.INK, (255, 255, 255)
 P = lambda f: os.path.join(HERE, "photos", f)
 stext = c7.shadow_text
 
-HEAD1, HEAD2 = "YOUR FIRST NIGHT", "in Seoul"
+HEAD1, HEAD_IN, HEAD2 = "YOUR FIRST NIGHT", "in", "SEOUL"
 SUB = "Save the way back to your hotel"
 # screen quad inside hand_cutout.png (1600x2000): TL, TR, BR, BL
 QUAD = [(551, 536), (1005, 533), (1001, 1486), (555, 1487)]
-SCALE, PX, PY = 0.86, None, 452                   # cut-out placement on the canvas
+SCALE, PX, PY = 0.86, None, 444                   # cut-out placement on the canvas
 
 
 def background():
@@ -77,11 +77,12 @@ def screen(sw, sh):
     pin(200, 1200, INK, "S"); tag(260, 1150, "Station")
     pin(780, 535, RED, "H"); tag(720, 450, "Your hotel", anchor="rm")
     # top card: fictional address
-    d.rounded_rectangle((30, 70, W2 - 30, 200), 30, fill=WHITE)
-    d.ellipse((60, 105, 120, 165), fill=RED)
-    d.text((90, 136), "H", font=b.font(b.HEAVY, 36), fill=WHITE, anchor="mm")
-    d.text((145, 112), "Your hotel", font=b.font(b.HEAVY, 40), fill=INK)
-    d.text((145, 158), "12 Sample-gil, Jung-gu, Seoul", font=b.font(b.MONO, 30), fill=(110, 110, 110))
+    CY = 250                                                                      # card sits below the front pill
+    d.rounded_rectangle((30, CY, W2 - 30, CY + 130), 30, fill=WHITE)
+    d.ellipse((60, CY + 35, 120, CY + 95), fill=RED)
+    d.text((90, CY + 66), "H", font=b.font(b.HEAVY, 36), fill=WHITE, anchor="mm")
+    d.text((145, CY + 42), "Your hotel", font=b.font(b.HEAVY, 40), fill=INK)
+    d.text((145, CY + 88), "12 Sample-gil, Jung-gu, Seoul", font=b.font(b.MONO, 30), fill=(110, 110, 110))
     # bottom sheet
     d.rounded_rectangle((0, H2 - 260, W2, H2 + 40), 40, fill=WHITE)
     d.rounded_rectangle((W2 / 2 - 60, H2 - 236, W2 / 2 + 60, H2 - 226), 5, fill=(210, 210, 210))
@@ -134,21 +135,44 @@ def phone_in_hand():
     return out
 
 
-def text(im):
-    b.put_logo(im, width=300, y=30)
+def headline_back(im):
+    """Back layer: logo, red box 'YOUR FIRST NIGHT', amber Playfair 'in' + giant white SEOUL.
+    The phone is pasted after this, so its top edge tucks over the foot of SEOUL (text behind object)."""
+    b.put_logo(im, width=300, y=26)
     cx = W // 2
-    stext(im, (cx, 118), HEAD1, b.font(b.HEAVY, 104), anchor="ma", alpha=220, blur=12)
-    stext(im, (cx, 222), HEAD2, b.font(b.SERIF, 104), fill=AMBER, anchor="ma", alpha=230, blur=12)
+    # red box row
+    f1 = b.font(b.HEAVY, 70)
+    d = ImageDraw.Draw(im)
+    tw = d.textlength(HEAD1, font=f1)
+    bx0, by0, bx1, by1 = cx - tw / 2 - 30, 140, cx + tw / 2 + 30, 232
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle((bx0 + 6, by0 + 12, bx1 + 6, by1 + 12), fill=(0, 0, 0, 120))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
+    d = ImageDraw.Draw(im)
+    d.rectangle((bx0, by0, bx1, by1), fill=RED)
+    d.text((cx, (by0 + by1) / 2 + 2), HEAD1, font=f1, fill=WHITE, anchor="mm")
+    # 'in' (amber italic) + SEOUL (giant caps), centred as one group
+    fi, fs = b.font(b.SERIF, 118), b.font(b.HEAVY, 232)
+    wi, ws, gap = d.textlength(HEAD_IN, font=fi), d.textlength(HEAD2, font=fs), 22
+    x0 = cx - (wi + gap + ws) / 2
+    base = 456                                                                   # baseline of SEOUL
+    stext(im, (x0, base - 10), HEAD_IN, fi, fill=AMBER, anchor="ls", alpha=230, blur=12)
+    stext(im, (x0 + wi + gap, base), HEAD2, fs, anchor="ls", alpha=200, blur=16)
+
+
+def headline_front(im):
+    """Front layer: subheading pill just below SEOUL, over the phone's top bezel."""
+    cx = W // 2
     d = ImageDraw.Draw(im)
     f = b.font(b.INTER, 38)
     tw = d.textlength(SUB, font=f)
-    y = 360
+    y = 478
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((cx - tw / 2 - 32, y + 8, cx + tw / 2 + 32, y + 72), 32, fill=(0, 0, 0, 120))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    ImageDraw.Draw(sh).rounded_rectangle((cx - tw / 2 - 34, y + 10, cx + tw / 2 + 34, y + 76), 33, fill=(0, 0, 0, 140))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((cx - tw / 2 - 32, y, cx + tw / 2 + 32, y + 64), 32, fill=RED)
-    d.text((cx, y + 32), SUB, font=f, fill=WHITE, anchor="mm")
+    d.rounded_rectangle((cx - tw / 2 - 34, y, cx + tw / 2 + 34, y + 66), 33, fill=AMBER)
+    d.text((cx, y + 33), SUB, font=f, fill=INK, anchor="mm")
 
 
 def main():
@@ -158,6 +182,7 @@ def main():
     for y in range(H):
         g.putpixel((0, y), int(140 * max(0, 1 - y / 480) ** 1.2))
     top.putalpha(g.resize(im.size)); im.alpha_composite(top)
+    headline_back(im)
     ph = phone_in_hand()
     phone_cx = int((QUAD[0][0] + QUAD[1][0]) / 2 * SCALE)
     phone_top = int(498 * SCALE)
@@ -168,7 +193,7 @@ def main():
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(24)))
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); lay.paste(ph, (x, y), ph)
     im.alpha_composite(lay)
-    text(im)
+    headline_front(im)
     im.convert("RGB").save(os.path.join(HERE, "S08_seoul.jpg"), quality=93)
 
 

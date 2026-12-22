@@ -20,3 +20,4 @@ Read this first in every new video session. Newest entry at the bottom.
 - 2026-12-20 S05 Lisbon cabin bag: funicular tram high, real cabin case composited on cobbles, blush 3-item packing strip (menu-guide reference), red box italic line. Next S08.
 - 2026-12-20 User: keep the ORIGINAL logo (red lettering + tagline, soft shadow, no card), not the all-white version. C05 + S05 re-rendered with it.
 - 2026-12-20 S08 Seoul first night: Adobe free licences stopped (invalid request); user OK'd Unsplash. Real hand+phone (Unsplash, Adobe bg removal) on blurred Seoul neon, drawn 2-pin route map on screen, fictional address. photoshop-api.adobe.io added to env. Next R04.
+- 2026-12-22 Client: S08 text looks "plain text" -> redo S08 headline with designed type first in the next chat, then R04. HANDOFF.md updated (photo sources, logo rule, templates).

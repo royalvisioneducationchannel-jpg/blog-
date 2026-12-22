@@ -209,9 +209,9 @@ def render(variant):
 
 
 def main():
-    v = sys.argv[1] if len(sys.argv) > 1 else "A"
+    v = sys.argv[1] if len(sys.argv) > 1 else "final"
     out = "S08_seoul.jpg" if v == "final" else f"S08_seoul_option{v}.jpg"
-    render(os.environ.get("S08_VARIANT", "A") if v == "final" else v).save(os.path.join(HERE, out), quality=93)
+    render(os.environ.get("S08_VARIANT", "B") if v == "final" else v).save(os.path.join(HERE, out), quality=93)
 
 
 if __name__ == "__main__":

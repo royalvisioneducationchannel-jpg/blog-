@@ -135,66 +135,83 @@ def phone_in_hand():
     return out
 
 
-def headline_back(im):
-    """Back layer: logo, red box 'YOUR FIRST NIGHT', amber Playfair 'in' + giant white SEOUL.
-    The phone is pasted after this, so its top edge tucks over the foot of SEOUL (text behind object)."""
-    b.put_logo(im, width=300, y=26)
-    cx = W // 2
-    # red box row
-    f1 = b.font(b.HEAVY, 70)
-    d = ImageDraw.Draw(im)
-    tw = d.textlength(HEAD1, font=f1)
-    bx0, by0, bx1, by1 = cx - tw / 2 - 30, 140, cx + tw / 2 + 30, 232
+def shadow_box(im, box, fill, radius=0, blur=14, off=(6, 14), alpha=130):
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rectangle((bx0 + 6, by0 + 12, bx1 + 6, by1 + 12), fill=(0, 0, 0, 120))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
-    d = ImageDraw.Draw(im)
-    d.rectangle((bx0, by0, bx1, by1), fill=RED)
-    d.text((cx, (by0 + by1) / 2 + 2), HEAD1, font=f1, fill=WHITE, anchor="mm")
-    # 'in' (amber italic) + SEOUL (giant caps), centred as one group
-    fi, fs = b.font(b.SERIF, 118), b.font(b.HEAVY, 232)
-    wi, ws, gap = d.textlength(HEAD_IN, font=fi), d.textlength(HEAD2, font=fs), 22
-    x0 = cx - (wi + gap + ws) / 2
-    base = 456                                                                   # baseline of SEOUL
-    stext(im, (x0, base - 10), HEAD_IN, fi, fill=AMBER, anchor="ls", alpha=230, blur=12)
-    stext(im, (x0 + wi + gap, base), HEAD2, fs, anchor="ls", alpha=200, blur=16)
+    x0, y0, x1, y1 = box
+    ImageDraw.Draw(sh).rounded_rectangle((x0 + off[0], y0 + off[1], x1 + off[0], y1 + off[1]), radius, fill=(0, 0, 0, alpha))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
+    ImageDraw.Draw(im).rounded_rectangle(box, radius, fill=fill)
 
 
-def headline_front(im):
-    """Front layer: subheading pill just below SEOUL, over the phone's top bezel."""
+def headline_a(im):
+    """Option A, centred lockup: amber Playfair line, then a red brand panel holding SEOUL + subheading.
+    The phone's top edge overlaps the panel's foot (layered depth; no letters hidden)."""
     cx = W // 2
+    stext(im, (cx, 222), "Your first night in", b.font(b.SERIF, 92), fill=AMBER, anchor="ms", alpha=230, blur=12)
     d = ImageDraw.Draw(im)
-    f = b.font(b.INTER, 38)
-    tw = d.textlength(SUB, font=f)
-    y = 478
-    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((cx - tw / 2 - 34, y + 10, cx + tw / 2 + 34, y + 76), 33, fill=(0, 0, 0, 140))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
+    fs, fsub = b.font(b.HEAVY, 206), b.font(b.INTER, 38)
+    ws = d.textlength(HEAD2, font=fs)
+    x0, x1 = cx - ws / 2 - 54, cx + ws / 2 + 54
+    shadow_box(im, (x0, 252, x1, 540), RED)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((cx - tw / 2 - 34, y, cx + tw / 2 + 34, y + 66), 33, fill=AMBER)
-    d.text((cx, y + 33), SUB, font=f, fill=INK, anchor="mm")
+    d.text((cx, 430), HEAD2, font=fs, fill=WHITE, anchor="ms")
+    d.line([(cx - 60, 456), (cx + 60, 456)], fill=AMBER, width=4)
+    d.text((cx, 484), SUB, font=fsub, fill=WHITE, anchor="mm")
 
 
-def main():
+def headline_b(im):
+    """Option B, editorial left-aligned: amber Playfair line over heavy caps, subheading with a red rule."""
+    x = 64
+    stext(im, (x, 236), "Your first night", b.font(b.SERIF, 104), fill=AMBER, anchor="ls", alpha=230, blur=12)
+    stext(im, (x - 4, 404), "IN SEOUL", b.font(b.HEAVY, 168), anchor="ls", alpha=200, blur=16)
+    d = ImageDraw.Draw(im)
+    d.rectangle((x, 438, x + 8, 492), fill=RED)
+    stext(im, (x + 30, 465), SUB, b.font(b.INTER, 42), anchor="lm", alpha=200, blur=8)
+
+
+def place_phone(im, scale, cx, top, angle=0.0):
+    global SCALE
+    SCALE = scale
+    ph = phone_in_hand()
+    ax, ay = (QUAD[0][0] + QUAD[1][0]) / 2 * scale, 498 * scale                  # phone top-centre in the cut-out
+    if angle:
+        w0, h0 = ph.size
+        ph = ph.rotate(angle, resample=Image.BICUBIC, expand=True)
+        import math
+        t = math.radians(-angle)                                                 # PIL rotates counter-clockwise
+        dx, dy = ax - w0 / 2, ay - h0 / 2
+        ax = ph.width / 2 + dx * math.cos(t) - dy * math.sin(t)
+        ay = ph.height / 2 + dx * math.sin(t) + dy * math.cos(t)
+    x, y = int(cx - ax), int(top - ay)
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))                                # soft shadow off the hand/phone
+    blk = Image.new("RGBA", ph.size, (0, 0, 0, 0)); blk.putalpha(ph.getchannel("A").point(lambda v: v * 0.55))
+    sh.paste(blk, (x + 16, y + 26), blk)
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(26)))
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); lay.paste(ph, (x, y), ph)
+    im.alpha_composite(lay)
+
+
+def render(variant):
     im = background()
     top = Image.new("RGBA", im.size, (0, 0, 0, 0))                              # gentle shade behind headline
     g = Image.new("L", (1, H), 0)
     for y in range(H):
-        g.putpixel((0, y), int(140 * max(0, 1 - y / 480) ** 1.2))
+        g.putpixel((0, y), int(150 * max(0, 1 - y / 560) ** 1.2))
     top.putalpha(g.resize(im.size)); im.alpha_composite(top)
-    headline_back(im)
-    ph = phone_in_hand()
-    phone_cx = int((QUAD[0][0] + QUAD[1][0]) / 2 * SCALE)
-    phone_top = int(498 * SCALE)
-    x, y = W // 2 - phone_cx, PY - phone_top
-    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))                                # soft shadow off the hand/phone
-    blk = Image.new("RGBA", ph.size, (0, 0, 0, 0)); blk.putalpha(ph.getchannel("A").point(lambda v: v * 0.5))
-    sh.paste(blk, (x + 14, y + 22), blk)
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(24)))
-    lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); lay.paste(ph, (x, y), ph)
-    im.alpha_composite(lay)
-    headline_front(im)
-    im.convert("RGB").save(os.path.join(HERE, "S08_seoul.jpg"), quality=93)
+    b.put_logo(im, width=300, y=26)
+    if variant == "A":
+        headline_a(im)
+        place_phone(im, 0.80, W // 2, 508)
+    else:
+        headline_b(im)
+        place_phone(im, 0.76, 640, 560, angle=-5)
+    return im.convert("RGB")
+
+
+def main():
+    v = sys.argv[1] if len(sys.argv) > 1 else "A"
+    out = "S08_seoul.jpg" if v == "final" else f"S08_seoul_option{v}.jpg"
+    render(os.environ.get("S08_VARIANT", "A") if v == "final" else v).save(os.path.join(HERE, out), quality=93)
 
 
 if __name__ == "__main__":

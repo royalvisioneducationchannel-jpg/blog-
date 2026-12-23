@@ -1,11 +1,20 @@
-"""Boarding Pass 2027: ~90 s reel, 1080x1920 @30 fps (Sunset Weekly). On-screen text + music only.
-Script (Boarding_Pass_2027_reel_script.docx, 23 Dec 2026): 3 s hook, 12 places x 7 s, 3 s end.
-Each place: 0.0 s ticket slides in (month, city, travel time) / 0.5-3.5 s one bullet every 0.7 s with a new
-picture each time / 3.5-7.0 s all five bullets hold, then the ticket tears.
-Pictures: real photos only (Pexels free licence, see credits.md). Music: AdobeStock_511566983
-"Summer Journey Pop" time-stretched from 93.75 to 85.7 BPM so one beat = 0.7 s = one bullet.
-Travel times are estimates from London (the script asks for them but gives none); marked with "≈"."""
-import os, sys, subprocess, wave
+"""Boarding Pass 2027: 90 s reel, 1080x1920 @30 fps (Sunset Weekly). On-screen text + music only.
+Script: Boarding_Pass_2027_reel_script.docx (23 Dec 2026): 3 s hook, 12 places x 7 s, 3 s end.
+Each place: 0.0 s the pass arrives (month, city, travel time) / 0.5-3.5 s one line every 0.7 s with a new
+picture each time / 3.5-7.0 s all five lines hold, then the ticket tears.
+
+v2 design (user: "v1 looks AI-made, make it professional / Pinterest motion / better fonts"):
+- Follows brand/style-card.md: no emoji, stickers, glow or gradients; Lemon Milk display caps + Inter body,
+  Playfair italic accent, IBM Plex Mono tags; red #E92400, amber, blush #FFEDE9, ink; square corners, thin rules,
+  small red category tags (like sunsetweekly.com).
+- Editorial poster layout: blush paper page, framed photo on top, a real boarding pass below. The pass has
+  a perforation under its stub and tears along it at the end of every place.
+- Motion: split-flap month (departure board), route line drawn with the plane moving along it, masked type
+  reveals, photo push on every line, departure-board end card listing all 12 trips.
+- The script's emoji markers become the script's own categories: EVENT, GO, DO, EAT, TIP.
+Pictures: real photos (Pexels / Adobe Stock free), see credits.md. Music: AdobeStock_511566983, slowed so one
+beat = 0.7 s = one line. Travel times are estimates from London (the script asks for them but gives none)."""
+import os, sys, subprocess, wave, random
 from functools import lru_cache
 import numpy as np
 import cv2
@@ -13,83 +22,453 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "R04"))
-import render_r04 as r                       # window(), grade(), ease(), ease_out(), _shadowed(), make_logo()
+sys.path.insert(0, HERE)
+import render_r04 as r                       # LUT, ease(), ease_out(), make_logo()
+from photos_bp27 import PICS
 
-PH = os.path.join(HERE, "photos")
-SRC = os.path.join(HERE, "src")
-OUT = os.path.join(HERE, "out")
-W, H, FPS, SR = r.W, r.H, 30, 48000
+PH, SRC, OUT = (os.path.join(HERE, d) for d in ("photos", "src", "out"))
+BRAND = os.path.join(HERE, "..", "brand")
+W, H, FPS, SR = 1080, 1920, 30, 48000
 HOOK, STEP, NC = 3.0, 7.0, 12
-DUR = HOOK + STEP * NC + 3.0                 # 90 s
 T_END = HOOK + STEP * NC
+DUR = T_END + 3.0
 BEAT = 0.7
+BUL = [0.5 + k * BEAT for k in range(5)]
+TEAR = 6.1
 
 FD = "/usr/share/fonts/opentype/inter/"
-HEAVY, BOLD = FD + "InterDisplay-Black.otf", FD + "Inter-Bold.otf"
-SERIF = os.path.join(r.BRAND, "playfair-display-latin-600-italic.woff")
-MONO = os.path.join(r.BRAND, "ibm-plex-mono-latin-500-normal.woff")
-EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
+LEMON = os.path.join(BRAND, "LEMONMILK-Regular.ttf")
+INTER_SB, INTER_B = FD + "Inter-SemiBold.otf", FD + "Inter-Bold.otf"
+SERIF = os.path.join(BRAND, "playfair-display-latin-700-italic.woff")
+MONO = os.path.join(BRAND, "ibm-plex-mono-latin-500-normal.woff")
 F = lambda p, s: ImageFont.truetype(p, s)
-RED, AMBER, INK, BLUSH, WHITE = (233, 36, 0), (255, 168, 1), (23, 23, 23), (255, 237, 233), (255, 255, 255)
-GREY = (120, 112, 110)
+RED, AMBER, INK, WHITE = (233, 36, 0), (255, 168, 1), (23, 23, 23), (255, 255, 255)
+BLUSH, PAPER, GREY = (255, 237, 233), (255, 251, 249), (118, 108, 105)
 
-# month, city, flag, code, travel time (estimate from London), five bullets (emoji, text: script word for word)
+TAGS = ["EVENT", "GO", "DO", "EAT", "TIP"]
+# month, city, code, travel time (estimate from London), five lines (script, word for word)
 PLACES = [
-    ("JAN", "Cape Town", "🇿🇦", "CPT", "≈ 11h 45m", [
-        ("🎉", "Minstrel street parade, 2 Jan"), ("📍", "Rainbow houses of Bo-Kaap"),
-        ("🐧", "Meet the penguins at Boulders Beach"), ("🍴", "Gatsby: a giant chip-stuffed sandwich"),
-        ("💡", "Take the cable car up Table Mountain")]),
-    ("FEB", "Rio de Janeiro", "🇧🇷", "GIG", "≈ 11h 50m", [
-        ("🎉", "Carnival, 5–9 Feb"), ("📍", "Hilltop Santa Teresa"), ("💃", "Join a free street party (bloco)"),
-        ("🍴", "Feijoada: black bean and pork stew"), ("💡", "Selarón Steps at 6am, no crowds")]),
-    ("MAR", "Dublin", "🇮🇪", "DUB", "≈ 1h 20m", [
-        ("🎉", "St Patrick’s Festival, 13–17 March"), ("📍", "Howth cliffs, 30 min by train"),
-        ("🎻", "Live trad music at The Cobblestone"), ("🍴", "Seafood chowder and brown bread"),
-        ("💡", "The big parade is on the 17th")]),
-    ("APR", "Bangkok", "🇹🇭", "BKK", "≈ 11h 30m", [
-        ("🎉", "Songkran water fight, 13–15 April"), ("📍", "Silom Road or Khao San Road"),
-        ("🛕", "Start the morning at Wat Pho"), ("🍴", "Mango sticky rice"), ("💡", "Buy a waterproof phone pouch")]),
-    ("MAY", "Gloucester", "🇬🇧", "GLO", "≈ 2h by train", [
-        ("🎉", "Cheese rolling race, 31 May"), ("📍", "Super-steep Cooper’s Hill"),
-        ("🏰", "Walk the cathedral’s film-famous cloisters"), ("🍴", "Double Gloucester cheese"),
-        ("💡", "Races start around noon. Come early")]),
-    ("JUN", "Lisbon", "🇵🇹", "LIS", "≈ 2h 40m", [
-        ("🎉", "Santo António street party, 12 June"), ("📍", "The lanes of Alfama"),
-        ("🌅", "Sunset at Miradouro da Graça"), ("🍴", "Grilled sardines and cherry ginjinha"),
-        ("💡", "Day trip: Sintra, 45 min by train")]),
-    ("JUL", "Tromsø", "🇳🇴", "TOS", "≈ 3h 30m", [
-        ("🎉", "Midnight sun until about 22 July"), ("📍", "Mount Storsteinen by cable car"),
-        ("🛶", "Go kayaking at midnight"), ("🍴", "Arctic king crab"), ("💡", "Climb the 1,200 Sherpa steps, ride down")]),
-    ("AUG", "Buñol and Valencia", "🇪🇸", "VLC", "≈ 2h 20m", [
-        ("🎉", "La Tomatina tomato fight, 25 Aug"), ("📍", "Futuristic City of Arts and Sciences"),
-        ("🚤", "Boat trip on Albufera lake"), ("🍴", "Paella in El Palmar, then iced horchata"),
-        ("💡", "You need a ticket. Book early")]),
-    ("SEP", "Munich", "🇩🇪", "MUC", "≈ 1h 50m", [
-        ("🎉", "Oktoberfest, 18 Sept–3 Oct"), ("📍", "Viktualienmarkt food stalls"),
-        ("🏄", "Watch surfers ride a river in the city"), ("🍴", "Hendl: crispy roast half-chicken"),
-        ("💡", "Entry is free. Arrive before 11am")]),
-    ("OCT", "Jaipur", "🇮🇳", "JAI", "≈ 11h · 1 stop", [
-        ("🎉", "Diwali, 29 Oct"), ("📍", "Glowing Johari Bazaar and Hawa Mahal"),
-        ("🏰", "Amber Fort early in the morning"), ("🍴", "Pyaaz kachori and a thick lassi"),
-        ("💡", "See the whole city lit from Nahargarh Fort")]),
-    ("NOV", "Mexico City", "🇲🇽", "MEX", "≈ 11h 45m", [
-        ("🎉", "Day of the Dead, 1–2 Nov"), ("📍", "Giant altar in the Zócalo"),
-        ("🕯️", "Candlelit cemetery night in Mixquic"), ("🍴", "Pan de muerto and hot chocolate"),
-        ("💡", "Come days early for the big parade")]),
-    ("DEC", "Sydney", "🇦🇺", "SYD", "≈ 22h · 1 stop", [
-        ("🎉", "Harbour fireworks, 31 Dec"), ("📍", "Christmas Day on Bondi Beach"),
-        ("🥾", "Bondi to Coogee cliff walk, 6 km"), ("🍴", "Prawns at the new Sydney Fish Market"),
-        ("💡", "Many fireworks spots are free")]),
+    ("JAN", "Cape Town", "CPT", "≈ 11h 45m", ["Minstrel street parade, 2 Jan", "Rainbow houses of Bo-Kaap",
+     "Meet the penguins at Boulders Beach", "Gatsby: a giant chip-stuffed sandwich", "Take the cable car up Table Mountain"]),
+    ("FEB", "Rio de Janeiro", "GIG", "≈ 11h 50m", ["Carnival, 5–9 Feb", "Hilltop Santa Teresa",
+     "Join a free street party (bloco)", "Feijoada: black bean and pork stew", "Selarón Steps at 6am, no crowds"]),
+    ("MAR", "Dublin", "DUB", "≈ 1h 20m", ["St Patrick’s Festival, 13–17 March", "Howth cliffs, 30 min by train",
+     "Live trad music at The Cobblestone", "Seafood chowder and brown bread", "The big parade is on the 17th"]),
+    ("APR", "Bangkok", "BKK", "≈ 11h 30m", ["Songkran water fight, 13–15 April", "Silom Road or Khao San Road",
+     "Start the morning at Wat Pho", "Mango sticky rice", "Buy a waterproof phone pouch"]),
+    ("MAY", "Gloucester", "GLO", "≈ 2h by train", ["Cheese rolling race, 31 May", "Super-steep Cooper’s Hill",
+     "Walk the cathedral’s film-famous cloisters", "Double Gloucester cheese", "Races start around noon. Come early"]),
+    ("JUN", "Lisbon", "LIS", "≈ 2h 40m", ["Santo António street party, 12 June", "The lanes of Alfama",
+     "Sunset at Miradouro da Graça", "Grilled sardines and cherry ginjinha", "Day trip: Sintra, 45 min by train"]),
+    ("JUL", "Tromsø", "TOS", "≈ 3h 30m", ["Midnight sun until about 22 July", "Mount Storsteinen by cable car",
+     "Go kayaking at midnight", "Arctic king crab", "Climb the 1,200 Sherpa steps, ride down"]),
+    ("AUG", "Buñol and Valencia", "VLC", "≈ 2h 20m", ["La Tomatina tomato fight, 25 Aug",
+     "Futuristic City of Arts and Sciences", "Boat trip on Albufera lake", "Paella in El Palmar, then iced horchata",
+     "You need a ticket. Book early"]),
+    ("SEP", "Munich", "MUC", "≈ 1h 50m", ["Oktoberfest, 18 Sept–3 Oct", "Viktualienmarkt food stalls",
+     "Watch surfers ride a river in the city", "Hendl: crispy roast half-chicken", "Entry is free. Arrive before 11am"]),
+    ("OCT", "Jaipur", "JAI", "≈ 11h · 1 stop", ["Diwali, 29 Oct", "Glowing Johari Bazaar and Hawa Mahal",
+     "Amber Fort early in the morning", "Pyaaz kachori and a thick lassi", "See the whole city lit from Nahargarh Fort"]),
+    ("NOV", "Mexico City", "MEX", "≈ 11h 45m", ["Day of the Dead, 1–2 Nov", "Giant altar in the Zócalo",
+     "Candlelit cemetery night in Mixquic", "Pan de muerto and hot chocolate", "Come days early for the big parade"]),
+    ("DEC", "Sydney", "SYD", "≈ 22h · 1 stop", ["Harbour fireworks, 31 Dec", "Christmas Day on Bondi Beach",
+     "Bondi to Coogee cliff walk, 6 km", "Prawns at the new Sydney Fish Market", "Many fireworks spots are free"]),
 ]
 
-# five pictures per place (one per bullet), plus hook and end: filled from photos/ (see credits.md)
-from photos_bp27 import PICS                 # {"CPT": [(file, cx, cy), x5], "HOOK": [...], "END": [...]}
+# ---------------------------------------------------------------- layout (IG safe: top 230, bottom 440, right 150)
+M = 36                                       # page margin
+PX0, PY0, PX1, PY1 = M, M, W - M, 770        # photo frame
+CX0, CY0 = M, 794                            # pass card (runs off the bottom)
+TX, TR = 84, 930                             # text column: left / right limit
+STUB_Y = 956                                 # perforation under the stub
+ROW_Y0, ROW_H = 1150, 66
 
-# ---------------------------------------------------------------- timing
-BUL = [0.5 + k * BEAT for k in range(5)]     # bullet pops (place time)
-TEAR = 6.1                                   # stub rips on a beat, card leaves by 7.0
+
+def fit(text, path, size, maxw, minsize=20):
+    d = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    while size > minsize and d.textlength(text, font=F(path, size)) > maxw:
+        size -= 2
+    return F(path, size)
 
 
+def ease(t): return r.ease(t)
+def eout(t): return r.ease_out(t)
+def ein(t):
+    t = min(max(t, 0.0), 1.0)
+    return t * t * t
+
+
+# ---------------------------------------------------------------- page + photos
+_rng = np.random.default_rng(7)
+GRAIN = (_rng.normal(0, 5.0, (H, W, 1))).astype(np.float32)
+
+
+def page():
+    a = np.empty((H, W, 3), np.float32); a[:] = BLUSH[::-1]           # BGR
+    return np.clip(a + GRAIN, 0, 255)
+
+
+PAGE = page().astype(np.uint8)
+
+
+@lru_cache(maxsize=12)
+def load(name):
+    im = cv2.imread(os.path.join(PH, name))
+    h, w = im.shape[:2]
+    if h > 2200:
+        im = cv2.resize(im, (int(w * 2200 / h), 2200), interpolation=cv2.INTER_AREA)
+    return im
+
+
+def crop_fit(img, w, h, cx, cy, zoom):
+    ih, iw = img.shape[:2]
+    s = max(w / iw, h / ih) * zoom
+    cw, ch = w / s, h / s
+    x0 = min(max(cx * iw - cw / 2, 0), iw - cw)
+    y0 = min(max(cy * ih - ch / 2, 0), ih - ch)
+    M_ = np.float32([[s, 0, -x0 * s], [0, s, -y0 * s]])
+    return cv2.warpAffine(img, M_, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+
+def grade(fr):
+    """R04 colour look (warm curve + gentle saturation) without its full-screen vignette."""
+    f = cv2.LUT(fr, r.LUT)
+    hsv = cv2.cvtColor(f, cv2.COLOR_BGR2HSV).astype(np.float32)
+    s_ = hsv[..., 1] / 255
+    hsv[..., 1] = np.clip(255 * s_ * (1.08 + 0.2 * (1 - s_)), 0, 255)
+    return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
+
+
+@lru_cache(maxsize=4)
+def top_shade(h):
+    y = np.arange(h, dtype=np.float32)[:, None, None]
+    return 1 - 0.55 * np.clip((380 - y) / 330, 0, 1) ** 1.6
+
+
+def photo_frame(pic, age, w=PX1 - PX0, h=PY1 - PY0):
+    name, cx, cy = pic
+    z = 1.04 + 0.05 * ease(min(age / 6.0, 1.0))
+    f = grade(crop_fit(load(name), w, h, cx, cy, z)).astype(np.float32)
+    return (f * top_shade(h)).astype(np.uint8)
+
+
+def photo_at(seq, starts, lt, w=PX1 - PX0, h=PY1 - PY0, prev=None):
+    """Photo in the frame at place time lt: push-left transition (0.34 s) on each new picture."""
+    k = max(i for i, s in enumerate(starts) if lt >= s)
+    age = lt - starts[k]
+    cur = photo_frame(seq[k], age, w, h)
+    old = photo_frame(seq[k - 1], starts[k] - starts[k - 1] + age, w, h) if k > 0 else prev
+    if old is None or age >= 0.34:
+        return cur
+    p = ease(age / 0.34)
+    dx = int(round(p * w))
+    out = np.empty_like(cur)
+    out[:, :w - dx] = old[:, dx:]
+    out[:, w - dx:] = cur[:, :dx]
+    # thin brand-red seam riding the cut
+    x = w - dx
+    out[:, max(0, x - 3):min(w, x + 3)] = RED[::-1]
+    return out
+
+
+# ---------------------------------------------------------------- vector bits
+def plane_icon(size, col=INK):
+    s = 4
+    im = Image.new("RGBA", (size * s, size * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    u = size * s / 100
+    P = lambda pts: [(x * u, y * u) for x, y in pts]
+    d.polygon(P([(8, 46), (92, 46), (98, 50), (92, 54), (8, 54), (4, 50)]), fill=col)          # fuselage
+    d.polygon(P([(40, 50), (62, 50), (40, 10), (32, 10)]), fill=col)                          # wing
+    d.polygon(P([(40, 50), (62, 50), (40, 90), (32, 90)]), fill=col)
+    d.polygon(P([(10, 50), (20, 50), (12, 30), (6, 30)]), fill=col)                           # tail
+    d.polygon(P([(10, 50), (20, 50), (12, 70), (6, 70)]), fill=col)
+    return im.resize((size, size), Image.LANCZOS)
+
+
+PLANE = plane_icon(40)
+
+
+def tag(text, fill, fg=WHITE, size=20, h=38):
+    f = F(INTER_B, size)
+    d = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    tw = d.textlength(text, font=f) + size * 0.12 * (len(text) - 1)
+    im = Image.new("RGBA", (int(tw + 26), h), fill + (255,))
+    dd = ImageDraw.Draw(im)
+    x = 13
+    for ch in text:                          # letter-spaced caps
+        dd.text((x, h / 2), ch, font=f, fill=fg, anchor="lm")
+        x += d.textlength(ch, font=f) + size * 0.12
+    return im
+
+
+TAG_RED = {t: tag(t, RED) for t in TAGS}
+TAG_INK = {t: tag(t, INK) for t in TAGS}
+
+FLAP_W, FLAP_H, FLAP_GAP = 76, 100, 6
+CHARS = "ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789"
+
+
+def flap_tile(ch, squash=1.0):
+    im = Image.new("RGBA", (FLAP_W, FLAP_H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, FLAP_W - 1, FLAP_H - 1), fill=INK + (255,))
+    d.rectangle((0, 0, FLAP_W - 1, FLAP_H // 2 - 1), fill=(36, 34, 34, 255))
+    g = Image.new("RGBA", (FLAP_W, FLAP_H), (0, 0, 0, 0))
+    ImageDraw.Draw(g).text((FLAP_W / 2, FLAP_H / 2 + 2), ch, font=F(LEMON, 58), fill=WHITE, anchor="mm")
+    if squash < 1.0:                         # top half folding down
+        top = g.crop((0, 0, FLAP_W, FLAP_H // 2)).resize((FLAP_W, max(1, int(FLAP_H // 2 * squash))))
+        g2 = Image.new("RGBA", g.size, (0, 0, 0, 0))
+        g2.alpha_composite(g.crop((0, FLAP_H // 2, FLAP_W, FLAP_H)), (0, FLAP_H // 2))
+        g2.alpha_composite(top, (0, FLAP_H // 2 - top.height))
+        g = g2
+    im.alpha_composite(g)
+    d.line((0, FLAP_H // 2, FLAP_W, FLAP_H // 2), fill=(0, 0, 0, 255), width=3)
+    return im
+
+
+@lru_cache(maxsize=256)
+def flap_cached(ch, sq):
+    return flap_tile(ch, sq / 4)
+
+
+def flaps(word, lt, t0, seed, settle_each=0.09, spin=0.42):
+    """Split-flap word: each tile spins through letters, then lands (staggered)."""
+    tiles = []
+    rnd = random.Random(seed)
+    for i, ch in enumerate(word):
+        tl = t0 + spin + i * settle_each
+        if lt >= tl or ch == " ":
+            tiles.append(flap_cached(ch, 4))
+        elif lt < t0:
+            tiles.append(flap_cached(" ", 4))
+        else:
+            step = int((lt - t0) / 0.045)
+            rnd.seed(seed * 997 + i * 31 + step)
+            tiles.append(flap_cached(rnd.choice(CHARS), 1 + int(((lt - t0) / 0.045 % 1) * 3)))
+    w = len(word) * FLAP_W + (len(word) - 1) * FLAP_GAP
+    im = Image.new("RGBA", (w, FLAP_H), (0, 0, 0, 0))
+    for i, t in enumerate(tiles):
+        im.alpha_composite(t, (i * (FLAP_W + FLAP_GAP), 0))
+    return im
+
+
+def text_layer(text, font, fill):
+    d = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    x0, y0, x1, y1 = d.textbbox((0, 0), text, font=font)
+    im = Image.new("RGBA", (x1 - x0 + 8, y1 - y0 + 16), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((4 - x0, 8 - y0), text, font=font, fill=fill)
+    return im
+
+
+def mask_up(ov, img, x, y, p, dist=None):
+    """Masked reveal: the layer slides up from below its own baseline (clip = its box)."""
+    if p <= 0:
+        return
+    dist = img.height if dist is None else dist
+    off = int(round((1 - eout(p)) * dist))
+    if off >= img.height:
+        return
+    part = img.crop((0, 0, img.width, img.height - off))
+    ov.alpha_composite(part, (int(x), int(y + off)))
+
+
+# ---------------------------------------------------------------- the pass (static parts per place)
+def card_base(idx):
+    mon, city, code, travel, lines = PLACES[idx]
+    cw, ch = W - 2 * M, H - CY0 + 40
+    im = Image.new("RGBA", (cw, ch), PAPER + (255,))
+    d = ImageDraw.Draw(im)
+    for x in range(14, cw, 30):                                   # perforated top edge
+        d.ellipse((x - 8, -8, x + 8, 8), fill=(0, 0, 0, 0))
+    sy = STUB_Y - CY0                                            # stub perforation + side notches
+    for x in range(40, cw - 30, 22):
+        d.line((x, sy, x + 11, sy), fill=(190, 180, 176, 255), width=2)
+    d.ellipse((-22, sy - 22, 22, sy + 22), fill=(0, 0, 0, 0))
+    d.ellipse((cw - 22, sy - 22, cw + 22, sy + 22), fill=(0, 0, 0, 0))
+    lx = TX - M
+    fm = F(MONO, 20)
+    d.text((lx, sy + 20), "DESTINATION", font=fm, fill=GREY)
+    d.text((TR - M, sy + 20), f"{idx + 1:02d} / 12", font=fm, fill=GREY, anchor="ra")
+    for i in range(5):                                            # row rules (thin, square)
+        y = ROW_Y0 - CY0 + (i + 1) * ROW_H - 6
+        d.line((lx, y, TR - M, y), fill=(23, 23, 23, 40), width=2)
+    # footer (sits under the IG caption area: decorative)
+    fy = ROW_Y0 - CY0 + 5 * ROW_H + 40
+    d.text((lx, fy), "SUNSET WEEKLY  ·  BOARDING PASS 2027", font=F(MONO, 18), fill=GREY)
+    rng = random.Random(idx)
+    x = TR - M - 220
+    while x < TR - M:
+        bw = rng.choice((2, 2, 3, 5))
+        d.rectangle((x, fy - 4, x + bw, fy + 40), fill=INK)
+        x += bw + rng.choice((3, 4, 6))
+    return im
+
+
+CARDS = [card_base(i) for i in range(NC)]
+CARD_SH = None
+
+
+def card_shadow():
+    cw, ch = W - 2 * M, H - CY0 + 40
+    sh = Image.new("RGBA", (cw + 80, ch + 80), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle((40, 46, 40 + cw, 46 + ch), fill=(120, 40, 20, 46))
+    return sh.filter(ImageFilter.GaussianBlur(16))
+
+
+CARD_SH = card_shadow()
+
+
+def stub_route(idx, lt):
+    """Stub content: split-flap month left, LON — plane — CODE right, travel time under it."""
+    mon, city, code, travel, _ = PLACES[idx]
+    im = Image.new("RGBA", (W, STUB_Y - CY0), (0, 0, 0, 0))
+    fl = flaps(mon, lt, 0.08, seed=idx + 1)
+    im.alpha_composite(fl, (TX, 30))
+    d = ImageDraw.Draw(im)
+    fc = F(LEMON, 46)
+    rx1 = TR
+    cw = d.textlength(code, font=fc)
+    lw = d.textlength("LON", font=fc)
+    rx0 = TX + fl.width + 44
+    y = 36
+    d.text((rx0, y), "LON", font=fc, fill=INK)
+    d.text((rx1, y), code, font=fc, fill=INK, anchor="ra")
+    a, b = rx0 + lw + 16, rx1 - cw - 16 - PLANE.width // 2
+    p = eout((lt - 0.15) / 0.7)
+    ly = y + 26
+    for x in range(int(a), int(a + (b - a) * p), 14):              # dotted route, drawn left to right
+        d.line((x, ly, min(x + 7, b), ly), fill=INK, width=3)
+    px = a + (b - a) * p
+    if p > 0:
+        im.alpha_composite(PLANE, (int(px - PLANE.width / 2), int(ly - PLANE.height / 2)))
+    fs = F(INTER_SB, 22)
+    d.text((rx0, y + 72), "LONDON", font=F(MONO, 18), fill=GREY)
+    d.text((rx1, y + 72), "TRAVEL TIME  " + travel, font=fs, fill=INK, anchor="ra")
+    return im
+
+
+@lru_cache(maxsize=16)
+def city_layer(idx):
+    city = PLACES[idx][1]
+    return text_layer(city, fit(city, SERIF, 104, TR - TX), RED)
+
+
+@lru_cache(maxsize=80)
+def row_text(idx, k):
+    s = PLACES[idx][4][k]
+    return text_layer(s, fit(s, INTER_SB, 36, TR - (TX + 128)), INK)
+
+
+def card_layer(idx, lt):
+    """The pass at place time lt (in card coordinates, full width canvas)."""
+    im = Image.new("RGBA", (W, H - CY0 + 40), (0, 0, 0, 0))
+    im.alpha_composite(CARD_SH, (M - 40, -40))
+    im.alpha_composite(CARDS[idx], (M, 0))
+    im.alpha_composite(stub_route(idx, lt), (0, 0))
+    cy = STUB_Y - CY0 + 44
+    mask_up(im, city_layer(idx), TX - 4, cy, (lt - 0.22) / 0.45)
+    for k in range(5):
+        t0 = BUL[k]
+        if lt < t0:
+            continue
+        y = ROW_Y0 - CY0 + k * ROW_H
+        active = k == max(i for i in range(5) if lt >= BUL[i]) and lt < 3.9
+        tg = (TAG_RED if active or lt >= 3.9 else TAG_INK)[TAGS[k]]
+        p = eout((lt - t0) / 0.22)
+        tw = max(1, int(tg.width * p))
+        im.alpha_composite(tg.crop((0, 0, tw, tg.height)), (TX, y + 4))
+        mask_up(im, row_text(idx, k), TX + 128, y - 2, (lt - t0 - 0.04) / 0.3)
+    return im
+
+
+def tear_split(card, lt):
+    """After TEAR: the lower part rips off along the perforation and drops; the stub slides away left."""
+    sy = STUB_Y - CY0
+    top = card.crop((0, 0, W, sy))
+    bot = card.crop((0, sy, W, card.height))
+    # ragged rip edge on the falling part
+    m = Image.new("L", bot.size, 255)
+    dm = ImageDraw.Draw(m)
+    rng = random.Random(3)
+    pts = [(0, 0)] + [(x, rng.randint(0, 7)) for x in range(0, W + 1, 12)] + [(W, 0)]
+    dm.polygon(pts, fill=0)
+    bot.putalpha(Image.fromarray(np.minimum(np.asarray(bot.getchannel("A")), np.asarray(m))))
+    k = ein((lt - TEAR) / 0.62)
+    out = Image.new("RGBA", (W, H + 400), (0, 0, 0, 0))
+    b2 = bot.rotate(-7 * k, Image.BICUBIC, expand=True, center=(0, 0))
+    out.alpha_composite(b2, (int(30 * k), int(sy + 8 + 1100 * k)))
+    ks = ein((lt - TEAR - 0.3) / 0.55)
+    out.alpha_composite(top, (int(-1150 * ks), 0))
+    return out
+
+
+# ---------------------------------------------------------------- hook + end
+LOGO = r.make_logo(230)
+
+
+def hook_frame(t):
+    fr = PAGE.copy()
+    HB = 1130
+    ph = (PX1 - PX0, HB - PY0)
+    pic = PICS["HOOK"][0]
+    fr[PY0:HB, PX0:PX1] = photo_frame(pic, t + 1.0, *ph)
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ov.alpha_composite(LOGO, ((W - LOGO.width) // 2, 236))
+    fl = flaps("2027", t, 0.0, seed=99)
+    ov.alpha_composite(fl, (TX - 20, HB - FLAP_H - 32))
+    ImageDraw.Draw(ov).text((TX - 20 + fl.width + 18, HB - FLAP_H - 32 + 34), "BOARDING\nPASS", font=F(MONO, 22),
+                            fill=WHITE, spacing=6)
+    lines = [("PEOPLE WILL THROW", F(LEMON, 82), INK, 0.10), ("TOMATOES AT YOU.", F(LEMON, 82), RED, 0.80),
+             ("And you’ll book", F(SERIF, 74), INK, 1.50), ("a flight for it.", F(SERIF, 74), INK, 1.62)]
+    y = HB + 40
+    for s, f, c, t0 in lines:
+        L = text_layer(s, f, c)
+        mask_up(ov, L, TX - 4, y, (t - t0) / 0.32)
+        y += L.height + 14
+    return fr, ov
+
+
+END_ROWS = [(p[0], p[1], p[2]) for p in PLACES]
+
+
+def end_frame(t):
+    fr = PAGE.copy()
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    ov.alpha_composite(LOGO, ((W - LOGO.width) // 2, 236))
+    mask_up(ov, text_layer("12 FLIGHTS.", F(LEMON, 96), INK), TX - 4, 360, t / 0.3)
+    mask_up(ov, text_layer("1 SUITCASE.", F(LEMON, 96), RED), TX - 4, 470, (t - 0.25) / 0.3)
+    y0, rh = 640, 56
+    d.text((TX, y0 - 34), "DEPARTURES  2027", font=F(MONO, 20), fill=GREY)
+    d.text((TR, y0 - 34), "FROM LONDON", font=F(MONO, 20), fill=GREY, anchor="ra")
+    d.line((TX, y0 - 6, TR, y0 - 6), fill=INK, width=2)
+    for i, (mon, city, code) in enumerate(END_ROWS):
+        y = y0 + i * rh
+        t0 = 0.15 + i * 0.07
+        if t < t0:
+            continue
+        p = eout((t - t0) / 0.25)
+        row = Image.new("RGBA", (TR - TX, rh), (0, 0, 0, 0))
+        rd = ImageDraw.Draw(row)
+        rd.rectangle((0, 6, 78, rh - 8), fill=INK)
+        rd.text((39, rh / 2 - 1), mon, font=F(LEMON, 22), fill=WHITE, anchor="mm")
+        rd.text((100, rh / 2), city, font=F(INTER_SB, 31), fill=INK, anchor="lm")
+        rd.text((TR - TX, rh / 2), code, font=F(LEMON, 26), fill=RED, anchor="rm")
+        rd.line((0, rh - 1, TR - TX, rh - 1), fill=(23, 23, 23, 40), width=2)
+        if p < 1:
+            row.putalpha(row.getchannel("A").point(lambda v: int(v * p)))
+        ov.alpha_composite(row, (TX, int(y + (1 - p) * 16)))
+    yq = y0 + 12 * rh + 26
+    mask_up(ov, text_layer("Which one are you boarding?", F(SERIF, 56), RED), TX - 4, yq, (t - 1.2) / 0.35)
+    if t >= 1.7:
+        p = eout((t - 1.7) / 0.25)
+        tg = tag("@SUNSET_WEEKLY", RED, size=26, h=52)
+        ov.alpha_composite(tg.crop((0, 0, max(1, int(tg.width * p)), tg.height)), (TX, yq + 92))
+    return fr, ov
+
+
+# ---------------------------------------------------------------- frame
 def place_at(t):
     if t < HOOK:
         return "HOOK", t
@@ -99,242 +478,48 @@ def place_at(t):
     return n, t - HOOK - n * STEP
 
 
-# ---------------------------------------------------------------- pictures
-@lru_cache(maxsize=10)
-def load(name):
-    im = cv2.imread(os.path.join(PH, name))
-    h, w = im.shape[:2]
-    if h > 2400:
-        im = cv2.resize(im, (int(w * 2400 / h), 2400), interpolation=cv2.INTER_AREA)
-    return im
+STARTS = [0.0] + BUL[1:]
 
 
-def background(t):
+def frame(t):
     p, lt = place_at(t)
     if p == "HOOK":
-        pics, starts = PICS["HOOK"], [0.0]
+        fr, ov = hook_frame(lt)
     elif p == "END":
-        pics, starts = PICS["END"], [0.0]
+        fr, ov = end_frame(lt)
     else:
-        pics, starts = PICS[PLACES[p][3]], [0.0] + BUL[1:]
-    k = max(i for i, s in enumerate(starts) if lt >= s)
-    name, cx, cy = pics[min(k, len(pics) - 1)]
-    seg_t = lt - starts[k]
-    seg_len = (starts[k + 1] if k + 1 < len(starts) else (3.0 if p in ("HOOK", "END") else STEP)) - starts[k]
-    drift = 1.05 + 0.07 * r.ease(seg_t / max(seg_len, 0.1))
-    punch = 1 + 0.10 * (1 - r.ease_out(seg_t / 0.28)) if (seg_t < 0.28 and (k > 0 or p not in ("HOOK",))) else 1.0
-    fr = r.window(load(name), cx, cy, drift * punch, 0.0, 0.03 * (1 - r.ease_out(seg_t / 0.2)) if seg_t < 0.2 else 0.0)
-    fr = r.grade(fr)
-    if p in ("HOOK", "END"):                 # pale smoke / bright window: deepen so the type reads
-        fr = (fr.astype(np.float32) * 0.62).astype(np.uint8)
-    return fr
-
-
-# ---------------------------------------------------------------- type helpers
-def emoji_img(e, size):
-    f = F(EMOJI, 109)
-    im = Image.new("RGBA", (180, 150), (0, 0, 0, 0))
-    ImageDraw.Draw(im).text((10, 10), e, font=f, embedded_color=True)
-    im = im.crop(im.getbbox())
-    return im.resize((int(im.width * size / im.height), size), Image.LANCZOS)
-
-
-def text_w(d, s, f):
-    return d.textlength(s, font=f)
-
-
-def shadowed(layer, blur=16, alpha=0.45, off=(0, 10)):
-    return r._shadowed(layer, blur=blur, alpha=alpha, off=off)
-
-
-TW, TH, TX, TY = 870, 380, 60, 236           # ticket (right edge 930: clear of the IG buttons)
-STUB = 230
-
-
-def ticket(place):
-    mon, city, flag, code, travel, _ = place
-    idx = [p[0] for p in PLACES].index(mon) + 1
-    im = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    main_w = TW - STUB
-    d.rounded_rectangle((0, 0, TW - 1, TH - 1), 30, fill=WHITE + (255,))
-    d.rounded_rectangle((0, 0, TW - 1, 70), 30, fill=RED + (255,))
-    d.rectangle((0, 40, TW - 1, 70), fill=RED + (255,))
-    fm = F(MONO, 27)
-    d.text((32, 22), "BOARDING PASS", font=fm, fill=WHITE)
-    d.text((main_w - 28, 22), "2027", font=fm, fill=WHITE, anchor="ra")
-    d.text((main_w + STUB / 2, 22), f"{idx:02d} / 12", font=fm, fill=WHITE, anchor="ma")
-    # perforation between main part and stub, with notches
-    for y in range(86, TH - 14, 22):
-        d.line((main_w, y, main_w, y + 11), fill=(200, 190, 188), width=3)
-    for cy in (0, TH):
-        d.ellipse((main_w - 18, cy - 18, main_w + 18, cy + 18), fill=(0, 0, 0, 0))
-    # codes
-    fc = F(HEAVY, 100)
-    d.text((32, 96), "LON", font=fc, fill=INK)
-    lw = text_w(d, "LON", fc)
-    d.text((main_w - 32, 96), code, font=fc, fill=INK, anchor="ra")
-    cw = text_w(d, code, fc)
-    pl = emoji_img("✈️", 54)
-    mid = (32 + lw + (main_w - 32 - cw)) / 2
-    d.line((32 + lw + 18, 152, main_w - 32 - cw - 18, 152), fill=(210, 200, 198), width=3)
-    im.alpha_composite(pl, (int(mid - pl.width / 2), 152 - pl.height // 2))
-    fl = F(MONO, 21)
-    d.text((34, 212), "LONDON", font=fl, fill=GREY)
-    d.text((main_w - 32, 212), city.upper() if len(city) < 16 else code, font=fl, fill=GREY, anchor="ra")
-    # city + flag
-    fs = F(SERIF, 56 if len(city) < 14 else 48)
-    d.text((30, 252), city, font=fs, fill=RED)
-    sw = text_w(d, city, fs)
-    fg = emoji_img(flag, 44)
-    im.alpha_composite(fg, (int(30 + sw + 16), 268))
-    d.text((34, 334), "TRAVEL TIME", font=fl, fill=GREY)
-    d.text((34 + text_w(d, "TRAVEL TIME", fl) + 18, 326), travel, font=F(BOLD, 32), fill=INK)
-    # stub: month
-    d.text((main_w + STUB / 2, 104), "MONTH", font=fl, fill=GREY, anchor="ma")
-    d.text((main_w + STUB / 2, 138), mon, font=F(HEAVY, 104), fill=RED, anchor="ma")
-    bw = STUB - 70
-    for i in range(14):                      # barcode-style rule (decorative strip of the stub)
-        x = main_w + 35 + i * bw / 14
-        d.rectangle((x, 290, x + (4 if i % 3 else 8), 340), fill=INK)
-    return im
-
-
-def pill(emoji, text):
-    f = F(BOLD, 40)
-    d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
-    maxw = TW - 120
-    words, lines, cur = text.split(), [], ""
-    for w_ in words:
-        t2 = (cur + " " + w_).strip()
-        if text_w(d, t2, f) <= maxw:
-            cur = t2
+        fr = PAGE.copy()
+        seq = [tuple(x) for x in PICS[PLACES[p][2]]]
+        prev = None
+        if lt < 0.34:                         # push in from the previous place's last picture (or the hook)
+            if p == 0:
+                prev = photo_frame(PICS["HOOK"][0], 4.0)
+            else:
+                prev = photo_frame(tuple(PICS[PLACES[p - 1][2]][-1]), 6.6 + lt)
+        img = photo_at(seq, STARTS, lt, prev=prev)
+        fr[PY0:PY1, PX0:PX1] = img
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ov.alpha_composite(LOGO, ((W - LOGO.width) // 2, 236))
+        # category tag pinned to the photo (which line this picture belongs to)
+        k = max(i for i, s in enumerate(STARTS) if lt >= s)
+        if lt >= BUL[0] and lt < TEAR:
+            tg = TAG_RED[TAGS[k]]
+            ov.alpha_composite(tg, (PX0 + 24, PY1 - 24 - tg.height))
+        card = card_layer(p, lt)
+        rise = eout(lt / 0.45)
+        if lt < TEAR:
+            ov.alpha_composite(card, (0, int(CY0 + (1 - rise) * 900)))
         else:
-            lines.append(cur); cur = w_
-    lines.append(cur)
-    lh = 52
-    h = 34 + lh * len(lines)
-    w = int(min(TW, 116 + max(text_w(d, l, f) for l in lines) + 30))
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    dd = ImageDraw.Draw(im)
-    dd.rounded_rectangle((0, 0, w - 1, h - 1), 28, fill=(255, 255, 255, 246))
-    em = emoji_img(emoji, 50)
-    if em.width > 56:                        # wide emoji (boat, kayak): fit the 56 px slot
-        em = em.resize((56, max(1, int(em.height * 56 / em.width))), Image.LANCZOS)
-    im.alpha_composite(em, (28 + (56 - em.width) // 2, (h - em.height) // 2))
-    y = 17
-    for l in lines:
-        dd.text((96, y + 2), l, font=f, fill=INK); y += lh
-    return shadowed(im, blur=14, alpha=0.35, off=(0, 8))
+            torn = tear_split(card, lt)
+            ov.alpha_composite(torn.crop((0, 0, W, H - CY0 + 300)), (0, CY0))
+    o = np.asarray(ov).astype(np.float32)
+    al = o[..., 3:4] / 255
+    return (fr * (1 - al) + o[..., :3][..., ::-1] * al).astype(np.uint8)
 
 
-LOGO = r.make_logo(300)
-TICKETS = [ticket(p) for p in PLACES]
-TICKET_SH = [shadowed(tk, blur=22, alpha=0.45, off=(0, 14)) for tk in TICKETS]
-PILLS = [[pill(e, s) for e, s in p[5]] for p in PLACES]
-
-
-def big(text, font, fill):
-    d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
-    x0, y0, x1, y1 = d.textbbox((0, 0), text, font=font)
-    im = Image.new("RGBA", (x1 - x0 + 80, y1 - y0 + 80), (0, 0, 0, 0))
-    ImageDraw.Draw(im).text((40 - x0, 40 - y0), text, font=font, fill=fill)
-    return shadowed(im, blur=14, alpha=0.6, off=(0, 6))
-
-
-def with_emoji(text, emoji, font, fill, esize):
-    t = big(text, font, fill)
-    e = emoji_img(emoji, esize)
-    im = Image.new("RGBA", (t.width + e.width + 10, max(t.height, e.height + 40)), (0, 0, 0, 0))
-    im.alpha_composite(t, (0, (im.height - t.height) // 2))
-    im.alpha_composite(e, (t.width - 30, (im.height - e.height) // 2 - 2))
-    return im
-
-
-HOOK_TXT = [big("People will throw", F(HEAVY, 92), WHITE), big("tomatoes at you.", F(HEAVY, 92), WHITE),
-            big("And you’ll book", F(SERIF, 96), AMBER), with_emoji("a flight for it.", "🍅", F(SERIF, 96), AMBER, 84)]
-END_TXT = [big("12 flights.", F(HEAVY, 128), WHITE), big("1 suitcase.", F(HEAVY, 128), AMBER),
-           with_emoji("Which one are you boarding?", "🎫", F(SERIF, 58), WHITE, 58)]
-
-
-def handle_box():
-    f = F(HEAVY, 60)
-    d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
-    w = int(text_w(d, "@sunset_weekly", f)) + 64
-    im = Image.new("RGBA", (w, 100), (0, 0, 0, 0))
-    dd = ImageDraw.Draw(im)
-    dd.rectangle((0, 0, w, 100), fill=RED + (255,))
-    dd.text((32, 50), "@sunset_weekly", font=f, fill=WHITE, anchor="lm")
-    return shadowed(im)
-
-
-HANDLE = handle_box()
-
-
-def pop(t, t0, dur=0.18):
-    k = r.ease_out((t - t0) / dur)
-    return 0.86 + 0.14 * k, min(1.0, k * 1.3)
-
-
-def put(ov, img, x, y, s=1.0, a=1.0, anchor="l", rot=0.0):
-    if s != 1.0:
-        img = img.resize((max(1, int(img.width * s)), max(1, int(img.height * s))), Image.BICUBIC)
-    if rot:
-        img = img.rotate(rot, Image.BICUBIC, expand=True)
-    if a < 1.0:
-        img = img.copy(); img.putalpha(img.getchannel("A").point(lambda v: int(v * max(a, 0))))
-    xx = int(x - img.width / 2) if anchor == "c" else int(x)
-    ov.alpha_composite(img, (xx, int(y - img.height / 2)))
-
-
-def overlay(t):
-    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    p, lt = place_at(t)
-    if p == "HOOK":
-        put(ov, LOGO, W // 2, 300, anchor="c")
-        for img, t0, y in zip(HOOK_TXT, (0.1, 0.1 + BEAT, 1.4, 1.4 + BEAT), (800, 900, 1070, 1180)):
-            if lt >= t0:
-                s, a = pop(lt, t0)
-                put(ov, img, W // 2, y, s, a, anchor="c")
-        return ov
-    if p == "END":
-        put(ov, LOGO, W // 2, 330, 1.0, min(1, lt / 0.3), anchor="c")
-        for img, t0, y in zip(END_TXT, (0.0, 0.5, 1.2), (760, 900, 1060)):
-            if lt >= t0:
-                s, a = pop(lt, t0)
-                put(ov, img, W // 2, y, s, a, anchor="c")
-        if lt >= 1.9:
-            s, a = pop(lt, 1.9)
-            put(ov, HANDLE, W // 2, 1220, s, a, anchor="c")
-        return ov
-    # ticket: slides in from the right, holds, then the stub rips off and the card leaves
-    k_in = r.ease_out(lt / 0.45)
-    x = TX + (1 - k_in) * 1000
-    out_k = r.ease(max(0.0, (lt - TEAR - 0.25) / 0.55))
-    x -= out_k * 1200
-    tk, sh = TICKETS[p], TICKET_SH[p]
-    main_w = TW - STUB
-    if lt < TEAR:
-        put(ov, sh, x - (sh.width - TW) / 2, TY + TH / 2 + 7)
-    else:
-        rk = r.ease_out((lt - TEAR) / 0.5)
-        main = sh.crop((0, 0, (sh.width - TW) // 2 + main_w, sh.height))
-        put(ov, main, x - (sh.width - TW) / 2, TY + TH / 2 + 7)
-        stub = tk.crop((main_w, 0, TW, TH))
-        put(ov, stub, TX + main_w + 40 * rk, TY + TH / 2 + 260 * rk * rk, 1.0, 1 - rk, rot=-16 * rk)
-    # bullets
-    y = TY + TH + 46
-    for i, (pl, t0) in enumerate(zip(PILLS[p], BUL)):
-        if lt >= t0:
-            s, a = pop(lt, t0)
-            slide = (1 - r.ease_out((lt - t0) / 0.22)) * -40
-            put(ov, pl, TX - 14 + slide - out_k * 1200 * (1 + 0.08 * i), y + pl.height / 2, s, a)
-        y += pl.height - 6
-    return ov
-
-
-# ---------------------------------------------------------------- audio
+# ---------------------------------------------------------------- audio + render
 MUSIC, STRETCH = "music_journey_511566983.wav", 0.64 / 0.70
+MUSIC_OFF = 13.41                            # a beat of the slowed track lands on reel t = 0, 0.7, 1.4 ...
 
 
 def audio(dur):
@@ -345,8 +530,7 @@ def audio(dur):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", st, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
                          capture_output=True).stdout
     x = np.frombuffer(raw, np.float32).reshape(-1, 2)
-    off = int(MUSIC_OFF * SR)
-    n = int(dur * SR)
+    n, off = int(dur * SR), int(MUSIC_OFF * SR)
     m = x[off:off + n].copy()
     if len(m) < n:
         m = np.vstack([m, np.zeros((n - len(m), 2), np.float32)])
@@ -355,30 +539,26 @@ def audio(dur):
     return m * env[:, None]
 
 
-MUSIC_OFF = float(os.environ.get("BP27_MUSIC_OFF", "13.41"))
-
-
 def main():
-    preview = len(sys.argv) > 1 and sys.argv[1] == "preview"
-    dur = 10.0 if preview else DUR
+    arg = sys.argv[1] if len(sys.argv) > 1 else ""
+    if arg == "stills":                       # QA frames only
+        os.makedirs(OUT, exist_ok=True)
+        for t in [float(x) for x in sys.argv[2:]]:
+            cv2.imwrite(os.path.join(OUT, f"qa_{t:05.2f}.jpg"), frame(t))
+        return
+    dur = 12.0 if arg == "preview" else DUR
     os.makedirs(OUT, exist_ok=True)
     wav = os.path.join(OUT, "bp27_audio.wav")
-    a = audio(dur)
-    a /= max(np.abs(a).max(), 1e-6)
+    a = audio(dur); a /= max(np.abs(a).max(), 1e-6)
     with wave.open(wav, "wb") as wf:
         wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(SR)
         wf.writeframes((a * 0.9 * 32767).astype(np.int16).tobytes())
-    out = os.path.join(OUT, "BP27_preview.mp4" if preview else "Boarding_Pass_2027.mp4")
+    out = os.path.join(OUT, "BP27_preview.mp4" if arg == "preview" else "Boarding_Pass_2027.mp4")
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
-                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
                             "-pix_fmt", "yuv420p", "-an", out + ".v.mp4"], stdin=subprocess.PIPE)
     for i in range(int(dur * FPS)):
-        t = i / FPS
-        fr = background(t)
-        o = np.array(overlay(t)).astype(np.float32)
-        al = o[..., 3:4] / 255
-        fr = (fr * (1 - al) + o[..., :3][..., ::-1] * al).astype(np.uint8)
-        enc.stdin.write(fr.tobytes())
+        enc.stdin.write(frame(i / FPS).tobytes())
     enc.stdin.close(); enc.wait()
     chain = "highpass=f=30,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=150:makeup=1"
     rr = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", chain + ",ebur128", "-f", "null", "-"],

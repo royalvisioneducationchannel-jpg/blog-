@@ -61,6 +61,23 @@ class AFEIC_MP_Widget_Form extends \Elementor\Widget_Base {
 		<?php
 	}
 
+	/** Office contacts from the plugin settings. */
+	private function help() {
+		$email    = AFEIC_MP_Mail::office();
+		$whatsapp = AFEIC_MP_Settings::normalize_mobile( AFEIC_MP_Settings::get( 'whatsapp' ) );
+		if ( ! $email && ! $whatsapp ) {
+			return;
+		}
+		echo '<p class="afeic-help">Need help?';
+		if ( $whatsapp ) {
+			printf( ' WhatsApp <a href="https://wa.me/%s" target="_blank" rel="noopener">%s</a>', esc_attr( $whatsapp ), esc_html( AFEIC_MP_Settings::pretty_mobile( $whatsapp ) ) );
+		}
+		if ( $email ) {
+			printf( '%s <a href="mailto:%s">%s</a>', $whatsapp ? ' or email' : ' Email', esc_attr( $email ), esc_html( $email ) );
+		}
+		echo '</p>';
+	}
+
 	protected function render() {
 		$s   = $this->get_settings_for_display();
 		$uid = $this->get_id();
@@ -80,6 +97,7 @@ class AFEIC_MP_Widget_Form extends \Elementor\Widget_Base {
 							$this->field( 'company', 'Company name', 'type="text" autocomplete="organization" maxlength="100"' );
 							$this->field( 'city', 'City', 'type="text" autocomplete="address-level2" maxlength="50"' );
 							$this->field( 'mobile', 'Mobile number', 'type="tel" autocomplete="tel" maxlength="22" placeholder="+92 300 1234567"' );
+							$this->field( 'email', 'Email', 'type="email" autocomplete="email" maxlength="190" placeholder="name@example.com"' );
 							?>
 						</div>
 					</fieldset>
@@ -172,6 +190,8 @@ class AFEIC_MP_Widget_Form extends \Elementor\Widget_Base {
 					</div>
 				</section>
 			</div>
+
+			<?php $this->help(); ?>
 
 			<aside class="afeic-app__card" aria-label="Your card">
 				<canvas class="afeic-card" width="1080" height="1350" role="img" aria-label="Preview of your membership card"></canvas>

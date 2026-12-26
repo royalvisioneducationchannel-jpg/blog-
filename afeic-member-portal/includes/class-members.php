@@ -25,6 +25,7 @@ class AFEIC_MP_Members {
   company varchar(160) NOT NULL,
   city varchar(80) NOT NULL,
   mobile varchar(20) NOT NULL,
+  email varchar(190) NOT NULL DEFAULT '',
   fee_status varchar(10) NOT NULL,
   statement varchar(191) NOT NULL DEFAULT '',
   txn_id varchar(80) NOT NULL DEFAULT '',
@@ -66,6 +67,12 @@ class AFEIC_MP_Members {
 		);
 		AFEIC_MP_Settings::secret();
 		AFEIC_MP_Files::dir();
+		// Settings saved before the office contacts were known get them once.
+		$saved = get_option( AFEIC_MP_Settings::OPTION );
+		if ( is_array( $saved ) && ! get_option( 'afeic_mp_contacts' ) ) {
+			update_option( AFEIC_MP_Settings::OPTION, array_filter( $saved, fn( $v, $k ) => 'whatsapp' !== $k || '' !== $v, ARRAY_FILTER_USE_BOTH ) );
+		}
+		update_option( 'afeic_mp_contacts', 1, false );
 		update_option( 'afeic_mp_db', AFEIC_MP_VERSION );
 	}
 
@@ -103,8 +110,8 @@ class AFEIC_MP_Members {
 
 	/* ---------- Writing ---------- */
 
-	/** Writes the history line. Its id is also the revision number the sheet syncs by. */
-	private static function touch( $id, $action, $note = '', $who = '', $via = '' ) {
+	/** Writes one history line. */
+	public static function log( $id, $action, $note = '', $who = '', $via = '' ) {
 		global $wpdb;
 		$wpdb->insert(
 			self::log_table(),
@@ -117,7 +124,13 @@ class AFEIC_MP_Members {
 				'at'        => current_time( 'mysql', true ),
 			)
 		);
-		$wpdb->update( self::table(), array( 'rev' => $wpdb->insert_id ), array( 'id' => $id ) );
+		return (int) $wpdb->insert_id;
+	}
+
+	/** Records a change. The history line's id is also the revision number the sheet syncs by. */
+	private static function touch( $id, ...$line ) {
+		global $wpdb;
+		$wpdb->update( self::table(), array( 'rev' => self::log( $id, ...$line ) ), array( 'id' => $id ) );
 	}
 
 	public static function create( array $data ) {
@@ -130,7 +143,9 @@ class AFEIC_MP_Members {
 		}
 		$id = (int) $wpdb->insert_id;
 		self::touch( $id, 'submitted', 'paid' === $data['fee_status'] ? 'Says the fee is already paid' : 'Sent a new payment', $data['full_name'], 'portal' );
-		return self::get( $id );
+		$row = self::get( $id );
+		AFEIC_MP_Mail::notify( $row, 'submitted' );
+		return $row;
 	}
 
 	/** A rejected member sends payment proof again. */
@@ -157,7 +172,9 @@ class AFEIC_MP_Members {
 		}
 		AFEIC_MP_Files::delete( $row->receipt );
 		self::touch( $row->id, 'resubmitted', 'Sent payment details again', $row->full_name, 'portal' );
-		return self::get( $row->id );
+		$row = self::get( $row->id );
+		AFEIC_MP_Mail::notify( $row, 'resubmitted' );
+		return $row;
 	}
 
 	public static function edit( $row, array $data, $who ) {
@@ -173,6 +190,16 @@ class AFEIC_MP_Members {
 	 * @return object|WP_Error Updated row.
 	 */
 	public static function decide( $id, $status, $reason, $who, $via ) {
+		$before = self::get( $id );
+		$row    = self::save_decision( $id, $status, $reason, $who, $via );
+		// Sent after the lock is released, and only when something really changed.
+		if ( ! is_wp_error( $row ) && $before && $row->rev !== $before->rev ) {
+			AFEIC_MP_Mail::notify( $row, $row->status );
+		}
+		return $row;
+	}
+
+	private static function save_decision( $id, $status, $reason, $who, $via ) {
 		global $wpdb;
 		if ( ! in_array( $status, array( 'approved', 'rejected', 'pending' ), true ) ) {
 			return new WP_Error( 'afeic_decision', 'Unknown decision.', array( 'status' => 400 ) );

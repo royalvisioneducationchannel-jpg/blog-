@@ -117,7 +117,7 @@ class AFEIC_MP_Rest {
 		return $out;
 	}
 
-	/** The four member fields, shared with the admin edit form. */
+	/** The member fields, shared with the admin edit form. */
 	public static function details( WP_REST_Request $r ) {
 		$data = array();
 		foreach ( array(
@@ -129,10 +129,18 @@ class AFEIC_MP_Rest {
 			if ( is_wp_error( $data[ $key ] ) ) {
 				return $data[ $key ];
 			}
+			// These are repeated in emails, so web addresses are not allowed.
+			if ( preg_match( '~://|www\.~i', $data[ $key ] ) ) {
+				return new WP_Error( 'afeic_field', 'Please remove the web address.', array( 'status' => 400, 'field' => $key ) );
+			}
 		}
 		$data['mobile'] = AFEIC_MP_Settings::normalize_mobile( self::str( $r, 'mobile' ) );
 		if ( ! $data['mobile'] ) {
 			return new WP_Error( 'afeic_field', 'Please enter a mobile number with country code, like +92 300 1234567.', array( 'status' => 400, 'field' => 'mobile' ) );
+		}
+		$data['email'] = sanitize_email( trim( self::str( $r, 'email' ) ) );
+		if ( ! is_email( $data['email'] ) || strlen( $data['email'] ) > 190 ) {
+			return new WP_Error( 'afeic_field', 'Please enter a correct email address, like name@example.com.', array( 'status' => 400, 'field' => 'email' ) );
 		}
 		return $data;
 	}

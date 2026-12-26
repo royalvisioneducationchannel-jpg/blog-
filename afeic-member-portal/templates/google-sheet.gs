@@ -24,6 +24,7 @@ const COLUMNS = [
   ['Company', 'company', 190],
   ['City', 'city', 110],
   ['Mobile', 'mobile', 145],
+  ['Email', 'email', 200],
   ['Membership ID', 'membership', 145],
   ['Tell the member', 'whatsapp', 135],
   ['Submitted', 'submitted', 160],

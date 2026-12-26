@@ -54,6 +54,7 @@ class AFEIC_MP_Sheet {
 			'company'     => $row->company,
 			'city'        => $row->city,
 			'mobile'      => AFEIC_MP_Settings::pretty_mobile( $row->mobile ),
+			'email'       => $row->email,
 			'amount'      => $new ? $row->paid_amount : '',
 			'paidOn'      => $new ? (string) $row->paid_on : '',
 			'txn'         => $new ? $row->txn_id : '',

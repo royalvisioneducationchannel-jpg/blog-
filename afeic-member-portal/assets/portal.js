@@ -142,7 +142,7 @@
     function valid(n) {
       if (n === 1) return checkText(form, [
         ['full_name', 'Enter your full name.', v => v.trim().length > 2], ['company', 'Enter your company name.'], ['city', 'Enter your city.'],
-        ['mobile', 'Enter your number with country code, like +92 300 1234567.', mobileOk]]);
+        ['mobile', 'Enter your number with country code, like +92 300 1234567.', mobileOk], ['email', 'Enter a correct email address, like name@example.com.', v => /^\S+@\S+\.\S{2,}$/.test(v.trim())]]);
       if (n === 2) {
         showError(form, 'photo', files.photo ? '' : 'Add your photo.');
         showError(form, 'logo', files.logo ? '' : 'Add your company logo.');
@@ -160,7 +160,7 @@
     }
 
     function summary() {
-      const e = form.elements, rows = [['Full name', e.full_name.value], ['Company', e.company.value], ['City', e.city.value], ['Mobile', e.mobile.value]];
+      const e = form.elements, rows = [['Full name', e.full_name.value], ['Company', e.company.value], ['City', e.city.value], ['Mobile', e.mobile.value], ['Email', e.email.value]];
       if (fee() === 'paid') rows.push(['Membership fee', 'Already paid']);
       else rows.push(['Membership fee', 'Rs. ' + e.paid_amount.value], ['Transaction ID', e.txn_id.value]);
       const list = $(form, '.afeic-summary');
@@ -266,7 +266,7 @@
       sending = true; button.disabled = true; button.textContent = 'Sending...'; alertBox.hidden = true;
       try {
         const data = new FormData();
-        ['full_name', 'company', 'city', 'mobile', 'website'].forEach(n => data.append(n, form.elements[n].value));
+        ['full_name', 'company', 'city', 'mobile', 'email', 'website'].forEach(n => data.append(n, form.elements[n].value));
         data.append('fee_status', fee()); data.append('ticket', ticket);
         data.append('photo', await toBlob(files.photo, 'image/jpeg'), 'photo.jpg');
         data.append('logo', await toBlob(files.logo, 'image/png'), 'logo.png');

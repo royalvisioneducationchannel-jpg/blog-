@@ -9,7 +9,7 @@ class AFEIC_MP_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		foreach ( array( 'decide', 'edit', 'delete', 'export', 'settings', 'newkey' ) as $action ) {
+		foreach ( array( 'decide', 'edit', 'delete', 'export', 'settings', 'newkey', 'testmail', 'resend', 'makepage' ) as $action ) {
 			add_action( 'admin_post_afeic_' . $action, array( __CLASS__, 'do_' . $action ) );
 		}
 	}
@@ -101,7 +101,7 @@ class AFEIC_MP_Admin {
 		self::guard( 'edit' );
 		$row = self::posted_row();
 		$url = self::url( array( 'id' => $row->id ) );
-		$r   = new WP_REST_Request();
+		$r   = new WP_REST_Request( 'POST' );
 		$r->set_body_params( wp_unslash( $_POST ) );
 		$data = AFEIC_MP_Rest::details( $r );
 		if ( is_wp_error( $data ) ) {
@@ -127,6 +127,7 @@ class AFEIC_MP_Admin {
 			'fee'         => sanitize_text_field( $in['fee'] ?? '' ),
 			'accounts'    => sanitize_textarea_field( $in['accounts'] ?? '' ),
 			'whatsapp'    => sanitize_text_field( $in['whatsapp'] ?? '' ),
+			'office_email' => sanitize_email( $in['office_email'] ?? '' ),
 			'page_id'     => absint( $in['page_id'] ?? 0 ),
 		);
 		if ( $new['whatsapp'] && ! AFEIC_MP_Settings::normalize_mobile( $new['whatsapp'] ) ) {
@@ -134,6 +135,29 @@ class AFEIC_MP_Admin {
 		}
 		update_option( AFEIC_MP_Settings::OPTION, array_merge( AFEIC_MP_Settings::all(), $new ) );
 		self::back( self::url( array(), '-settings' ), 'Settings saved.' );
+	}
+
+	public static function do_testmail() {
+		self::guard( 'testmail' );
+		$to = AFEIC_MP_Mail::office();
+		$ok = AFEIC_MP_Mail::test();
+		self::back( self::url( array(), '-settings' ), $ok ? "Test email handed to the mail server for $to. Check that inbox and its spam folder." : 'The website could not send the email. Ask your hosting company if email sending is allowed.', ! $ok );
+	}
+
+	public static function do_makepage() {
+		self::guard( 'makepage' );
+		$id = AFEIC_MP_Page::create();
+		if ( is_wp_error( $id ) ) {
+			self::back( self::url( array(), '-settings' ), $id->get_error_message(), true );
+		}
+		self::back( self::url( array(), '-settings' ), 'The page is ready: ' . get_permalink( $id ) . ' It is not in any menu.' );
+	}
+
+	public static function do_resend() {
+		self::guard( 'resend' );
+		$row = self::posted_row();
+		$ok  = AFEIC_MP_Mail::notify( $row, 'pending' === $row->status ? 'received' : $row->status );
+		self::back( self::url( array( 'id' => $row->id ) ), $ok ? "Email sent to {$row->email}." : 'The email could not be sent.', ! $ok );
 	}
 
 	public static function do_newkey() {
@@ -151,10 +175,10 @@ class AFEIC_MP_Admin {
 		header( 'Content-Disposition: attachment; filename="afeic-members-' . wp_date( 'Y-m-d' ) . '.csv"' );
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" );
-		fputcsv( $out, array( 'Application ID', 'Membership ID', 'Status', 'Full name', 'Company', 'City', 'Mobile', 'Fee', 'Amount', 'Transaction ID', 'Paid on', 'Sent by', 'Reason', 'Submitted', 'Decided', 'Decided by' ), ',', '"', '' );
+		fputcsv( $out, array( 'Application ID', 'Membership ID', 'Status', 'Full name', 'Company', 'City', 'Mobile', 'Email', 'Fee', 'Amount', 'Transaction ID', 'Paid on', 'Sent by', 'Reason', 'Submitted', 'Decided', 'Decided by' ), ',', '"', '' );
 		foreach ( $wpdb->get_results( 'SELECT * FROM ' . AFEIC_MP_Members::table() . ' ORDER BY id' ) as $row ) {
 			$s    = AFEIC_MP_Sheet::row( $row );
-			$line = array( $s['application'], (string) $row->membership_id, $s['status'], $s['name'], $s['company'], $s['city'], $s['mobile'], $s['fee'], $s['amount'], $s['txn'], $s['paidOn'], $s['payer'], $s['reason'], $s['submitted'], $s['decided'], $s['decidedBy'] );
+			$line = array( $s['application'], (string) $row->membership_id, $s['status'], $s['name'], $s['company'], $s['city'], $s['mobile'], $s['email'], $s['fee'], $s['amount'], $s['txn'], $s['paidOn'], $s['payer'], $s['reason'], $s['submitted'], $s['decided'], $s['decidedBy'] );
 			// A leading apostrophe stops Excel from running member text as a formula.
 			fputcsv( $out, array_map( fn( $v ) => preg_match( '/^[=+\-@\t\r]/', (string) $v ) && ! preg_match( '/^\+[\d ]+$/', (string) $v ) ? "'" . $v : $v, $line ), ',', '"', '' );
 		}
@@ -188,8 +212,8 @@ class AFEIC_MP_Admin {
 			$like  = '%' . $wpdb->esc_like( $search ) . '%';
 			$app   = preg_match( '/^APP-?0*(\d+)$/i', $search, $m ) ? (int) $m[1] : 0;
 			$phone = preg_replace( '/^0+|\D+/', '', $search );
-			$where[] = '(id = %d OR membership_id LIKE %s OR full_name LIKE %s OR company LIKE %s OR city LIKE %s OR txn_id LIKE %s OR mobile LIKE %s)';
-			array_push( $args, $app, $like, $like, $like, $like, $like, strlen( $phone ) > 4 ? '%' . $phone . '%' : $like );
+			$where[] = '(id = %d OR membership_id LIKE %s OR full_name LIKE %s OR company LIKE %s OR city LIKE %s OR txn_id LIKE %s OR mobile LIKE %s OR email LIKE %s)';
+			array_push( $args, $app, $like, $like, $like, $like, $like, strlen( $phone ) > 4 ? '%' . $phone . '%' : $like, $like );
 			$status = 'all';
 		} elseif ( isset( $counts[ $status ] ) ) {
 			$where[] = 'status = %s';
@@ -273,6 +297,7 @@ class AFEIC_MP_Admin {
 					</form>
 
 					<h2>3. Tell the member</h2>
+					<?php if ( $row->email ) : self::form_open( 'resend' ); ?><input type="hidden" name="id" value="<?php echo esc_attr( $row->id ); ?>"><p>The member is emailed automatically at <?php echo esc_html( $row->email ); ?>. <button class="button-link">Send the email again</button></p></form><?php endif; ?>
 					<p><a class="button" href="<?php echo esc_url( AFEIC_MP_Members::whatsapp_url( $row ) ); ?>" target="_blank" rel="noopener">Send WhatsApp message</a> <a class="button" href="<?php echo esc_url( AFEIC_MP_Members::card_url( $row ) ); ?>" target="_blank" rel="noopener">Open member's card page</a></p>
 				</section>
 
@@ -280,7 +305,7 @@ class AFEIC_MP_Admin {
 					<h2>Correct the details</h2>
 					<?php self::form_open( 'edit', 'afeic-edit' ); ?>
 						<input type="hidden" name="id" value="<?php echo esc_attr( $row->id ); ?>">
-						<?php foreach ( array( 'full_name' => 'Full name', 'company' => 'Company', 'city' => 'City', 'mobile' => 'Mobile' ) as $key => $label ) : ?>
+						<?php foreach ( array( 'full_name' => 'Full name', 'company' => 'Company', 'city' => 'City', 'mobile' => 'Mobile', 'email' => 'Email' ) as $key => $label ) : ?>
 							<p><label for="afeic-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label><input type="text" class="large-text" id="afeic-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( 'mobile' === $key ? AFEIC_MP_Settings::pretty_mobile( $row->mobile ) : $row->$key ); ?>"></p>
 						<?php endforeach; ?>
 						<button class="button">Save details</button>
@@ -289,7 +314,7 @@ class AFEIC_MP_Admin {
 
 				<section class="afeic-box">
 					<h2>History</h2>
-					<ul><?php foreach ( AFEIC_MP_Members::history( $row ) as $h ) : ?><li><strong><?php echo esc_html( ucfirst( $h->action ) ); ?></strong> by <?php echo esc_html( $h->who . ( 'sheet' === $h->via ? ' (Google Sheet)' : '' ) . ', ' . AFEIC_MP_Settings::date( $h->at ) ); ?><?php echo $h->note ? '<br>' . esc_html( $h->note ) : ''; ?></li><?php endforeach; ?></ul>
+					<ul><?php foreach ( AFEIC_MP_Members::history( $row ) as $h ) : ?><li><strong><?php echo esc_html( ucfirst( $h->action ) ); ?></strong> <?php echo 'email' === $h->via ? 'to' : 'by'; ?> <?php echo esc_html( $h->who . ( 'sheet' === $h->via ? ' (Google Sheet)' : '' ) . ', ' . AFEIC_MP_Settings::date( $h->at ) ); ?><?php echo $h->note ? '<br>' . esc_html( $h->note ) : ''; ?></li><?php endforeach; ?></ul>
 					<?php self::form_open( 'delete' ); ?><input type="hidden" name="id" value="<?php echo esc_attr( $row->id ); ?>"><button class="button-link afeic-danger-link" data-confirm="Delete this application, its photos and receipt? This cannot be undone.">Delete this application</button></form>
 				</section>
 			</div>
@@ -310,10 +335,13 @@ class AFEIC_MP_Admin {
 			<tr><th><label for="af-fee">Membership fee (Rs.)</label></th><td><input id="af-fee" name="fee" type="text" class="regular-text" value="<?php echo esc_attr( $s['fee'] ); ?>"><p class="description">Example: 5,000 per year. Shown to members who choose No.</p></td></tr>
 			<tr><th><label for="af-acc">Where to pay</label></th><td><textarea id="af-acc" name="accounts" rows="7" class="large-text"><?php echo esc_textarea( $s['accounts'] ); ?></textarea><p class="description">Bank or wallet name, account title and number. This is public on the portal page.</p></td></tr>
 			<tr><th><label for="af-wa">Office WhatsApp number</label></th><td><input id="af-wa" name="whatsapp" type="text" class="regular-text" value="<?php echo esc_attr( $s['whatsapp'] ); ?>" placeholder="+92 300 1234567"><p class="description">Members can tell you here that they have applied.</p></td></tr>
+			<tr><th><label for="af-mail">Office email</label></th><td><input id="af-mail" name="office_email" type="email" class="regular-text" value="<?php echo esc_attr( $s['office_email'] ); ?>"><p class="description">New applications are sent here. Member emails come from this address and replies return to it.</p></td></tr>
 			<tr><th>Mobile number on card</th><td><label><input type="checkbox" name="show_mobile" value="1" <?php checked( $s['show_mobile'] ); ?>> Print the member's mobile number on the card</label></td></tr>
 			<tr><th><label for="af-page">Portal page</label></th><td><?php wp_dropdown_pages( array( 'name' => 'page_id', 'id' => 'af-page', 'selected' => (int) $s['page_id'], 'show_option_none' => 'Choose a page', 'option_none_value' => 0, 'post_status' => array( 'publish', 'draft', 'private' ) ) ); ?><p class="description">QR codes and card links open this page.</p></td></tr>
 		</table>
-		<?php submit_button( 'Save settings' ); ?></form></div>
+		<?php submit_button( 'Save settings' ); ?></form>
+		<?php if ( ! $s['page_id'] || ! get_post( $s['page_id'] ) ) : self::form_open( 'makepage' ); ?><p><button class="button button-primary">Create the portal page</button> Makes a new Elementor page with the three AFEIC widgets. It is not added to any menu.</p></form><?php endif; ?>
+		<?php self::form_open( 'testmail' ); ?><p><button class="button">Send a test email to the office</button></p></form></div>
 		<?php
 	}
 

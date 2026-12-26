@@ -7,6 +7,7 @@ $afeic_facts = array(
 	'Company'       => $row->company,
 	'City'          => $row->city,
 	'Mobile'        => AFEIC_MP_Settings::pretty_mobile( $row->mobile ),
+	'Email'         => $row->email,
 	'Submitted'     => AFEIC_MP_Settings::date( $row->created_at ),
 	'Membership ID' => 'approved' === $row->status ? $row->membership_id : '',
 );

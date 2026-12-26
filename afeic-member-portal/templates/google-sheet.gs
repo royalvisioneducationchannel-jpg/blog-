@@ -117,10 +117,20 @@ function call_(method, data) {
   const time = String(Math.floor(Date.now() / 1000));
   const sign = Utilities.computeHmacSha256Signature(time + '.' + '/afeic/v1/sheet/' + method + '.' + body, KEY, Utilities.Charset.UTF_8)
     .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
-  const reply = UrlFetchApp.fetch(API + method, {
+  const options = {
     method: 'post', contentType: 'application/json', payload: body, muteHttpExceptions: true,
     headers: { 'X-AFEIC-Time': time, 'X-AFEIC-Sign': sign }
-  });
+  };
+  // Tries again when the connection drops. Sending the same decision twice changes nothing.
+  let reply;
+  for (let left = 3; !reply; left--) {
+    try {
+      reply = UrlFetchApp.fetch(API + method, options);
+    } catch (err) {
+      if (!left) throw new Error('The website could not be reached. Try again in a minute.');
+      Utilities.sleep(1500);
+    }
+  }
   let json = {};
   try { json = JSON.parse(reply.getContentText()); } catch (e) {}
   if (reply.getResponseCode() !== 200) throw new Error(json.message || 'The website did not answer (' + reply.getResponseCode() + ').');

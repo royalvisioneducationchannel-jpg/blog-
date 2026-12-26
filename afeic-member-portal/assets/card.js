@@ -1,9 +1,9 @@
-/* Draws the AFEIC boarding-pass member card on a canvas. Shared by the portal and the admin panel. */
+/* Draws the AFEIC member card on a canvas. Shared by the portal and the admin panel. */
 (function () {
   'use strict';
   const cfg = window.AFEIC_CARD || {};
-  const W = 1080, H = 1350, NAME = 'ASSOCIATION OF FOREIGN EDUCATION INDUSTRY CONSULTANTS';
-  const BLUE = '#1739a5', NAVY = '#0a1845', GREY = '#4a587f';
+  const W = 1080, H = 1350;
+  const NAVY = '#05204e', TEAL = '#00b9b1', DEEP = '#007f7a', GREY = '#4a587f';
   const FIVE = ['#f01a22', '#ff8c00', '#ffd500', '#06c25a', '#0b93ea'];
   let base;
 
@@ -18,7 +18,7 @@
 
   function load() {
     base = base || Promise.all([
-      image(cfg.logo), image(cfg.map),
+      image(cfg.logo),
       ...[500, 700, 800].map(w => {
         const face = new FontFace('AFEIC Inter', 'url(' + cfg.fonts + 'inter-latin-' + w + '-normal.woff2)', { weight: String(w) });
         return face.load().then(f => document.fonts.add(f)).catch(() => {});
@@ -55,18 +55,83 @@
     c.drawImage(img, x + (w - iw * s) / 2, y + (h - ih * s) / 2, iw * s, ih * s);
   }
 
-  function contain(c, img, x, y, w, h) {
-    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, s = Math.min(w / iw, h / ih);
-    c.drawImage(img, x + (w - iw * s) / 2, y + (h - ih * s) / 2, iw * s, ih * s);
-  }
-
   function box(c, x, y, w, h, r) {
     c.beginPath(); c.moveTo(x + r, y);
     c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
     c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
   }
 
-  function label(c, text, x, y) { c.fillStyle = GREY; font(c, 500, 24); c.fillText(text, x, y); }
+  function shape(c, color, ...points) {
+    c.fillStyle = color; c.beginPath();
+    points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+    c.closePath(); c.fill();
+  }
+
+  function line(c, color, width, x1, y1, x2, y2) {
+    c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  }
+
+  /* Letter-spaced centred text with a line on each side. */
+  function spaced(c, text, y, size, gap, reach) {
+    font(c, 700, size);
+    const w = [...text].reduce((sum, ch) => sum + c.measureText(ch).width + gap, -gap);
+    let x = W / 2 - w / 2;
+    for (const ch of text) { c.fillText(ch, x, y); x += c.measureText(ch).width + gap; }
+    const mid = y - size * 0.36;
+    if (W / 2 - w / 2 - 28 > reach + 20) { line(c, '#fff', 4, reach, mid, W / 2 - w / 2 - 28, mid); line(c, '#fff', 4, W / 2 + w / 2 + 28, mid, W - reach, mid); }
+  }
+
+  /* Finds the logo inside its file: cuts the empty border, so every logo fills its place on the card. */
+  const trimmed = new WeakMap();
+  function trim(img) {
+    if (trimmed.has(img)) return trimmed.get(img);
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    let out = { x: 0, y: 0, w: iw, h: ih, pale: false };
+    try {
+      const s = Math.min(1, 400 / Math.max(iw, ih)), t = document.createElement('canvas');
+      const w = t.width = Math.max(1, Math.round(iw * s)), h = t.height = Math.max(1, Math.round(ih * s));
+      const k = t.getContext('2d', { willReadFrequently: true });
+      k.drawImage(img, 0, 0, w, h);
+      const d = k.getImageData(0, 0, w, h).data, at = (x, y) => (y * w + x) * 4;
+      const corners = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
+      const clear = corners.filter(o => d[o + 3] < 20).length > 1, bg = corners[0];
+      const same = o => Math.abs(d[o] - d[bg]) + Math.abs(d[o + 1] - d[bg + 1]) + Math.abs(d[o + 2] - d[bg + 2]) < 60;
+      if (clear || corners.every(same)) {
+        const cols = new Uint32Array(w), rows = new Uint32Array(h);
+        let ink = 0, light = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const o = at(x, y);
+          if (clear ? d[o + 3] < 40 : same(o)) continue;
+          cols[x]++; rows[y]++; ink++;
+          if (d[o] + d[o + 1] + d[o + 2] > 690) light++;
+        }
+        // A single stray pixel does not count as part of the logo.
+        const from = a => a.findIndex(n => n > 1), to = a => a.length - 1 - [...a].reverse().findIndex(n => n > 1);
+        if (from(cols) >= 0 && from(rows) >= 0) {
+          let x1 = Math.max(0, from(cols) - 1), y1 = Math.max(0, from(rows) - 1), x2 = Math.min(w, to(cols) + 2), y2 = Math.min(h, to(rows) + 2);
+          // A coloured background keeps a little room around the logo.
+          const pad = clear || d[bg] + d[bg + 1] + d[bg + 2] > 700 ? 0 : Math.round((y2 - y1) * 0.16);
+          x1 = Math.max(0, x1 - pad); y1 = Math.max(0, y1 - pad); x2 = Math.min(w, x2 + pad); y2 = Math.min(h, y2 + pad);
+          if (x2 - x1 > 8 && y2 - y1 > 8) out = { x: x1 / s, y: y1 / s, w: Math.min(iw, x2 / s) - x1 / s, h: Math.min(ih, y2 / s) - y1 / s, pale: clear && light > ink * 0.85 };
+        }
+      }
+    } catch (e) { /* The whole image is used when its pixels cannot be read. */ }
+    trimmed.set(img, out);
+    return out;
+  }
+
+  function placeLogo(c, img, x, y, w, h) {
+    const t = trim(img), room = t.pale ? 26 : 0;
+    const s = Math.min((w - room * 2) / t.w, (h - room * 2) / t.h), lw = t.w * s, lh = t.h * s;
+    const lx = x + (w - lw) / 2, ly = y + (h - lh) / 2;
+    c.save();
+    // A white logo with a clear background needs a dark panel to be seen.
+    if (t.pale) { c.fillStyle = NAVY; box(c, lx - room, ly - room, lw + room * 2, lh + room * 2, 24); c.fill(); }
+    else { box(c, lx, ly, lw, lh, 14); c.clip(); }
+    c.drawImage(img, t.x, t.y, t.w, t.h, lx, ly, lw, lh);
+    c.restore();
+  }
 
   function qr(c, text, x, y, size) {
     const q = window.qrcode(0, 'M');
@@ -84,7 +149,7 @@
    */
   async function draw(canvas, data, scale) {
     const turn = canvas._afeicTurn = (canvas._afeicTurn || 0) + 1;
-    const [[seal, map], photo, logo] = await Promise.all([load(), image(data.photo), image(data.logo)]);
+    const [[seal], photo, logo] = await Promise.all([load(), image(data.photo), image(data.logo)]);
     if (turn !== canvas._afeicTurn) return;
     scale = scale || 1;
     canvas.width = W * scale; canvas.height = H * scale;
@@ -94,69 +159,101 @@
     c.textBaseline = 'alphabetic';
     const ok = data.status === 'approved';
 
-    c.fillStyle = BLUE; c.fillRect(0, 0, W, H);
-    if (map) c.drawImage(map, 0, 0, W, H);
-    if (seal) { c.save(); c.beginPath(); c.arc(135, 119, 75, 0, 7); c.clip(); c.drawImage(seal, 60, 44, 150, 150); c.restore(); }
-    c.fillStyle = '#fff'; font(c, 700, 37);
-    c.fillText('ASSOCIATION OF FOREIGN EDUCATION', 236, 108);
-    c.fillText('INDUSTRY CONSULTANTS', 236, 154);
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
 
-    c.save();
-    box(c, 60, 234, 960, 980, 34); c.clip();
-    c.fillStyle = '#fff'; c.fillRect(60, 234, 960, 980);
-    c.fillStyle = '#dfe6f7'; c.fillRect(60, 234, 470, 500);
-    if (photo) {
-      c.save(); c.beginPath(); c.rect(60, 234, 470, 500); c.clip(); cover(c, photo, 60, 234, 470, 500); c.restore();
-    } else {
-      c.fillStyle = '#a9b8de'; c.beginPath(); c.arc(295, 440, 88, 0, 7); c.fill();
-      c.beginPath(); c.ellipse(295, 740, 180, 175, 0, Math.PI, 0); c.fill();
-    }
-    FIVE.forEach((f, i) => { c.fillStyle = f; c.fillRect(60 + i * 192, 734, 192, 10); });
-    c.restore();
-
-    c.strokeStyle = '#d5dcf0'; c.lineWidth = 2; box(c, 571, 271, 408, 118, 16); c.stroke();
-    if (logo) contain(c, logo, 587, 281, 376, 98);
-    else { c.fillStyle = GREY; font(c, 500, 28); c.textAlign = 'center'; c.fillText('Your company logo', 775, 340); c.textAlign = 'left'; }
-
-    label(c, 'From', 570, 446);
-    c.fillStyle = NAVY; fit(c, data.city || 'Your city', 570, 504, 410, 800, 60, 34, 1);
-    c.strokeStyle = '#224db7'; c.lineWidth = 4; c.lineCap = 'round'; c.setLineDash([3, 13]);
-    c.beginPath(); c.moveTo(580, 584); c.quadraticCurveTo(775, 508, 970, 584); c.stroke(); c.setLineDash([]);
-    c.fillStyle = FIVE[0]; c.beginPath(); c.arc(580, 584, 9, 0, 7); c.fill();
-    c.fillStyle = FIVE[3]; c.beginPath(); c.arc(970, 584, 9, 0, 7); c.fill();
-    c.save(); c.translate(775, 546); c.rotate(Math.PI / 2); c.scale(1.9, 1.9); c.translate(-12, -12); c.fillStyle = BLUE;
+    /* Top: association */
+    c.fillStyle = TEAL; c.beginPath(); c.moveTo(812, 0); c.bezierCurveTo(960, 30, 960, 160, W, 186); c.lineTo(W, 0); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.moveTo(872, 0); c.bezierCurveTo(985, 40, 985, 142, W, 168); c.lineTo(W, 0); c.fill();
+    c.fillStyle = NAVY; c.beginPath(); c.moveTo(892, 0); c.bezierCurveTo(1000, 40, 1000, 130, W, 154); c.lineTo(W, 0); c.fill();
+    c.fillStyle = TEAL; c.beginPath(); c.moveTo(700, 262); c.bezierCurveTo(820, 205, 950, 196, W, 206); c.lineTo(W, 219); c.bezierCurveTo(960, 212, 850, 226, 752, 262); c.fill();
+    c.fillStyle = DEEP; c.beginPath(); c.moveTo(800, 262); c.bezierCurveTo(890, 232, 980, 226, W, 232); c.lineTo(W, 262); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 3; c.lineCap = 'round'; c.setLineDash([2, 9]);
+    c.beginPath(); c.moveTo(940, 14); c.quadraticCurveTo(985, 22, 1012, 52); c.stroke(); c.setLineDash([]);
+    c.save(); c.translate(1034, 78); c.rotate(Math.PI * 0.76); c.scale(1.7, 1.7); c.translate(-12, -12); c.fillStyle = '#fff';
     c.fill(new Path2D('M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z')); c.restore();
-    label(c, 'To', 570, 634);
-    c.fillStyle = NAVY; font(c, 800, 60); c.fillText('The world', 570, 692);
+    if (seal) { c.save(); c.beginPath(); c.arc(148, 131, 114, 0, 7); c.clip(); c.drawImage(seal, 34, 17, 228, 228); c.restore(); }
+    line(c, NAVY, 4, 288, 50, 288, 212);
+    c.fillStyle = NAVY; font(c, 800, 64); c.fillText('AFEIC PAKISTAN', 314, 108);
+    font(c, 700, 31); c.fillText('ASSOCIATION OF FOREIGN EDUCATION', 316, 157); c.fillText('INDUSTRY CONSULTANTS', 316, 197);
+    FIVE.forEach((f, i) => { c.fillStyle = f; c.fillRect(i * W / 5, 262, W / 5 + 1, 9); });
 
-    label(c, 'Member', 104, 792);
-    c.fillStyle = NAVY; fit(c, data.name || 'Your full name', 104, 862, 872, 800, 72, 42, 2);
-    const mobile = data.mobile;
-    label(c, 'Company', 104, 914);
-    c.fillStyle = NAVY; fit(c, data.company || 'Your company', 104, 954, mobile ? 510 : 872, 700, 34, 25, 2);
-    if (mobile) { label(c, 'Mobile', 660, 914); c.fillStyle = NAVY; fit(c, mobile, 660, 954, 316, 700, 34, 22, 1); }
+    /* Card title and ID */
+    c.fillStyle = NAVY; c.fillRect(0, 271, W, 92);
+    c.fillStyle = '#fff'; spaced(c, 'MEMBERSHIP CARD', 319, 38, 6, 90);
+    const id = ok ? data.membershipId : data.applicationId, tag = (ok ? 'MEMBERSHIP ID: ' : 'APPLICATION ID: ') + (id || 'GIVEN AFTER YOU SEND');
+    font(c, 800, id ? 34 : 28);
+    const pill = c.measureText(tag).width + 68;
+    c.fillStyle = '#fff'; c.strokeStyle = NAVY; c.lineWidth = 4; box(c, W / 2 - pill / 2, 336, pill, 58, 22); c.fill(); c.stroke();
+    c.fillStyle = NAVY; c.textAlign = 'center'; c.fillText(tag, W / 2, id ? 377 : 375); c.textAlign = 'left';
 
-    c.strokeStyle = '#b9c5e6'; c.lineWidth = 5; c.lineCap = 'round'; c.setLineDash([0, 10]);
-    c.beginPath(); c.moveTo(102, 990); c.lineTo(978, 990); c.stroke(); c.setLineDash([]);
-    c.fillStyle = BLUE;
-    [60, 1020].forEach(x => { c.beginPath(); c.arc(x, 990, 24, 0, 7); c.fill(); });
+    /* Photo and company logo */
+    c.save(); box(c, 92, 414, 366, 366, 40); c.clip();
+    c.fillStyle = '#e8eff8'; c.fillRect(92, 414, 366, 366);
+    if (photo) cover(c, photo, 92, 414, 366, 366);
+    else {
+      c.fillStyle = '#a9b8de'; c.beginPath(); c.arc(275, 558, 68, 0, 7); c.fill();
+      c.beginPath(); c.ellipse(275, 784, 140, 136, 0, Math.PI, 0); c.fill();
+    }
+    c.restore();
+    c.strokeStyle = TEAL; c.lineWidth = 9; box(c, 92, 414, 366, 366, 40); c.stroke();
+    line(c, NAVY, 4, 524, 470, 524, 724);
+    if (logo) placeLogo(c, logo, 580, 410, 436, 374);
+    else {
+      c.strokeStyle = '#a9b8de'; c.lineWidth = 4; c.setLineDash([12, 12]); box(c, 610, 430, 366, 334, 30); c.stroke(); c.setLineDash([]);
+      c.fillStyle = GREY; font(c, 500, 32); c.textAlign = 'center'; c.fillText('Your company logo', 793, 608); c.textAlign = 'left';
+    }
 
-    label(c, ok ? 'Membership ID' : 'Application ID', 104, 1036);
-    c.fillStyle = BLUE; fit(c, ok ? data.membershipId : (data.applicationId || 'Given after you send'), 104, 1104, ok ? 640 : 860, 800, data.applicationId || ok ? 68 : 48, 34, 1);
-    const tag = ok ? 'Verified member' : data.status === 'rejected' ? 'Not approved' : data.applicationId ? 'Pending verification' : 'Preview';
-    font(c, 700, 25);
-    const tw = c.measureText(tag).width + (ok ? 64 : 36);
-    c.fillStyle = ok ? '#0a7a3c' : data.status === 'rejected' ? '#b3141b' : '#ffd500';
-    box(c, 104, 1132, tw, 46, 8); c.fill();
-    c.fillStyle = ok || data.status === 'rejected' ? '#fff' : '#3d3000';
-    c.fillText(tag, ok ? 150 : 122, 1164);
-    if (ok) { c.strokeStyle = '#fff'; c.lineWidth = 4; c.lineJoin = 'round'; c.beginPath(); c.moveTo(121, 1156); c.lineTo(128, 1163); c.lineTo(140, 1147); c.stroke(); }
-    if (ok && data.verifyUrl) qr(c, data.verifyUrl, 784, 1012, 192);
-
-    c.fillStyle = '#fff'; c.textAlign = 'center'; font(c, 800, 40);
-    c.fillText('I AM A PROUD MEMBER OF AFEIC PAKISTAN', W / 2, 1282);
-    c.fillStyle = '#d5dffa'; font(c, 500, 23); c.fillText(NAME, W / 2, 1318);
+    /* Name */
+    shape(c, NAVY, [76, 808], [962, 808], [912, 938], [26, 938]);
+    shape(c, TEAL, [984, 808], [1050, 808], [1000, 938], [934, 938]);
+    c.fillStyle = '#fff'; c.textAlign = 'center';
+    fit(c, data.name || 'Your full name', 494, 869, 800, 800, 62, 33, 2);
     c.textAlign = 'left';
+    font(c, 700, 27);
+    const role = data.mobile ? 'MEMBER   |   ' + data.mobile : 'MEMBER', rw = c.measureText(role).width;
+    c.fillText(role, 494 - rw / 2, 921);
+    line(c, TEAL, 4, 494 - rw / 2 - 130, 912, 494 - rw / 2 - 28, 912); line(c, TEAL, 4, 494 + rw / 2 + 28, 912, 494 + rw / 2 + 130, 912);
+
+    /* Company and city */
+    c.fillStyle = '#e6eef8'; box(c, 40, 956, 1000, 100, 20); c.fill();
+    c.fillStyle = NAVY; c.fillRect(82, 976, 40, 60); c.fillRect(70, 1002, 64, 34); c.fillRect(62, 1034, 80, 5);
+    c.fillStyle = '#e6eef8';
+    [984, 998, 1012].forEach(y => [90, 105].forEach(x => c.fillRect(x, y, 9, 8))); c.fillRect(97, 1025, 10, 9);
+    c.fillStyle = GREY; font(c, 500, 25); c.fillText('Company', 166, 992);
+    c.fillStyle = NAVY; fit(c, data.company || 'Your company', 166, 1032, 460, 700, 36, 23, 2);
+    line(c, NAVY, 3, 664, 978, 664, 1034);
+    c.fillStyle = NAVY; c.beginPath(); c.arc(724, 995, 24, Math.PI * 0.9, Math.PI * 0.1); c.quadraticCurveTo(738, 1022, 724, 1040); c.quadraticCurveTo(710, 1022, 701, 1002); c.fill();
+    c.fillStyle = '#e6eef8'; c.beginPath(); c.arc(724, 995, 10, 0, 7); c.fill();
+    c.fillStyle = GREY; font(c, 500, 25); c.fillText('City', 772, 992);
+    c.fillStyle = NAVY; fit(c, data.city || 'Your city', 772, 1032, 244, 700, 36, 23, 2);
+
+    /* Status */
+    const bad = data.status === 'rejected', code = ok && data.verifyUrl;
+    const [back, mark, head, note] = ok ? ['#def4e3', '#0a7a26', 'YES, I HAVE SUCCESSFULLY ENROLLED.', 'Verified member. ' + (code ? 'Scan the code to check.' : '')]
+      : bad ? ['#fbe3e4', '#b3141b', 'NOT APPROVED', 'Please see the reason and send it again.']
+      : data.applicationId ? ['#fff3c2', '#8a6500', 'PENDING VERIFICATION', 'The AFEIC office is checking this application.']
+      : ['#fff3c2', '#8a6500', 'PREVIEW', 'This is how your card will look.'];
+    c.fillStyle = back; box(c, 40, 1072, 1000, 132, 20); c.fill();
+    c.fillStyle = mark; c.beginPath(); c.arc(104, 1138, 36, 0, 7); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 8; c.lineCap = c.lineJoin = 'round'; c.beginPath();
+    if (ok) { c.moveTo(88, 1139); c.lineTo(100, 1151); c.lineTo(121, 1125); }
+    else if (bad) { c.moveTo(91, 1125); c.lineTo(117, 1151); c.moveTo(117, 1125); c.lineTo(91, 1151); }
+    else { c.moveTo(104, 1118); c.lineTo(104, 1139); c.lineTo(117, 1147); }
+    c.stroke();
+    line(c, NAVY, 3, 164, 1100, 164, 1176);
+    c.fillStyle = NAVY; fit(c, head, 188, 1134, code ? 690 : 830, 800, 40, 28, 1);
+    c.fillStyle = GREY; font(c, 500, 26); c.fillText(note, 188, 1173);
+    if (code) { c.fillStyle = '#fff'; box(c, 902, 1076, 130, 124, 12); c.fill(); qr(c, data.verifyUrl, 910, 1081, 114); }
+
+    /* Bottom */
+    shape(c, NAVY, [0, 1220], [604, 1220], [528, H], [0, H]);
+    shape(c, DEEP, [628, 1238], [W, 1238], [W, H], [563, H]);
+    c.fillStyle = '#fff'; font(c, 700, 33); c.fillText('I AM A PROUD MEMBER OF', 56, 1272);
+    font(c, 800, 53); c.fillText('AFEIC PAKISTAN', 54, 1325);
+    c.strokeStyle = '#fff'; c.lineWidth = 3.5; c.beginPath(); c.arc(668, 1294, 25, 0, 7); c.stroke();
+    c.beginPath(); c.ellipse(668, 1294, 11, 25, 0, 0, 7); c.stroke();
+    line(c, '#fff', 3.5, 643, 1294, 693, 1294); line(c, '#fff', 3.5, 647, 1282, 689, 1282); line(c, '#fff', 3.5, 647, 1306, 689, 1306);
+    font(c, 700, 35); c.fillText('www.afeic.org.pk', 712, 1306);
   }
 
   async function file(data, type) {

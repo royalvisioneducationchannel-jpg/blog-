@@ -16,7 +16,7 @@ $afeic_pay   = $afeic_new ? array(
 	'Transaction ID' => $row->txn_id,
 	'Paid on'        => wp_date( 'd M Y', strtotime( $row->paid_on ), new DateTimeZone( 'UTC' ) ),
 	'Sent by'        => $row->payer,
-) : array( 'Member says' => $row->statement );
+) : array( in_array( $row->fee_status, array( 'office', 'due' ), true ) ? 'Office note' : 'Member says' => $row->statement );
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?php echo esc_html( AFEIC_MP_Members::application_no( $row ) ); ?></title>

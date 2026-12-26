@@ -44,7 +44,7 @@ class AFEIC_MP_Widget_Verify extends \Elementor\Widget_Base {
 			<form novalidate>
 				<label for="<?php echo esc_attr( $id ); ?>">Membership ID</label>
 				<div class="afeic-verify__row">
-					<input id="<?php echo esc_attr( $id ); ?>" name="id" type="text" placeholder="AFEIC-2026-0001" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24">
+					<input id="<?php echo esc_attr( $id ); ?>" name="id" type="text" placeholder="AFEIC-000251" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24">
 					<button class="afeic-btn" type="submit"><?php echo esc_html( $s['button'] ); ?></button>
 				</div>
 				<div class="afeic-verify__result" role="status" aria-live="polite"></div>

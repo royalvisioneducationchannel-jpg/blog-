@@ -37,7 +37,6 @@ class AFEIC_MP_Frontend {
 	public static function card_config() {
 		return array(
 			'logo'       => AFEIC_MP_Settings::logo_url(),
-			'map'        => AFEIC_MP_URL . 'assets/img/card-map.png',
 			'fonts'      => AFEIC_MP_URL . 'assets/fonts/',
 			'showMobile' => (bool) AFEIC_MP_Settings::get( 'show_mobile' ),
 		);

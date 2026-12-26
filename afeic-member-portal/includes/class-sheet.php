@@ -48,7 +48,7 @@ class AFEIC_MP_Sheet {
 			'id'          => (int) $row->id,
 			'application' => AFEIC_MP_Members::application_no( $row ),
 			'status'      => ucfirst( $row->status ),
-			'fee'         => $new ? 'New payment' : 'Says already paid',
+			'fee'         => AFEIC_MP_Members::fee_label( $row ),
 			'check'       => implode( '. ', array_merge( array_map( fn( $w ) => 'WARNING: ' . $w, AFEIC_MP_Members::warnings( $row ) ), array( AFEIC_MP_Members::what_to_check( $row ) ) ) ),
 			'name'        => $row->full_name,
 			'company'     => $row->company,

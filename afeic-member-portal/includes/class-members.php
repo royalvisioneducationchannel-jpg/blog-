@@ -4,6 +4,8 @@ defined( 'ABSPATH' ) || exit;
 /** Applications, membership IDs and decisions. Every change goes through here. */
 class AFEIC_MP_Members {
 
+	const ID_FORMAT = '/^AFEIC-(\d{4}-)?\d{3,8}$/';
+
 	public static function table() {
 		return $GLOBALS['wpdb']->prefix . 'afeic_members';
 	}
@@ -133,7 +135,8 @@ class AFEIC_MP_Members {
 		$wpdb->update( self::table(), array( 'rev' => self::log( $id, ...$line ) ), array( 'id' => $id ) );
 	}
 
-	public static function create( array $data ) {
+	/** @param string $by Name of the office user when the office adds the member. */
+	public static function create( array $data, $by = '' ) {
 		global $wpdb;
 		$data['nonce']      = bin2hex( random_bytes( 16 ) );
 		$data['created_at'] = current_time( 'mysql', true );
@@ -142,6 +145,10 @@ class AFEIC_MP_Members {
 			return new WP_Error( 'afeic_db', 'We could not save your registration. Please try again.', array( 'status' => 500 ) );
 		}
 		$id = (int) $wpdb->insert_id;
+		if ( $by ) {
+			self::touch( $id, 'added', self::fee_label( (object) $data ), $by, 'admin' );
+			return self::get( $id );
+		}
 		self::touch( $id, 'submitted', 'paid' === $data['fee_status'] ? 'Says the fee is already paid' : 'Sent a new payment', $data['full_name'], 'portal' );
 		$row = self::get( $id );
 		AFEIC_MP_Mail::notify( $row, 'submitted' );
@@ -231,8 +238,12 @@ class AFEIC_MP_Members {
 			);
 			if ( 'approved' === $status ) {
 				$data['approved_at'] = $now;
+				if ( 'due' === $row->fee_status ) {
+					$data['fee_status'] = 'office';
+					$data['statement']  = 'The office confirmed the fee when approving.';
+				}
 				if ( ! $row->membership_id ) {
-					$data['membership_id'] = self::next_membership_id();
+					$data['membership_id'] = self::take_membership_id();
 				}
 			}
 			if ( false === $wpdb->update( self::table(), $data, array( 'id' => $row->id ) ) ) {
@@ -245,14 +256,26 @@ class AFEIC_MP_Members {
 		}
 	}
 
-	/** IDs count up within a year. The counter is kept, so a deleted member's ID is never given to someone else. */
-	private static function next_membership_id() {
-		$year = wp_date( 'Y', null, new DateTimeZone( 'Asia/Karachi' ) );
-		wp_cache_delete( 'afeic_mp_counters', 'options' );
-		$counters          = (array) get_option( 'afeic_mp_counters', array() );
-		$counters[ $year ] = (int) ( $counters[ $year ] ?? 0 ) + 1;
-		update_option( 'afeic_mp_counters', $counters, false );
-		return sprintf( 'AFEIC-%s-%04d', $year, $counters[ $year ] );
+	/** The counter is kept, so a deleted member's ID is never given to someone else. */
+	private static function take_membership_id() {
+		global $wpdb;
+		$id = self::next_id();
+		while ( $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . self::table() . ' WHERE membership_id = %s', $id ) ) ) {
+			$id = self::after( $id );
+		}
+		update_option( 'afeic_mp_next_id', self::after( $id ), false );
+		return $id;
+	}
+
+	/** The ID the next approved member gets. The office can change it in Settings. */
+	public static function next_id() {
+		wp_cache_delete( 'afeic_mp_next_id', 'options' );
+		return (string) get_option( 'afeic_mp_next_id', 'AFEIC-000251' );
+	}
+
+	private static function after( $id ) {
+		preg_match( '/^(.*?)(\d+)$/', $id, $m );
+		return $m[1] . str_pad( (string) ( (int) $m[2] + 1 ), strlen( $m[2] ), '0', STR_PAD_LEFT );
 	}
 
 	public static function delete( $row ) {
@@ -287,7 +310,22 @@ class AFEIC_MP_Members {
 		return $out;
 	}
 
+	public static function fee_label( $row ) {
+		$labels = array(
+			'unpaid' => 'New payment',
+			'office' => 'Paid to the office',
+			'due'    => 'Not paid yet',
+		);
+		return $labels[ $row->fee_status ] ?? 'Says already paid';
+	}
+
 	public static function what_to_check( $row ) {
+		if ( 'due' === $row->fee_status ) {
+			return 'Added by the office. Approve when the fee has arrived.';
+		}
+		if ( 'office' === $row->fee_status ) {
+			return 'The office has confirmed this fee.';
+		}
 		return 'paid' === $row->fee_status
 			? 'Find this name or mobile number in your paid members record.'
 			: 'Find this amount and transaction ID in the bank or wallet account.';

@@ -29,7 +29,7 @@ class AFEIC_MP_Mail {
 						'City'           => $row->city,
 						'Mobile'         => AFEIC_MP_Settings::pretty_mobile( $row->mobile ),
 						'Email'          => $row->email,
-						'Fee'            => $new ? 'New payment' : 'Says already paid',
+						'Fee'            => AFEIC_MP_Members::fee_label( $row ),
 						'Amount'         => $new ? 'Rs. ' . $row->paid_amount : '',
 						'Transaction ID' => $new ? $row->txn_id : '',
 						'Sent by'        => $new ? $row->payer : '',

@@ -56,9 +56,25 @@
     return true;
   }
 
+  /* How many digits this number may have, by how it starts. */
+  function mobileMax(d, plus) {
+    if (/^0092/.test(d)) return 14;
+    if (/^00/.test(d)) return 17;
+    if (/^92/.test(d)) return 12;
+    if (plus) return 15;
+    return d[0] === '0' ? 11 : d[0] === '3' ? 10 : 15;
+  }
+  /* Keeps only a phone number, and stops at its full length. */
+  function mobileClean(value) {
+    const plus = /^\s*\+/.test(value), max = mobileMax(value.replace(/\D/g, ''), plus);
+    let n = 0;
+    return (plus ? '+' : '') + [...value].filter(ch => ch === ' ' || (/[0-9]/.test(ch) && ++n <= max)).join('').replace(/ {2,}/g, ' ').trimStart();
+  }
   function mobileOk(value) {
-    const d = value.replace(/\D/g, '');
-    return /^\s*(\+|00)/.test(value) ? d.replace(/^00/, '').length >= 9 && d.length <= 17 : /^0?3\d{9}$/.test(d) || (d.length >= 11 && d[0] !== '0');
+    const plus = /^\s*\+/.test(value), d = value.replace(/\D/g, '').replace(/^00/, '');
+    if (/^92/.test(d)) return /^923\d{9}$/.test(d);
+    if (!plus && /^0?3\d{9}$/.test(d)) return true;
+    return d[0] !== '0' && d.length >= (plus ? 9 : 11) && d.length <= 15;
   }
 
   function checkText(root, rules) {
@@ -152,7 +168,7 @@
     function valid(n) {
       if (n === 1) return checkText(form, [
         ['full_name', 'Enter your full name.', v => v.trim().length > 2], ['company', 'Enter your company name.'], ['city', 'Enter your city.'],
-        ['mobile', 'Enter your number with country code, like +92 300 1234567.', mobileOk], ['email', 'Enter a correct email address, like name@example.com.', v => /^\S+@\S+\.\S{2,}$/.test(v.trim())]]);
+        ['mobile', 'Enter a correct number, like +92 300 1234567. It has 10 digits after +92.', mobileOk], ['email', 'Enter a correct email address, like name@example.com.', v => /^\S+@\S+\.\S{2,}$/.test(v.trim())]]);
       if (n === 2) {
         showError(form, 'photo', files.photo ? '' : 'Add your photo.');
         showError(form, 'logo', files.logo ? '' : 'Add your company logo.');
@@ -184,6 +200,10 @@
     $(form, '[data-next]').addEventListener('click', () => { if (valid(step)) go(step + 1, true); });
     $(form, '[data-back]').addEventListener('click', () => go(step - 1, true));
     form.addEventListener('input', e => {
+      if (e.target.name === 'mobile') {
+        const clean = mobileClean(e.target.value);
+        if (clean !== e.target.value) e.target.value = clean;
+      }
       const map = { full_name: 'name', company: 'company', city: 'city', mobile: 'mobile' }, key = map[e.target.name];
       if (key && (key !== 'mobile' || window.AFEIC_CARD.showMobile)) { card[key] = e.target.value.trim(); redraw(); }
       if (e.target.closest('.is-bad') && e.target.type !== 'file') showError(form, e.target.closest('[data-field]').dataset.field, '');

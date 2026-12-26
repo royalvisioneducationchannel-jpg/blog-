@@ -76,6 +76,10 @@ class AFEIC_MP_Settings {
 		if ( str_starts_with( $digits, '920' ) ) {
 			$digits = '92' . substr( $digits, 3 );
 		}
+		// A Pakistan mobile number has exactly 10 digits after 92.
+		if ( str_starts_with( $digits, '92' ) && ! preg_match( '/^923\d{9}$/', $digits ) ) {
+			return '';
+		}
 		if ( str_starts_with( $digits, '0' ) || strlen( $digits ) < 9 || strlen( $digits ) > 15 ) {
 			return '';
 		}

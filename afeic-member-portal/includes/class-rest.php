@@ -118,7 +118,7 @@ class AFEIC_MP_Rest {
 	}
 
 	/** The member fields, shared with the admin edit form. */
-	public static function details( WP_REST_Request $r ) {
+	public static function details( WP_REST_Request $r, $need_email = true ) {
 		$data = array();
 		foreach ( array(
 			'full_name' => array( 'your full name', 3, 80 ),
@@ -136,9 +136,13 @@ class AFEIC_MP_Rest {
 		}
 		$data['mobile'] = AFEIC_MP_Settings::normalize_mobile( self::str( $r, 'mobile' ) );
 		if ( ! $data['mobile'] ) {
-			return new WP_Error( 'afeic_field', 'Please enter a mobile number with country code, like +92 300 1234567.', array( 'status' => 400, 'field' => 'mobile' ) );
+			return new WP_Error( 'afeic_field', 'Please enter a correct mobile number, like +92 300 1234567. Pakistan numbers have 10 digits after +92.', array( 'status' => 400, 'field' => 'mobile' ) );
 		}
 		$data['email'] = sanitize_email( trim( self::str( $r, 'email' ) ) );
+		if ( ! $need_email && '' === trim( self::str( $r, 'email' ) ) ) {
+			$data['email'] = '';
+			return $data;
+		}
 		if ( ! is_email( $data['email'] ) || strlen( $data['email'] ) > 190 ) {
 			return new WP_Error( 'afeic_field', 'Please enter a correct email address, like name@example.com.', array( 'status' => 400, 'field' => 'email' ) );
 		}
@@ -288,8 +292,11 @@ class AFEIC_MP_Rest {
 			return $limited;
 		}
 		$id = strtoupper( preg_replace( '/\s+/', '', self::str( $r, 'id' ) ) );
-		if ( ! preg_match( '/^AFEIC-\d{4}-\d{4,}$/', $id ) ) {
-			return new WP_Error( 'afeic_format', 'Enter the full ID, like AFEIC-2026-0001.', array( 'status' => 400 ) );
+		if ( preg_match( '/^\d{1,6}$/', $id ) ) {
+			$id = sprintf( 'AFEIC-%06d', $id );
+		}
+		if ( ! preg_match( AFEIC_MP_Members::ID_FORMAT, $id ) ) {
+			return new WP_Error( 'afeic_format', 'Enter the full ID, like AFEIC-000251.', array( 'status' => 400 ) );
 		}
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . AFEIC_MP_Members::table() . " WHERE membership_id = %s AND status = 'approved'", $id ) );
 		if ( ! $row ) {

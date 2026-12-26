@@ -1,6 +1,3 @@
-@font-face{font-family:"AFEIC Inter";src:url(fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:400 500;font-display:swap}
-@font-face{font-family:"AFEIC Inter";src:url(fonts/inter-latin-700-normal.woff2) format("woff2");font-weight:600 700;font-display:swap}
-@font-face{font-family:"AFEIC Inter";src:url(fonts/inter-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
 .afeic{--afeic-blue:#1739a5;--afeic-navy:#0a1845;--afeic-grey:#4a587f;--afeic-line:#c9d3ec;--afeic-soft:#eef2fb;--afeic-red:#b3141b;font-family:"AFEIC Inter",system-ui,sans-serif;font-size:17px;line-height:1.5;color:var(--afeic-navy)}
 .afeic *,.afeic *::before{box-sizing:border-box}
 .afeic [hidden]{display:none!important}
@@ -30,7 +27,7 @@
 .afeic-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 .afeic-field{min-width:0}.afeic-field--wide{grid-column:1/-1}
 .afeic-field+.afeic-field:not(.afeic-grid *){margin-top:28px}
-.afeic label,.afeic .afeic-label{display:block;font-weight:700;font-size:16px;margin:0 0 6px;color:inherit}
+.afeic label,.afeic .afeic-label{font-family:"AFEIC Inter",system-ui,sans-serif;display:block;font-weight:700;font-size:16px;margin:0 0 6px;color:inherit}
 .afeic input:is([type=text],[type=tel],[type=email],[type=date]){width:100%;height:52px;padding:0 14px;font:500 17px/1.2 "AFEIC Inter",system-ui,sans-serif;color:var(--afeic-navy);background:#fff;border:1.5px solid #8391b8;border-radius:10px;box-shadow:none;margin:0;appearance:none}
 .afeic input::placeholder{color:#66739a;opacity:1}
 .afeic input:is([type=text],[type=tel],[type=email],[type=date]):focus{border-color:var(--afeic-blue);outline:3px solid #1739a540;outline-offset:0}

@@ -14,6 +14,12 @@ class AFEIC_MP_Frontend {
 	public static function register() {
 		$url = AFEIC_MP_URL . 'assets/';
 		wp_register_style( 'afeic-portal', $url . 'portal.css', array(), AFEIC_MP_VERSION );
+		// Full addresses, because cache plugins move the stylesheet and break relative font paths.
+		$fonts = '';
+		foreach ( array( '500' => '400 500', '700' => '600 700', '800' => '800' ) as $file => $weight ) {
+			$fonts .= '@font-face{font-family:"AFEIC Inter";src:url(' . esc_url( $url . "fonts/inter-latin-$file-normal.woff2" ) . ') format("woff2");font-weight:' . $weight . ';font-display:swap}';
+		}
+		wp_add_inline_style( 'afeic-portal', $fonts );
 		wp_register_script( 'afeic-qrcode', $url . 'vendor/qrcode.js', array(), '2', true );
 		wp_register_script( 'afeic-card', $url . 'card.js', array( 'afeic-qrcode' ), AFEIC_MP_VERSION, true );
 		wp_register_script( 'afeic-portal', $url . 'portal.js', array( 'afeic-card' ), AFEIC_MP_VERSION, true );

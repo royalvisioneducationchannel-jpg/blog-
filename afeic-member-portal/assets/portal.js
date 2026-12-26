@@ -103,7 +103,7 @@
     $$(root, '[data-account]').forEach(box => {
       box.textContent = '';
       const title = document.createElement('b'), text = document.createElement('p');
-      title.textContent = info.fee ? 'Pay Rs. ' + info.fee.replace(/^\s*(rs\.?|pkr)\s*/i, '') : 'Pay the membership fee';
+      title.textContent = info.fee ? 'Pay Rs. ' + info.fee.replace(/^\s*(rs\.?|pkr)\s*/i, '').replace(/^\d{4,}/, n => Number(n).toLocaleString('en')) : 'Pay the membership fee';
       text.textContent = info.accounts || 'Please ask the AFEIC office for the account details.';
       box.append(title, text);
     });

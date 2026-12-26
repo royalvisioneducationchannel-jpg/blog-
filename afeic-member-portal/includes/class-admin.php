@@ -1,0 +1,342 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+/** wp-admin screens: applications, settings and Google Sheet setup. */
+class AFEIC_MP_Admin {
+
+	const PAGE = 'afeic-members';
+
+	public static function init() {
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		foreach ( array( 'decide', 'edit', 'delete', 'export', 'settings', 'newkey' ) as $action ) {
+			add_action( 'admin_post_afeic_' . $action, array( __CLASS__, 'do_' . $action ) );
+		}
+	}
+
+	private static function cap() {
+		return 'manage_options';
+	}
+
+	public static function menu() {
+		$pending = AFEIC_MP_Members::counts()['pending'];
+		$badge   = $pending ? ' <span class="awaiting-mod">' . $pending . '</span>' : '';
+		add_menu_page( 'AFEIC Members', 'AFEIC Members' . $badge, self::cap(), self::PAGE, array( __CLASS__, 'page_members' ), 'dashicons-id-alt', 26 );
+		add_submenu_page( self::PAGE, 'Applications', 'Applications', self::cap(), self::PAGE, array( __CLASS__, 'page_members' ) );
+		add_submenu_page( self::PAGE, 'Google Sheet', 'Google Sheet', self::cap(), self::PAGE . '-sheet', array( __CLASS__, 'page_sheet' ) );
+		add_submenu_page( self::PAGE, 'Portal Settings', 'Settings', self::cap(), self::PAGE . '-settings', array( __CLASS__, 'page_settings' ) );
+	}
+
+	public static function assets( $hook ) {
+		if ( ! str_contains( $hook, self::PAGE ) ) {
+			return;
+		}
+		AFEIC_MP_Frontend::register();
+		wp_enqueue_script( 'afeic-card' );
+		wp_enqueue_script( 'afeic-admin', AFEIC_MP_URL . 'assets/admin.js', array( 'afeic-card' ), AFEIC_MP_VERSION, true );
+		wp_enqueue_style( 'afeic-admin', AFEIC_MP_URL . 'assets/admin.css', array(), AFEIC_MP_VERSION );
+	}
+
+	private static function url( $args = array(), $page = '' ) {
+		return add_query_arg( array( 'page' => self::PAGE . $page ) + $args, admin_url( 'admin.php' ) );
+	}
+
+	private static function guard( $action ) {
+		if ( ! current_user_can( self::cap() ) ) {
+			wp_die( 'You are not allowed to do this.', 403 );
+		}
+		check_admin_referer( 'afeic_' . $action );
+	}
+
+	private static function back( $url, $message, $bad = false ) {
+		set_transient( 'afeic_note_' . get_current_user_id(), array( $message, $bad ), 60 );
+		wp_safe_redirect( $url );
+		exit;
+	}
+
+	private static function notice() {
+		$key  = 'afeic_note_' . get_current_user_id();
+		$note = get_transient( $key );
+		if ( $note ) {
+			delete_transient( $key );
+			printf( '<div class="notice notice-%s"><p>%s</p></div>', $note[1] ? 'error' : 'success', esc_html( $note[0] ) );
+		}
+		if ( ! trim( (string) AFEIC_MP_Settings::get( 'accounts' ) ) || ! trim( (string) AFEIC_MP_Settings::get( 'fee' ) ) ) {
+			printf( '<div class="notice notice-warning"><p>The fee and account details are empty, so members who choose No cannot see where to pay. <a href="%s">Add them in Settings</a>.</p></div>', esc_url( self::url( array(), '-settings' ) ) );
+		}
+	}
+
+	private static function form_open( $action, $class = '' ) {
+		printf( '<form method="post" action="%s" class="%s"><input type="hidden" name="action" value="afeic_%s">', esc_url( admin_url( 'admin-post.php' ) ), esc_attr( $class ), esc_attr( $action ) );
+		wp_nonce_field( 'afeic_' . $action );
+	}
+
+	private static function who() {
+		return wp_get_current_user()->display_name;
+	}
+
+	private static function posted_row() {
+		$row = AFEIC_MP_Members::get( absint( $_POST['id'] ?? 0 ) );
+		if ( ! $row ) {
+			self::back( self::url(), 'This application no longer exists.', true );
+		}
+		return $row;
+	}
+
+	/* ---------- Actions ---------- */
+
+	public static function do_decide() {
+		self::guard( 'decide' );
+		$row    = self::posted_row();
+		$reason = sanitize_text_field( wp_unslash( $_POST['reason'] ?? '' ) );
+		$new    = AFEIC_MP_Members::decide( $row->id, sanitize_key( $_POST['status'] ?? '' ), $reason, self::who(), 'admin' );
+		$url    = self::url( array( 'id' => $row->id ) );
+		if ( is_wp_error( $new ) ) {
+			self::back( $url, $new->get_error_message(), true );
+		}
+		self::back( $url, 'approved' === $new->status ? "Approved. Membership ID: {$new->membership_id}" : ( 'rejected' === $new->status ? 'Rejected. The member can see your reason and send payment again.' : 'Moved back to pending.' ) );
+	}
+
+	public static function do_edit() {
+		self::guard( 'edit' );
+		$row = self::posted_row();
+		$url = self::url( array( 'id' => $row->id ) );
+		$r   = new WP_REST_Request();
+		$r->set_body_params( wp_unslash( $_POST ) );
+		$data = AFEIC_MP_Rest::details( $r );
+		if ( is_wp_error( $data ) ) {
+			self::back( $url, $data->get_error_message(), true );
+		}
+		AFEIC_MP_Members::edit( $row, $data, self::who() );
+		self::back( $url, 'Details saved. The card now shows the corrected details.' );
+	}
+
+	public static function do_delete() {
+		self::guard( 'delete' );
+		$row = self::posted_row();
+		AFEIC_MP_Members::delete( $row );
+		self::back( self::url(), AFEIC_MP_Members::application_no( $row ) . ' was deleted. In the Google Sheet, choose AFEIC > Rebuild the whole list to remove its row.' );
+	}
+
+	public static function do_settings() {
+		self::guard( 'settings' );
+		$in  = wp_unslash( $_POST );
+		$new = array(
+			'open'        => empty( $in['open'] ) ? 0 : 1,
+			'show_mobile' => empty( $in['show_mobile'] ) ? 0 : 1,
+			'fee'         => sanitize_text_field( $in['fee'] ?? '' ),
+			'accounts'    => sanitize_textarea_field( $in['accounts'] ?? '' ),
+			'whatsapp'    => sanitize_text_field( $in['whatsapp'] ?? '' ),
+			'page_id'     => absint( $in['page_id'] ?? 0 ),
+		);
+		if ( $new['whatsapp'] && ! AFEIC_MP_Settings::normalize_mobile( $new['whatsapp'] ) ) {
+			self::back( self::url( array(), '-settings' ), 'Enter the WhatsApp number with country code, like +92 300 1234567. Nothing was saved.', true );
+		}
+		update_option( AFEIC_MP_Settings::OPTION, array_merge( AFEIC_MP_Settings::all(), $new ) );
+		self::back( self::url( array(), '-settings' ), 'Settings saved.' );
+	}
+
+	public static function do_newkey() {
+		self::guard( 'newkey' );
+		AFEIC_MP_Sheet::key( true );
+		self::back( self::url( array(), '-sheet' ), 'New key made. The old sheet and its receipt links have stopped working. Copy the new script into your sheet and run setup again.' );
+	}
+
+	/** CSV that Excel opens directly. */
+	public static function do_export() {
+		self::guard( 'export' );
+		global $wpdb;
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="afeic-members-' . wp_date( 'Y-m-d' ) . '.csv"' );
+		$out = fopen( 'php://output', 'w' );
+		fwrite( $out, "\xEF\xBB\xBF" );
+		fputcsv( $out, array( 'Application ID', 'Membership ID', 'Status', 'Full name', 'Company', 'City', 'Mobile', 'Fee', 'Amount', 'Transaction ID', 'Paid on', 'Sent by', 'Reason', 'Submitted', 'Decided', 'Decided by' ), ',', '"', '' );
+		foreach ( $wpdb->get_results( 'SELECT * FROM ' . AFEIC_MP_Members::table() . ' ORDER BY id' ) as $row ) {
+			$s    = AFEIC_MP_Sheet::row( $row );
+			$line = array( $s['application'], (string) $row->membership_id, $s['status'], $s['name'], $s['company'], $s['city'], $s['mobile'], $s['fee'], $s['amount'], $s['txn'], $s['paidOn'], $s['payer'], $s['reason'], $s['submitted'], $s['decided'], $s['decidedBy'] );
+			// A leading apostrophe stops Excel from running member text as a formula.
+			fputcsv( $out, array_map( fn( $v ) => preg_match( '/^[=+\-@\t\r]/', (string) $v ) && ! preg_match( '/^\+[\d ]+$/', (string) $v ) ? "'" . $v : $v, $line ), ',', '"', '' );
+		}
+		exit;
+	}
+
+	/* ---------- Screens ---------- */
+
+	public static function page_members() {
+		$row = isset( $_GET['id'] ) ? AFEIC_MP_Members::get( absint( $_GET['id'] ) ) : null;
+		echo '<div class="wrap afeic-admin">';
+		$row ? self::detail( $row ) : self::listing();
+		echo '</div>';
+	}
+
+	private static function tag( $status ) {
+		return '<span class="afeic-tag is-' . esc_attr( $status ) . '">' . esc_html( ucfirst( $status ) ) . '</span>';
+	}
+
+	private static function listing() {
+		global $wpdb;
+		$counts = AFEIC_MP_Members::counts();
+		$status = sanitize_key( $_GET['status'] ?? 'pending' );
+		$fee    = sanitize_key( $_GET['fee'] ?? '' );
+		$search = trim( sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ) );
+		$paged  = max( 1, absint( $_GET['paged'] ?? 1 ) );
+		$where  = array( '1=1' );
+		$args   = array();
+		if ( '' !== $search ) {
+			// Search looks through every status, so an ID is always found.
+			$like  = '%' . $wpdb->esc_like( $search ) . '%';
+			$app   = preg_match( '/^APP-?0*(\d+)$/i', $search, $m ) ? (int) $m[1] : 0;
+			$phone = preg_replace( '/^0+|\D+/', '', $search );
+			$where[] = '(id = %d OR membership_id LIKE %s OR full_name LIKE %s OR company LIKE %s OR city LIKE %s OR txn_id LIKE %s OR mobile LIKE %s)';
+			array_push( $args, $app, $like, $like, $like, $like, $like, strlen( $phone ) > 4 ? '%' . $phone . '%' : $like );
+			$status = 'all';
+		} elseif ( isset( $counts[ $status ] ) ) {
+			$where[] = 'status = %s';
+			$args[]  = $status;
+		}
+		if ( in_array( $fee, array( 'paid', 'unpaid' ), true ) ) {
+			$where[] = 'fee_status = %s';
+			$args[]  = $fee;
+		}
+		$sql   = 'FROM ' . AFEIC_MP_Members::table() . ' WHERE ' . implode( ' AND ', $where );
+		$total = (int) $wpdb->get_var( $args ? $wpdb->prepare( "SELECT COUNT(*) $sql", $args ) : "SELECT COUNT(*) $sql" );
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * $sql ORDER BY id DESC LIMIT 30 OFFSET %d", array_merge( $args, array( ( $paged - 1 ) * 30 ) ) ) );
+		?>
+		<div class="afeic-bar"><h1>AFEIC Members</h1><?php self::form_open( 'export' ); ?><button class="button">Download for Excel</button></form></div>
+		<hr class="wp-header-end">
+		<?php self::notice(); ?>
+		<ul class="subsubsub">
+			<?php
+			foreach ( array( 'pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected', 'all' => 'All' ) as $key => $label ) {
+				printf( '<li><a href="%s" class="%s">%s <span class="count">(%d)</span></a></li> ', esc_url( self::url( array( 'status' => $key ) ) ), $status === $key ? 'current' : '', esc_html( $label ), 'all' === $key ? array_sum( $counts ) : $counts[ $key ] );
+			}
+			?>
+		</ul>
+		<form method="get" class="afeic-filter">
+			<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE ); ?>"><input type="hidden" name="status" value="<?php echo esc_attr( $status ); ?>">
+			<label class="screen-reader-text" for="afeic-fee">Fee</label>
+			<select id="afeic-fee" name="fee"><option value="">All fee answers</option><option value="paid" <?php selected( $fee, 'paid' ); ?>>Yes, already paid</option><option value="unpaid" <?php selected( $fee, 'unpaid' ); ?>>No, new payment</option></select>
+			<label class="screen-reader-text" for="afeic-s">Search</label>
+			<input id="afeic-s" type="search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="ID, name, company, mobile or transaction ID">
+			<button class="button">Search</button>
+		</form>
+		<table class="widefat striped afeic-table"><thead><tr><th>Application</th><th>Member</th><th>Mobile</th><th>Fee</th><th>Status</th><th>Submitted</th></tr></thead><tbody>
+		<?php if ( ! $rows ) : ?>
+			<tr><td colspan="6">No applications here.</td></tr>
+		<?php endif; ?>
+		<?php foreach ( $rows as $row ) : $link = self::url( array( 'id' => $row->id ) ); ?>
+			<tr>
+				<td data-label="Application"><a class="row-title" href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( AFEIC_MP_Members::application_no( $row ) ); ?></a><?php echo $row->membership_id ? '<br>' . esc_html( $row->membership_id ) : ''; ?></td>
+				<td data-label="Member"><strong><?php echo esc_html( $row->full_name ); ?></strong><br><?php echo esc_html( $row->company . ', ' . $row->city ); ?></td>
+				<td data-label="Mobile"><?php echo esc_html( AFEIC_MP_Settings::pretty_mobile( $row->mobile ) ); ?></td>
+				<td data-label="Fee"><?php echo 'paid' === $row->fee_status ? 'Yes, already paid' : esc_html( 'New payment, Rs. ' . $row->paid_amount ); ?>
+					<?php foreach ( AFEIC_MP_Members::warnings( $row ) as $w ) : ?><br><span class="afeic-warn"><?php echo esc_html( $w ); ?></span><?php endforeach; ?></td>
+				<td data-label="Status"><?php echo self::tag( $row->status ); // Escaped in tag(). ?></td>
+				<td data-label="Submitted"><?php echo esc_html( AFEIC_MP_Settings::date( $row->created_at ) ); ?></td>
+			</tr>
+		<?php endforeach; ?>
+		</tbody></table>
+		<?php
+		echo '<div class="tablenav"><div class="tablenav-pages">' . wp_kses_post( (string) paginate_links( array( 'base' => add_query_arg( 'paged', '%#%' ), 'format' => '', 'current' => $paged, 'total' => max( 1, (int) ceil( $total / 30 ) ) ) ) ) . '</div></div>';
+	}
+
+	private static function detail( $row ) {
+		$new     = 'unpaid' === $row->fee_status;
+		$facts   = $new
+			? array( 'Amount' => 'Rs. ' . $row->paid_amount, 'Transaction ID' => $row->txn_id, 'Paid on' => $row->paid_on, 'Sent by' => $row->payer )
+			: array( 'Member says' => $row->statement );
+		$receipt = AFEIC_MP_Files::url( $row, 'receipt' );
+		?>
+		<p><a href="<?php echo esc_url( self::url( array( 'status' => $row->status ) ) ); ?>">Back to the list</a></p>
+		<div class="afeic-bar"><h1><?php echo esc_html( AFEIC_MP_Members::application_no( $row ) . ': ' . $row->full_name ); ?></h1><?php echo self::tag( $row->status ); // Escaped in tag(). ?></div>
+		<hr class="wp-header-end">
+		<?php self::notice(); ?>
+		<div class="afeic-detail">
+			<div>
+				<section class="afeic-box is-main">
+					<h2>1. Check the fee</h2>
+					<p><?php echo esc_html( AFEIC_MP_Members::what_to_check( $row ) ); ?></p>
+					<?php foreach ( AFEIC_MP_Members::warnings( $row ) as $w ) : ?><p class="afeic-warn"><?php echo esc_html( $w ); ?></p><?php endforeach; ?>
+					<dl><?php foreach ( $facts as $k => $v ) : ?><div><dt><?php echo esc_html( $k ); ?></dt><dd><?php echo esc_html( $v ); ?></dd></div><?php endforeach; ?></dl>
+					<?php if ( $receipt ) : ?><a href="<?php echo esc_url( $receipt ); ?>" target="_blank" rel="noopener"><img class="afeic-receipt" src="<?php echo esc_url( $receipt ); ?>" alt="Payment screenshot. Opens larger in a new tab."></a><?php endif; ?>
+
+					<h2>2. Decide</h2>
+					<?php if ( $row->decided_at ) : ?><p><?php echo esc_html( ucfirst( $row->status ) . ' by ' . $row->decided_by . ' on ' . AFEIC_MP_Settings::date( $row->decided_at ) . ( $row->reason ? '. Reason: ' . $row->reason : '' ) ); ?></p><?php endif; ?>
+					<?php self::form_open( 'decide', 'afeic-decide' ); ?>
+						<input type="hidden" name="id" value="<?php echo esc_attr( $row->id ); ?>">
+						<?php if ( 'approved' !== $row->status ) : ?><button class="button button-primary button-hero" name="status" value="approved">Approve member</button><?php endif; ?>
+						<label for="afeic-reason">Reason, needed to reject. The member sees this.</label>
+						<input id="afeic-reason" name="reason" type="text" maxlength="500" class="large-text" value="<?php echo esc_attr( $row->reason ); ?>">
+						<p><button class="button afeic-danger" name="status" value="rejected"><?php echo 'approved' === $row->status ? 'Cancel membership' : 'Reject'; ?></button>
+						<?php if ( 'pending' !== $row->status ) : ?><button class="button" name="status" value="pending">Back to pending</button><?php endif; ?></p>
+					</form>
+
+					<h2>3. Tell the member</h2>
+					<p><a class="button" href="<?php echo esc_url( AFEIC_MP_Members::whatsapp_url( $row ) ); ?>" target="_blank" rel="noopener">Send WhatsApp message</a> <a class="button" href="<?php echo esc_url( AFEIC_MP_Members::card_url( $row ) ); ?>" target="_blank" rel="noopener">Open member's card page</a></p>
+				</section>
+
+				<section class="afeic-box">
+					<h2>Correct the details</h2>
+					<?php self::form_open( 'edit', 'afeic-edit' ); ?>
+						<input type="hidden" name="id" value="<?php echo esc_attr( $row->id ); ?>">
+						<?php foreach ( array( 'full_name' => 'Full name', 'company' => 'Company', 'city' => 'City', 'mobile' => 'Mobile' ) as $key => $label ) : ?>
+							<p><label for="afeic-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label><input type="text" class="large-text" id="afeic-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( 'mobile' === $key ? AFEIC_MP_Settings::pretty_mobile( $row->mobile ) : $row->$key ); ?>"></p>
+						<?php endforeach; ?>
+						<button class="button">Save details</button>
+					</form>
+				</section>
+
+				<section class="afeic-box">
+					<h2>History</h2>
+					<ul><?php foreach ( AFEIC_MP_Members::history( $row ) as $h ) : ?><li><strong><?php echo esc_html( ucfirst( $h->action ) ); ?></strong> by <?php echo esc_html( $h->who . ( 'sheet' === $h->via ? ' (Google Sheet)' : '' ) . ', ' . AFEIC_MP_Settings::date( $h->at ) ); ?><?php echo $h->note ? '<br>' . esc_html( $h->note ) : ''; ?></li><?php endforeach; ?></ul>
+					<?php self::form_open( 'delete' ); ?><input type="hidden" name="id" value="<?php echo esc_attr( $row->id ); ?>"><button class="button-link afeic-danger-link" data-confirm="Delete this application, its photos and receipt? This cannot be undone.">Delete this application</button></form>
+				</section>
+			</div>
+			<aside>
+				<canvas class="afeic-admin-card" width="1080" height="1350" data-card="<?php echo esc_attr( wp_json_encode( AFEIC_MP_Members::card_data( $row ) ) ); ?>" role="img" aria-label="Member card"></canvas>
+			</aside>
+		</div>
+		<?php
+	}
+
+	public static function page_settings() {
+		$s = AFEIC_MP_Settings::all();
+		?>
+		<div class="wrap afeic-admin"><h1>Portal Settings</h1><hr class="wp-header-end"><?php self::notice(); ?>
+		<?php self::form_open( 'settings' ); ?>
+		<table class="form-table">
+			<tr><th>Registration</th><td><label><input type="checkbox" name="open" value="1" <?php checked( $s['open'] ); ?>> Accept new applications</label></td></tr>
+			<tr><th><label for="af-fee">Membership fee (Rs.)</label></th><td><input id="af-fee" name="fee" type="text" class="regular-text" value="<?php echo esc_attr( $s['fee'] ); ?>"><p class="description">Example: 5,000 per year. Shown to members who choose No.</p></td></tr>
+			<tr><th><label for="af-acc">Where to pay</label></th><td><textarea id="af-acc" name="accounts" rows="7" class="large-text"><?php echo esc_textarea( $s['accounts'] ); ?></textarea><p class="description">Bank or wallet name, account title and number. This is public on the portal page.</p></td></tr>
+			<tr><th><label for="af-wa">Office WhatsApp number</label></th><td><input id="af-wa" name="whatsapp" type="text" class="regular-text" value="<?php echo esc_attr( $s['whatsapp'] ); ?>" placeholder="+92 300 1234567"><p class="description">Members can tell you here that they have applied.</p></td></tr>
+			<tr><th>Mobile number on card</th><td><label><input type="checkbox" name="show_mobile" value="1" <?php checked( $s['show_mobile'] ); ?>> Print the member's mobile number on the card</label></td></tr>
+			<tr><th><label for="af-page">Portal page</label></th><td><?php wp_dropdown_pages( array( 'name' => 'page_id', 'id' => 'af-page', 'selected' => (int) $s['page_id'], 'show_option_none' => 'Choose a page', 'option_none_value' => 0, 'post_status' => array( 'publish', 'draft', 'private' ) ) ); ?><p class="description">QR codes and card links open this page.</p></td></tr>
+		</table>
+		<?php submit_button( 'Save settings' ); ?></form></div>
+		<?php
+	}
+
+	public static function page_sheet() {
+		$seen = (int) get_option( 'afeic_mp_sheet_seen' );
+		$live = $seen > time() - 10 * MINUTE_IN_SECONDS;
+		?>
+		<div class="wrap afeic-admin"><h1>Google Sheet</h1><hr class="wp-header-end"><?php self::notice(); ?>
+		<p class="afeic-live <?php echo $live ? 'is-on' : ''; ?>"><?php echo $live ? 'Connected. Last update ' . esc_html( human_time_diff( $seen ) ) . ' ago.' : ( $seen ? 'Not connected now. Last update was ' . esc_html( human_time_diff( $seen ) ) . ' ago.' : 'Not connected yet. Follow the steps below once.' ); ?></p>
+		<div class="afeic-box"><h2>Connect your sheet</h2>
+		<ol>
+			<li>Open <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> with the Google account that will own the list. Name it "AFEIC Members".</li>
+			<li>In the sheet, open Extensions, then Apps Script. Delete the code you see there.</li>
+			<li>Press "Copy script" below, paste it there, and press the save icon.</li>
+			<li>Choose "setup" next to Debug and press Run. Google asks for permission: choose your account, then Advanced, then "Go to project", then Allow.</li>
+			<li>Go back to the sheet. The list is filled and stays up to date by itself.</li>
+			<li>Press Share in the sheet and add the people who may approve members, as Editor.</li>
+		</ol>
+		<p><button class="button button-primary" type="button" data-copy="#afeic-script">Copy script</button></p>
+		<textarea id="afeic-script" readonly rows="10" class="large-text code" aria-label="Script for the Google Sheet"><?php echo esc_textarea( AFEIC_MP_Sheet::script() ); ?></textarea>
+		<p>This script contains a private key. Do not post it in a chat or on a website.</p></div>
+		<div class="afeic-box"><h2>Make a new key</h2><p>Use this if someone who should not approve members had access to the sheet. The old sheet stops working until you paste the new script.</p>
+		<?php self::form_open( 'newkey' ); ?><button class="button" data-confirm="Make a new key? The current sheet stops working until you paste the new script.">Make a new key</button></form></div></div>
+		<?php
+	}
+}

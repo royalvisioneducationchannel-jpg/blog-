@@ -1,0 +1,19 @@
+.afeic-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.afeic-bar h1{padding:9px 0}
+.afeic-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:8px 0 12px}.afeic-filter input[type=search]{width:320px;max-width:100%}
+.afeic-table td{vertical-align:middle;font-size:14px}
+.afeic-tag{display:inline-block;padding:3px 11px;border-radius:6px;font-weight:600;font-size:13px;background:#ffd500;color:#3d3000}
+.afeic-tag.is-approved{background:#0a7a3c;color:#fff}.afeic-tag.is-rejected{background:#b3141b;color:#fff}
+.afeic-warn{color:#a30f16;font-weight:600}
+.afeic-detail{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start;margin-top:14px}
+.afeic-detail aside{position:sticky;top:52px}
+.afeic-admin-card{width:100%;height:auto;border-radius:12px;display:block}
+.afeic-box{background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:6px 22px 20px;margin-bottom:18px;font-size:14px}
+.afeic-box p,.afeic-box li{font-size:14px}.afeic-box h2{font-size:18px;margin-bottom:8px}.afeic-box.is-main h2:not(:first-child){margin-top:30px}
+.afeic-box dl{margin:12px 0}.afeic-box dl>div{display:flex;gap:16px;padding:8px 0;border-top:1px solid #f0f0f1}
+.afeic-box dt{flex:0 0 130px;color:#50575e}.afeic-box dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.afeic-receipt{max-width:100%;max-height:420px;border:1px solid #dcdcde;border-radius:6px}
+.afeic-decide label,.afeic-edit label{display:block;font-weight:600;margin:16px 0 5px}.afeic-edit p{margin:0}.afeic-edit .button{margin-top:16px}
+.wp-core-ui .button.afeic-danger{color:#b3141b;border-color:#b3141b}.afeic-danger-link{color:#b3141b!important}
+.afeic-live{display:inline-block;padding:9px 16px;border-radius:6px;background:#fff3c2;font-size:14px;font-weight:600}.afeic-live.is-on{background:#d8f3e2;color:#075c2d}
+@media(max-width:1100px){.afeic-detail{grid-template-columns:minmax(0,1fr)}.afeic-detail aside{position:static;max-width:380px}}
+@media(max-width:782px){.afeic-table thead{display:none}.afeic-table tr{display:block;padding:10px 0;border-bottom:1px solid #dcdcde}.afeic-table td{display:block;padding:4px 14px}.afeic-table td::before{content:attr(data-label) ": ";color:#50575e}}

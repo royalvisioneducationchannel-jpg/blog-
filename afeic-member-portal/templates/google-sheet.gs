@@ -56,27 +56,13 @@ function setup() {
   sheet.setFrozenRows(1);
   sheet.setFrozenColumns(3);
   COLUMNS.forEach((c, i) => sheet.setColumnWidth(i + 1, c[2]));
-  sheet.getRange(2, 1, rows, width).setVerticalAlignment('middle').setWrap(true).setNumberFormat('@');
+  rowStyle_(sheet, 2, rows);
 
-  sheet.getRange(2, col('Decision'), rows, 1).setBackground('#fff6cc').setDataValidation(
-    SpreadsheetApp.newDataValidation().requireValueInList(['Approve', 'Reject', 'Back to pending'], true).setAllowInvalid(false).build());
-  sheet.getRange(2, col('Reason'), rows, 1).setBackground('#fff6cc');
-
-  const status = sheet.getRange(2, col('Status'), rows, 1);
-  const check = sheet.getRange(2, col('What to check'), rows, 1);
-  const rule = (text, back, front) => SpreadsheetApp.newConditionalFormatRule()
-    .whenTextEqualTo(text).setBackground(back).setFontColor(front).setBold(true).setRanges([status]).build();
-  sheet.setConditionalFormatRules([
-    rule('Pending', '#ffd500', '#3d3000'), rule('Approved', '#0a7a3c', '#ffffff'), rule('Rejected', '#b3141b', '#ffffff'),
-    SpreadsheetApp.newConditionalFormatRule().whenTextStartsWith('WARNING').setBackground('#ffdcdc').setFontColor('#8f0d13').setRanges([check]).build()
-  ]);
-
-  // Only Decision and Reason can be edited by the people you share the sheet with.
   sheet.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(p => p.remove());
   const lock = sheet.protect().setDescription('Filled by the website');
-  lock.setUnprotectedRanges([sheet.getRange(2, col('Decision'), rows, 2)]);
   lock.removeEditors(lock.getEditors());
   if (lock.canDomainEdit()) lock.setDomainEdit(false);
+  areas_(sheet);
 
   guide_(book);
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
@@ -85,11 +71,37 @@ function setup() {
   rebuild();
 }
 
+/** Look and choices of member rows. New rows on top would otherwise copy the heading. */
+function rowStyle_(sheet, first, rows) {
+  sheet.getRange(first, 1, rows, COLUMNS.length).setVerticalAlignment('middle').setWrap(true).setNumberFormat('@')
+    .setFontWeight('normal').setFontColor('#000000').setBackground(null);
+  sheet.getRange(first, col('Record'), rows, 1).setNumberFormat('0');
+  sheet.getRange(first, col('Decision'), rows, 1).setBackground('#fff6cc').setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['Approve', 'Reject', 'Back to pending'], true).setAllowInvalid(false).build());
+  sheet.getRange(first, col('Reason'), rows, 1).setBackground('#fff6cc');
+}
+
+/** Rules that must cover every member row, also after rows were added on top. */
+function areas_(sheet) {
+  const rows = sheet.getMaxRows() - 1;
+  const status = sheet.getRange(2, col('Status'), rows, 1);
+  const check = sheet.getRange(2, col('What to check'), rows, 1);
+  const rule = (text, back, front) => SpreadsheetApp.newConditionalFormatRule()
+    .whenTextEqualTo(text).setBackground(back).setFontColor(front).setBold(true).setRanges([status]).build();
+  sheet.setConditionalFormatRules([
+    rule('Pending', '#ffd500', '#3d3000'), rule('Approved', '#0a7a3c', '#ffffff'), rule('Rejected', '#b3141b', '#ffffff'),
+    SpreadsheetApp.newConditionalFormatRule().whenTextStartsWith('WARNING').setBackground('#ffdcdc').setFontColor('#8f0d13').setRanges([check]).build()
+  ]);
+  // Only Decision and Reason can be edited by the people you share the sheet with.
+  sheet.getProtections(SpreadsheetApp.ProtectionType.SHEET)
+    .forEach(p => p.setUnprotectedRanges([sheet.getRange(2, col('Decision'), rows, 2)]));
+}
+
 function guide_(book) {
   const sheet = book.getSheetByName('How to approve') || book.insertSheet('How to approve', 1);
   const lines = [
     ['How to approve a member'],
-    ['1. Open the Applications tab and find a yellow "Pending" row.'],
+    ['1. Open the Applications tab and find a yellow "Pending" row. The newest member is on top.'],
     ['2. Read "What to check", then open the link under "Receipt and photos".'],
     ['3. New payment: find the same amount and transaction ID in the bank or wallet account. A screenshot alone is not proof.'],
     ['4. Says already paid: find the name or mobile number in your paid members record.'],
@@ -167,6 +179,11 @@ function lines_(sheet) {
 }
 
 function pull() {
+  sync_(false);
+}
+
+/** all: the list was emptied, so rows are filled in and then sorted. */
+function sync_(all) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return;
   try {
@@ -175,21 +192,36 @@ function pull() {
     while (more) {
       const reply = call_('pull', { since: Number(store.getProperty('rev') || 0) });
       more = reply.more;
-      if (!reply.rows.length) return;
+      if (!reply.rows.length) break;
       const sheet = SpreadsheetApp.getActive().getSheetByName(TAB);
       const lines = lines_(sheet);
-      let next = Math.max(1, ...Object.values(lines)) + 1;
-      reply.rows.forEach(row => {
-        const line = lines[String(row.id)] || next++;
-        lines[String(row.id)] = line;
-        if (line > sheet.getMaxRows()) {
-          sheet.insertRowAfter(sheet.getMaxRows());
+      const fresh = reply.rows.filter(row => !lines[String(row.id)]).sort((a, b) => b.id - a.id);
+      let first = 2;
+      if (all) {
+        first = Math.max(1, ...Object.values(lines)) + 1;
+        const missing = first + fresh.length - 1 - sheet.getMaxRows();
+        if (missing > 0) {
+          sheet.insertRowsAfter(sheet.getMaxRows(), missing);
+          rowStyle_(sheet, first, fresh.length);
+          areas_(sheet);
         }
-        writeRow_(sheet, line, row);
-      });
+      } else if (fresh.length) {
+        // Rows are inserted, not sorted: a decision somebody is typing stays with its own member.
+        sheet.insertRowsBefore(2, fresh.length);
+        rowStyle_(sheet, 2, fresh.length);
+        areas_(sheet);
+        Object.keys(lines).forEach(id => { lines[id] += fresh.length; });
+      }
+      fresh.forEach((row, i) => { lines[String(row.id)] = first + i; });
+      reply.rows.forEach(row => writeRow_(sheet, lines[String(row.id)], row));
       counts_(reply.counts);
       SpreadsheetApp.flush();
       store.setProperty('rev', String(reply.rev));
+    }
+    if (all) {
+      const sheet = SpreadsheetApp.getActive().getSheetByName(TAB);
+      const last = sheet.getLastRow();
+      if (last > 2) sheet.getRange(2, 1, last - 1, COLUMNS.length).sort({ column: col('Record'), ascending: false });
     }
   } finally {
     lock.releaseLock();
@@ -200,7 +232,7 @@ function rebuild() {
   const sheet = SpreadsheetApp.getActive().getSheetByName(TAB);
   if (sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, COLUMNS.length).clearContent();
   PropertiesService.getScriptProperties().deleteProperty('rev');
-  pull();
+  sync_(true);
 }
 
 /** Runs when somebody edits Decision or Reason. */
@@ -208,13 +240,17 @@ function onDecision(e) {
   const range = e && e.range;
   if (!range || range.getSheet().getName() !== TAB || range.getLastRow() < 2) return;
   if (range.getLastColumn() < col('Decision') || range.getColumn() > col('Reason')) return;
+  const sheet = range.getSheet();
+  // Members are remembered by their record, because a new row on top can move them while this waits.
+  const top = Math.max(2, range.getRow());
+  const ids = sheet.getRange(top, col('Record'), range.getLastRow() - top + 1, 1).getValues().map(v => String(v[0])).filter(id => id);
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const sheet = range.getSheet();
+    const lines = lines_(sheet);
     let by = '';
     try { by = e.user ? e.user.getEmail() : ''; } catch (err) {}
-    for (let line = Math.max(2, range.getRow()); line <= range.getLastRow(); line++) decideLine_(sheet, line, by);
+    ids.forEach(id => { if (lines[id]) decideLine_(sheet, lines[id], by); });
   } finally {
     lock.releaseLock();
   }

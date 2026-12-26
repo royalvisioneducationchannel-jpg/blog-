@@ -107,7 +107,12 @@ class AFEIC_MP_Members {
 	}
 
 	public static function verify_url( $row ) {
-		return $row->membership_id ? add_query_arg( 'verify', $row->membership_id, AFEIC_MP_Settings::portal_url() ) : '';
+		return $row->membership_id ? add_query_arg( array( 'verify' => $row->membership_id, 'c' => self::scan_code( $row ) ), AFEIC_MP_Settings::portal_url() ) : '';
+	}
+
+	/** Only the code on the card carries this. It lets the scan show the photo, which typing an ID does not. */
+	public static function scan_code( $row ) {
+		return substr( AFEIC_MP_Settings::sign( "scan|{$row->id}|{$row->nonce}" ), 0, 12 );
 	}
 
 	/* ---------- Writing ---------- */

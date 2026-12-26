@@ -284,7 +284,7 @@ class AFEIC_MP_Rest {
 		return self::own( $new );
 	}
 
-	/** Public check of a membership ID. Never returns the mobile number, photo or payment. */
+	/** Public check of a membership ID. Never returns the mobile number or payment. The photo needs the code from the card. */
 	public static function verify( WP_REST_Request $r ) {
 		global $wpdb;
 		$limited = self::limit( 'verify', 60, 10 * MINUTE_IN_SECONDS );
@@ -309,6 +309,7 @@ class AFEIC_MP_Rest {
 			'company' => $row->company,
 			'city'    => $row->city,
 			'since'   => AFEIC_MP_Settings::date( $row->approved_at, 'd M Y' ),
+			'photo'   => hash_equals( AFEIC_MP_Members::scan_code( $row ), self::str( $r, 'c' ) ) ? AFEIC_MP_Files::url( $row, 'photo' ) : '',
 		);
 	}
 }

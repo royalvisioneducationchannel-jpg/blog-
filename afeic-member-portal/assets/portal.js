@@ -429,19 +429,24 @@
   function initVerify(root) {
     const form = $(root, 'form'), input = form.elements.id, box = $(root, '.afeic-verify__result');
     const line = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
-    async function check() {
+    async function check(code) {
       box.className = 'afeic-verify__result'; box.textContent = 'Checking...';
       try {
-        const r = await post('verify', { id: input.value });
+        const r = await post('verify', { id: input.value, c: code || '' });
         box.textContent = '';
         box.classList.add(r.found ? 'is-ok' : 'is-no');
+        if (r.photo) { const img = new Image(); img.src = r.photo; img.alt = 'Photo of ' + r.name; box.append(img); }
         if (r.found) box.append(line('span', 'Verified member', 'tag'), line('b', r.name), line('p', r.company + ', ' + r.city), line('p', r.id + ', member since ' + r.since));
         else box.append(line('b', 'No verified member has this ID'), line('p', 'Check the ID on the card and try again.'));
       } catch (e) { box.classList.add('is-no'); box.textContent = e.message; }
     }
     form.addEventListener('submit', e => { e.preventDefault(); check(); });
-    const id = new URLSearchParams(location.search).get('verify');
-    if (id) { input.value = id; check(); root.scrollIntoView({ block: 'center' }); }
+    const query = new URLSearchParams(location.search), id = query.get('verify');
+    if (id) {
+      document.documentElement.classList.add('afeic-scan');
+      input.value = id; check(query.get('c'));
+      root.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function boot(scope) {

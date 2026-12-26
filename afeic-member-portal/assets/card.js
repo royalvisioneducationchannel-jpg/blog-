@@ -134,7 +134,7 @@
   }
 
   function qr(c, text, x, y, size) {
-    const q = window.qrcode(0, 'M');
+    const q = window.qrcode(0, 'L');
     q.addData(text); q.make();
     const n = q.getModuleCount();
     // Whole-pixel modules keep the code sharp for scanners.
@@ -215,7 +215,8 @@
     line(c, TEAL, 4, 494 - rw / 2 - 130, 912, 494 - rw / 2 - 28, 912); line(c, TEAL, 4, 494 + rw / 2 + 28, 912, 494 + rw / 2 + 130, 912);
 
     /* Company and city */
-    c.fillStyle = '#e6eef8'; box(c, 40, 956, 1000, 100, 20); c.fill();
+    c.fillStyle = '#e6eef8'; box(c, 40, 948, 1000, 98, 20); c.fill();
+    c.save(); c.translate(0, -9);
     c.fillStyle = NAVY; c.fillRect(82, 976, 40, 60); c.fillRect(70, 1002, 64, 34); c.fillRect(62, 1034, 80, 5);
     c.fillStyle = '#e6eef8';
     [984, 998, 1012].forEach(y => [90, 105].forEach(x => c.fillRect(x, y, 9, 8))); c.fillRect(97, 1025, 10, 9);
@@ -226,6 +227,7 @@
     c.fillStyle = '#e6eef8'; c.beginPath(); c.arc(724, 995, 10, 0, 7); c.fill();
     c.fillStyle = GREY; font(c, 500, 25); c.fillText('City', 772, 992);
     c.fillStyle = NAVY; fit(c, data.city || 'Your city', 772, 1032, 244, 700, 36, 23, 2);
+    c.restore();
 
     /* Status */
     const bad = data.status === 'rejected', code = ok && data.verifyUrl;
@@ -233,17 +235,19 @@
       : bad ? ['#fbe3e4', '#b3141b', 'NOT APPROVED', 'Please see the reason and send it again.']
       : data.applicationId ? ['#fff3c2', '#8a6500', 'PENDING VERIFICATION', 'The AFEIC office is checking this application.']
       : ['#fff3c2', '#8a6500', 'PREVIEW', 'This is how your card will look.'];
-    c.fillStyle = back; box(c, 40, 1072, 1000, 132, 20); c.fill();
-    c.fillStyle = mark; c.beginPath(); c.arc(104, 1138, 36, 0, 7); c.fill();
+    c.fillStyle = back; box(c, 40, 1054, 1000, 156, 20); c.fill();
+    c.fillStyle = mark; c.beginPath(); c.arc(104, 1132, 36, 0, 7); c.fill();
     c.strokeStyle = '#fff'; c.lineWidth = 8; c.lineCap = c.lineJoin = 'round'; c.beginPath();
+    c.save(); c.translate(0, -6);
     if (ok) { c.moveTo(88, 1139); c.lineTo(100, 1151); c.lineTo(121, 1125); }
     else if (bad) { c.moveTo(91, 1125); c.lineTo(117, 1151); c.moveTo(117, 1125); c.lineTo(91, 1151); }
     else { c.moveTo(104, 1118); c.lineTo(104, 1139); c.lineTo(117, 1147); }
     c.stroke();
-    line(c, NAVY, 3, 164, 1100, 164, 1176);
-    c.fillStyle = NAVY; fit(c, head, 188, 1134, code ? 690 : 830, 800, 40, 28, 1);
-    c.fillStyle = GREY; font(c, 500, 26); c.fillText(note, 188, 1173);
-    if (code) { c.fillStyle = '#fff'; box(c, 902, 1076, 130, 124, 12); c.fill(); qr(c, data.verifyUrl, 910, 1081, 114); }
+    c.restore();
+    line(c, NAVY, 3, 164, 1092, 164, 1172);
+    c.fillStyle = NAVY; fit(c, head, 188, 1127, code ? 668 : 830, 800, 40, 28, 1);
+    c.fillStyle = GREY; font(c, 500, 26); c.fillText(note, 188, 1168);
+    if (code) { c.fillStyle = '#fff'; box(c, 872, 1056, 160, 152, 12); c.fill(); qr(c, data.verifyUrl, 881, 1061, 142); }
 
     /* Bottom */
     shape(c, NAVY, [0, 1220], [604, 1220], [528, H], [0, H]);

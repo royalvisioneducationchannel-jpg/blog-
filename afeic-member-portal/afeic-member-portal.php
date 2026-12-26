@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AFEIC Member Portal
  * Description: Member registration, payment check, digital membership card, public verification and a live Google Sheet for approvals. Adds its own Elementor widgets.
- * Version: 1.3.0
+ * Version: 1.3.1
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Author: AFEIC Pakistan
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AFEIC_MP_VERSION', '1.3.0' );
+define( 'AFEIC_MP_VERSION', '1.3.1' );
 define( 'AFEIC_MP_FILE', __FILE__ );
 define( 'AFEIC_MP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AFEIC_MP_URL', plugin_dir_url( __FILE__ ) );

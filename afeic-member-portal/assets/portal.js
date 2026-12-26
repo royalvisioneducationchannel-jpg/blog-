@@ -5,16 +5,24 @@
   const $ = (root, sel) => root.querySelector(sel), $$ = (root, sel) => [...root.querySelectorAll(sel)];
   const touch = matchMedia('(pointer:coarse)').matches;
 
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+
+  /* Tries again when the connection drops. Every call here is safe to repeat. */
   async function post(path, body) {
     const form = body instanceof FormData;
     let reply, json;
-    try {
-      reply = await fetch(cfg.api + path, { method: 'POST', credentials: 'omit', headers: form ? {} : { 'Content-Type': 'application/json' }, body: form ? body : JSON.stringify(body || {}) });
-      json = await reply.json();
-    } catch (e) {
-      throw new Error('No connection to the website. Check your internet and try again.');
+    for (let left = 3; ; left--) {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), form ? 90000 : 9000);
+      try {
+        reply = await fetch(cfg.api + path, { method: 'POST', credentials: 'omit', signal: stop.signal, headers: form ? {} : { 'Content-Type': 'application/json' }, body: form ? body : JSON.stringify(body || {}) });
+        json = await reply.json();
+        break;
+      } catch (e) {
+        if (!left) throw new Error('No connection to the website. Check your internet and try again.');
+      } finally { clearTimeout(timer); }
+      await wait(1000);
     }
-    if (!reply.ok) throw Object.assign(new Error(json.message || 'Something went wrong. Please try again.'), { field: json.data && json.data.field });
+    if (!reply.ok) throw Object.assign(new Error(json.message || 'Something went wrong. Please try again.'), { code: json.code, field: json.data && json.data.field });
     return json;
   }
 
@@ -117,6 +125,8 @@
     const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     $$(app, '[name="paid_on"]').forEach(i => { i.max = today; });
     let step = 1, ticket = '', timer;
+    // Marks this one form, so sending it twice never makes two applications.
+    const once = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 
     const redraw = () => { clearTimeout(timer); timer = setTimeout(() => Card.draw(canvas, card), 80); };
     redraw();
@@ -255,6 +265,9 @@
       } catch (err) { showError(form, 'logo', err.message); }
     });
 
+    /* A ticket is accepted a few seconds after it is given. */
+    async function fresh() { ticket = (await post('ticket')).ticket; await wait(3500); }
+
     /* ----- Send ----- */
     let sending = false;
     form.addEventListener('submit', async e => {
@@ -267,11 +280,21 @@
       try {
         const data = new FormData();
         ['full_name', 'company', 'city', 'mobile', 'email', 'website'].forEach(n => data.append(n, form.elements[n].value));
-        data.append('fee_status', fee()); data.append('ticket', ticket);
+        data.append('fee_status', fee()); data.append('once', once);
         data.append('photo', await toBlob(files.photo, 'image/jpeg'), 'photo.jpg');
         data.append('logo', await toBlob(files.logo, 'image/png'), 'logo.png');
         if (fee() === 'paid') data.append('declare', '1'); else addPayment(data, form, receipt);
-        const reply = await post('register', data);
+        if (!ticket) await fresh();
+        let reply;
+        try {
+          data.set('ticket', ticket);
+          reply = await post('register', data);
+        } catch (err) {
+          if (err.code !== 'afeic_ticket') throw err;
+          await fresh();
+          data.set('ticket', ticket);
+          reply = await post('register', data);
+        }
         history.replaceState(null, '', '#card=' + reply.token);
         showCard(reply.card, reply.token);
       } catch (err) {
@@ -321,7 +344,12 @@
       try {
         const data = new FormData();
         data.append('token', token); addPayment(data, again, againReceipt);
-        showCard(await post('resubmit', data), token);
+        showCard(await post('resubmit', data).catch(async err => {
+          // The first try may have arrived although its answer was lost.
+          const now = err.code === 'afeic_state' && await post('card', { token });
+          if (now && now.status === 'pending') return now;
+          throw err;
+        }), token);
       } catch (err) { if (!showError(again, err.field, err.message)) { box.textContent = err.message; box.hidden = false; } }
       finally { button.disabled = false; }
     });
@@ -375,7 +403,7 @@
         $(result, '[data-title]').textContent = 'Registration is closed at the moment';
         $(result, '[data-text]').textContent = 'Please contact the AFEIC office for more information.';
       }
-    }).catch(e => { alertBox.textContent = e.message; alertBox.hidden = false; });
+    }).catch(() => {});
   }
 
   function initVerify(root) {

@@ -69,10 +69,10 @@ class AFEIC_MP_Members {
 		AFEIC_MP_Files::dir();
 		// Settings saved before the office contacts were known get them once.
 		$saved = get_option( AFEIC_MP_Settings::OPTION );
-		if ( is_array( $saved ) && ! get_option( 'afeic_mp_contacts' ) ) {
-			update_option( AFEIC_MP_Settings::OPTION, array_filter( $saved, fn( $v, $k ) => 'whatsapp' !== $k || '' !== $v, ARRAY_FILTER_USE_BOTH ) );
+		if ( is_array( $saved ) && 2 > (int) get_option( 'afeic_mp_contacts' ) ) {
+			update_option( AFEIC_MP_Settings::OPTION, array_filter( $saved, fn( $v, $k ) => ! in_array( $k, array( 'whatsapp', 'fee', 'accounts' ), true ) || '' !== trim( (string) $v ), ARRAY_FILTER_USE_BOTH ) );
 		}
-		update_option( 'afeic_mp_contacts', 1, false );
+		update_option( 'afeic_mp_contacts', 2, false );
 		update_option( 'afeic_mp_db', AFEIC_MP_VERSION );
 	}
 

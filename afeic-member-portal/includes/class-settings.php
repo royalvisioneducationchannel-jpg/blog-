@@ -9,8 +9,8 @@ class AFEIC_MP_Settings {
 	public static function defaults() {
 		return array(
 			'open'        => 1,
-			'fee'         => '',
-			'accounts'    => '',
+			'fee'         => '12000',
+			'accounts'    => "Bank Name: Bank Islami\nAccount Name: AFEIC\nAccount No.: 207000569100001",
 			'whatsapp'    => '+92 321 4424737',
 			'office_email' => 'g.secretary@afeic.org.pk',
 			'page_id'     => 0,

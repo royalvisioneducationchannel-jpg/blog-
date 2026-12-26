@@ -152,6 +152,39 @@ class AFEIC_MP_Rest {
 		if ( '' !== self::str( $r, 'website' ) || ! self::ticket_ok( self::str( $r, 'ticket' ) ) ) {
 			return new WP_Error( 'afeic_ticket', 'Please reload the page and send the form again.', array( 'status' => 400 ) );
 		}
+		// The same form sent again after a dropped connection gets the application it already made.
+		global $wpdb;
+		$once = self::str( $r, 'once' );
+		if ( ! preg_match( '/^[a-f0-9]{32}$/', $once ) ) {
+			return self::save( $r );
+		}
+		$lock = 'afeic_' . $once;
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 25)', $lock ) ) ) {
+			return new WP_Error( 'afeic_busy', 'Your application is still being saved. Please try again in a moment.', array( 'status' => 503 ) );
+		}
+		try {
+			$row = AFEIC_MP_Members::get( (int) get_transient( $lock ) );
+			if ( $row ) {
+				return self::saved( $row );
+			}
+			$reply = self::save( $r );
+			if ( is_array( $reply ) ) {
+				set_transient( $lock, (int) $reply['token'], DAY_IN_SECONDS );
+			}
+			return $reply;
+		} finally {
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+	}
+
+	private static function saved( $row ) {
+		return array(
+			'token' => AFEIC_MP_Members::token( $row ),
+			'card'  => self::own( $row ),
+		);
+	}
+
+	private static function save( WP_REST_Request $r ) {
 		$limited = self::limit( 'register', 40, HOUR_IN_SECONDS );
 		if ( $limited ) {
 			return $limited;
@@ -196,10 +229,7 @@ class AFEIC_MP_Rest {
 			array_map( array( 'AFEIC_MP_Files', 'delete' ), $stored );
 			return $row;
 		}
-		return array(
-			'token' => AFEIC_MP_Members::token( $row ),
-			'card'  => self::own( $row ),
-		);
+		return self::saved( $row );
 	}
 
 	/** Card data plus the button that tells the office about a waiting application. */

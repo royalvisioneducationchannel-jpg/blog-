@@ -124,3 +124,4 @@
 .afeic-scan .afeic-verify__result{order:-1;margin:0 0 32px!important;text-align:center;padding:28px 20px!important}
 .afeic-scan .afeic-verify__result b{font-size:28px}
 .afeic-verify__result img{display:block;width:180px;height:180px;object-fit:cover;border-radius:22px;border:5px solid #00b9b1;margin:0 auto 16px}
+.afeic-scan .afeic-head :is(h1,h2,p:last-child){display:none}
